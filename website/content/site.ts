@@ -8,22 +8,22 @@ export const SITE = {
     'A Chrome extension that adds lead finding, GBP audits, rank checking, and competitive scans directly into Google Maps.',
   description:
     'Chrome extension for local SEO on Google Maps — find no-website leads, audit GBPs, check rankings, run competitive scans, and export reports.',
-  heroTitle: 'Find local businesses with no website',
-  heroAccent: 'on Google Maps',
+  heroTitle: 'Google Maps rank checker, GMB audits and no-website leads',
+  heroAccent: 'in one Chrome extension',
   heroSubtitle:
-    'RankMap Pro is a Chrome extension for local SEO on Maps. Find no-website leads, run quick and deep competitive scans, audit GBPs, enrich contacts, check pin-point rankings, and export reports — without leaving the map.',
+    'RankMap Pro is a Google Maps rank checker and local SEO Chrome extension. Drop pins anywhere on the map to see where a business ranks from each spot, audit any Google Business Profile in one click, scan competitors, and find businesses with no website — all without leaving Google Maps.',
   moneyBackGuarantee: '14-day money-back guarantee — no questions asked.',
 } as const;
 
 /** Homepage SEO + social preview (title under 60 chars, description under 155 chars). */
 export const SEO = {
-  title: 'RankMap Pro — Local SEO Tools for Google Maps',
+  title: 'Google Maps Rank Checker & GMB Audit Tool | RankMap Pro',
   description:
-    'Find no-website leads on Google Maps. Run GBP audits, rank checks, and competitor scans. Chrome extension for local SEO pros. Start free.',
+    'Check Google Maps rankings from any spot on the map, run GMB audits and find businesses with no website. A Chrome extension for local SEO. Start free.',
   ogImage: 'https://www.rankmappro.com/og-image.png',
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: 'RankMap Pro — local SEO tools for Google Maps: leads, GBP audits, rank checks',
+  ogImageAlt: 'RankMap Pro — Google Maps rank checker, GMB audits and no-website leads in one Chrome extension',
 } as const;
 
 export const FEATURE_GROUPS = [
@@ -83,7 +83,7 @@ export const FEATURE_GROUPS = [
     icon: '📋',
     accent: '#7c3aed',
     summary:
-      'One-click Google Business Profile audits with a 0–100 optimization score, actionable findings, and client-ready PDF exports.',
+      'A GMB audit tool on every listing: one-click Google Business Profile audits with a 0–100 optimization score, actionable findings, and client-ready PDF exports.',
     items: [
       'GMB Audit button on every Maps listing and search result card',
       '3 GBP audits / month on Free · unlimited on Lifetime',
@@ -103,7 +103,7 @@ export const FEATURE_GROUPS = [
     icon: '📍',
     accent: '#4338ca',
     summary:
-      'Drop pins on an interactive map and see exactly where a business ranks for any keyword at each location — with competitor breakdowns.',
+      'A Google Maps rank checker built into the map: drop pins and see exactly where a business ranks for any keyword at each location — with competitor breakdowns.',
     items: [
       'Check Rank button pre-fills business from any Maps listing',
       'Interactive OpenStreetMap with draggable pin placement',
@@ -285,6 +285,18 @@ export const FAQ = [
   {
     q: 'Does RankMap Pro work on Google Maps?',
     a: 'Yes. RankMap Pro runs directly on Google Maps and Google Search results pages. Once the extension is installed from the Chrome Web Store, open Maps and use the built-in tools from any listing or search.',
+  },
+  {
+    q: 'How do I check my Google Maps ranking?',
+    a: 'Open the business in Google Maps and click Check Rank. RankMap Pro fills in the business, then you choose a keyword and drop pins where your customers search from. Each pin shows the business\'s rank at that spot, colour-coded green for the top 3, yellow for 4–10 and red for 11 and below, with the competitors that rank above it. A one-click 3×3 grid covers the area around the business.',
+  },
+  {
+    q: 'Is RankMap Pro a free Google Maps rank checker?',
+    a: 'You can try it free: the free plan includes 1 rank-check pin, along with 3 GBP audits and 2 lead scans a month. The Lifetime plan ($9 once at the launch price) unlocks up to 99 pins per rank check and unlimited audits and scans.',
+  },
+  {
+    q: 'What is a GMB audit?',
+    a: 'A GMB audit, now usually called a Google Business Profile audit, checks a business\'s Google listing for what holds it back in Maps: its categories, hours, website, photos, reviews, posts and more. RankMap Pro scores any profile from 0 to 100, groups findings as critical, needs improvement or good, and exports the report as a PDF, CSV or JSON file.',
   },
   {
     q: 'Is there a free plan?',

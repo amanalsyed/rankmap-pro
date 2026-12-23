@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   },
   description: SEO.description,
   keywords: [
+    'Google Maps rank checker',
+    'GMB audit tool',
     'local SEO',
     'Google Maps',
     'GBP audit',
