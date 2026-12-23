@@ -17,10 +17,11 @@ export default function Footer() {
         <div className={styles.links}>
           <div>
             <span className={styles.groupLabel}>Product</span>
-            <a href="#features">Features</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#who-its-for">Who it&apos;s for</a>
-            <a href="#pricing">Pricing</a>
+            <a href="/#features">Features</a>
+            <a href="/#how-it-works">How it works</a>
+            <a href="/#who-its-for">Who it&apos;s for</a>
+            <a href="/#pricing">Pricing</a>
+            <Link href="/blog">Blog</Link>
             <TrackedOutboundLink
               href={CHROME_STORE_URL}
               target="_blank"
@@ -38,7 +39,7 @@ export default function Footer() {
           </div>
           <div>
             <span className={styles.groupLabel}>Contact</span>
-            <a href="#contact">Contact form</a>
+            <a href="/#contact">Contact form</a>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </div>
         </div>

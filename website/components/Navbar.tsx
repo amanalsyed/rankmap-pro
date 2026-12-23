@@ -8,12 +8,13 @@ import { CHROME_STORE_URL, CREEM_CHECKOUT_URL, LIFETIME_PRICING, SITE } from '@/
 import styles from './Navbar.module.css';
 
 const LINKS = [
-  { href: '#features', label: 'Features' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#who-its-for', label: 'Who it\'s for' },
-  { href: '#pricing', label: 'Pricing' },
-  { href: '#faq', label: 'FAQ' },
-  { href: '#contact', label: 'Contact' },
+  { href: '/#features', label: 'Features' },
+  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/#who-its-for', label: 'Who it\'s for' },
+  { href: '/#pricing', label: 'Pricing' },
+  { href: '/#faq', label: 'FAQ' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/#contact', label: 'Contact' },
 ];
 
 export default function Navbar() {
