@@ -10,11 +10,16 @@ export const ORG_ID = `${SITE.url}/#organization`;
 export const WEBSITE_ID = `${SITE.url}/#website`;
 export const LOGO_URL = `${SITE.url}/icons/icon.svg`;
 
+/** Other ways people write the brand, so search engines tie them all to this site. */
+export const BRAND_ALTERNATE_NAMES = ['RankMap', 'RankMapPro', 'Rank Map Pro', SITE.domain];
+
 export const organizationSchema = {
   '@type': 'Organization',
   '@id': ORG_ID,
   name: SITE.name,
+  alternateName: BRAND_ALTERNATE_NAMES,
   url: SITE.url,
+  description: SITE.description,
   logo: { '@type': 'ImageObject', url: LOGO_URL, width: 128, height: 128 },
   email: SITE.email,
   sameAs: [CHROME_STORE_URL],
@@ -24,6 +29,7 @@ export const websiteSchema = {
   '@type': 'WebSite',
   '@id': WEBSITE_ID,
   name: SITE.name,
+  alternateName: BRAND_ALTERNATE_NAMES,
   url: SITE.url,
   inLanguage: 'en',
   publisher: { '@id': ORG_ID },

@@ -5,7 +5,7 @@ import TrackedOutboundLink from '@/components/analytics/TrackedOutboundLink';
 import { CHROME_STORE_URL, SEO, SITE } from '@/content/site';
 import { formatDate, getAllPosts, getPost } from '@/lib/blog';
 import { extractFaq, renderMarkdown } from '@/lib/markdown';
-import { LOGO_URL, ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
+import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd, organizationSchema } from '@/lib/schema';
 
 type Props = { params: { slug: string } };
 
@@ -48,6 +48,9 @@ export default function BlogPostPage({ params }: Props) {
 
   const url = `${SITE.url}/blog/${post.slug}`;
   const faq = extractFaq(post.body);
+  const related = getAllPosts()
+    .filter((other) => other.slug !== post.slug)
+    .slice(0, 4);
   const schema: Record<string, unknown>[] = [
     {
       '@type': 'BlogPosting',
@@ -66,13 +69,7 @@ export default function BlogPostPage({ params }: Props) {
       author: { '@id': ORG_ID },
       publisher: { '@id': ORG_ID },
     },
-    {
-      '@type': 'Organization',
-      '@id': ORG_ID,
-      name: SITE.name,
-      url: SITE.url,
-      logo: { '@type': 'ImageObject', url: LOGO_URL, width: 128, height: 128 },
-    },
+    organizationSchema,
     breadcrumbSchema([
       { name: 'Home', url: SITE.url },
       { name: 'Blog', url: `${SITE.url}/blog` },
@@ -100,7 +97,7 @@ export default function BlogPostPage({ params }: Props) {
         </p>
         <h1>{post.title}</h1>
         <p className="blog-meta">
-          {formatDate(post.date)} · {post.readMinutes} min read
+          By the {SITE.name} team · {formatDate(post.date)} · {post.readMinutes} min read
         </p>
 
         <div className="blog-body" dangerouslySetInnerHTML={{ __html: renderMarkdown(post.body) }} />
@@ -122,6 +119,19 @@ export default function BlogPostPage({ params }: Props) {
             Install free on Chrome
           </TrackedOutboundLink>
         </aside>
+
+        {related.length > 0 ? (
+          <nav className="blog-related" aria-label="More from the blog">
+            <h2>More from the {SITE.name} blog</h2>
+            <ul>
+              {related.map((other) => (
+                <li key={other.slug}>
+                  <Link href={`/blog/${other.slug}`}>{other.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
       </div>
 
       <script
