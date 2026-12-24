@@ -5,6 +5,7 @@ import TrackedOutboundLink from '@/components/analytics/TrackedOutboundLink';
 import { CHROME_STORE_URL, SEO, SITE } from '@/content/site';
 import { formatDate, getAllPosts, getPost } from '@/lib/blog';
 import { extractFaq, renderMarkdown } from '@/lib/markdown';
+import { LOGO_URL, ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
 
 type Props = { params: { slug: string } };
 
@@ -49,26 +50,40 @@ export default function BlogPostPage({ params }: Props) {
   const faq = extractFaq(post.body);
   const schema: Record<string, unknown>[] = [
     {
-      '@context': 'https://schema.org',
       '@type': 'BlogPosting',
+      '@id': `${url}#article`,
       headline: post.title,
       description: post.description,
+      keywords: post.keyword,
       datePublished: post.date,
       dateModified: post.updated,
-      mainEntityOfPage: url,
-      image: SEO.ogImage,
-      author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-      publisher: {
-        '@type': 'Organization',
-        name: SITE.name,
-        logo: { '@type': 'ImageObject', url: `${SITE.url}/icons/icon.svg` },
-      },
+      inLanguage: 'en',
+      url,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      image: { '@type': 'ImageObject', url: SEO.ogImage, width: SEO.ogImageWidth, height: SEO.ogImageHeight },
+      wordCount: post.body.split(/\s+/).length,
+      isPartOf: { '@id': `${SITE.url}/blog#blog` },
+      author: { '@id': ORG_ID },
+      publisher: { '@id': ORG_ID },
     },
+    {
+      '@type': 'Organization',
+      '@id': ORG_ID,
+      name: SITE.name,
+      url: SITE.url,
+      logo: { '@type': 'ImageObject', url: LOGO_URL, width: 128, height: 128 },
+    },
+    breadcrumbSchema([
+      { name: 'Home', url: SITE.url },
+      { name: 'Blog', url: `${SITE.url}/blog` },
+      { name: post.title, url },
+    ]),
   ];
   if (faq.length > 0) {
     schema.push({
-      '@context': 'https://schema.org',
       '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      isPartOf: { '@id': WEBSITE_ID },
       mainEntity: faq.map((item) => ({
         '@type': 'Question',
         name: item.question,
@@ -111,7 +126,7 @@ export default function BlogPostPage({ params }: Props) {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
       />
     </article>
   );
