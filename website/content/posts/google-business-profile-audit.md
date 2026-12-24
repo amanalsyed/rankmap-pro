@@ -130,7 +130,7 @@ Search the business on Yelp, Facebook, Bing Places, Apple Maps and the main dire
 
 The old Questions and Answers section is no longer the place to check. In December 2025, Google [replaced Q&A in Google Maps with an AI "Ask" button](https://www.seroundtable.com/google-maps-qa-feature-ask-40594.html) that answers customers from the business's information and reviews.
 
-For an audit, that means the profile now has to answer common questions on its own. Think of the five questions customers ask most, such as "do you do free quotes?" or "are you open on Sundays?", and check whether the services, attributes, description, website and reviews answer them clearly. If they don't, Google's AI can't either.
+For an audit, that means the profile now has to answer common questions on its own. Think of the five questions customers ask most, such as "do you do free quotes?" or "are you open on Sundays?", and check whether the services, attributes, description, website and reviews answer them clearly. If they don't, Google's AI can't either. Our [GBP optimization guide](/blog/gbp-optimization) explains what replaced Q&A and how to answer customer questions on the profile now.
 
 ### Step 15: Check the Performance report
 
@@ -244,6 +244,8 @@ Then fix things in this order:
 
 Quick fixes, like holiday hours or a broken link, can be done the same day. Bigger fixes, like building a steady flow of reviews, take months, so start them early and measure them with the same rank check you used as a baseline.
 
+Once you know what to fix, the next step is fixing it. Our [step-by-step guide to GBP optimization](/blog/gbp-optimization) walks through each change in the order this audit sets, from categories and services to reviews, photos and posts.
+
 ## What to put in a GBP audit report
 
 Whether you send it to a client or a prospect, a short report gets read and a long one doesn't. A good Google Business Profile audit report has:
@@ -286,10 +288,6 @@ No. Looking at a profile, or running a tool on it, doesn't change anything. Goog
 
 Yes, for most customers. BrightLocal's 2026 survey found 68% of US consumers will only use a business with at least four stars, and 31% want at least 4.5. How recent the reviews are matters too: most people only read reviews from the last three months.
 
-### Does Google Business Profile affect SEO?
-
-It decides how a business shows up in Google Maps and the local map pack, which is often where local customers look first. Google ranks local results on relevance, distance and prominence, and says complete, accurate profiles are more likely to show up.
-
 ### How long does Google Business Profile verification take?
 
 Google says verification reviews take up to 5 business days. If you verify by postcard, the code usually arrives within 14 days and expires after 30.
@@ -297,10 +295,6 @@ Google says verification reviews take up to 5 business days. If you verify by po
 ### Why was my Google Business Profile suspended or disabled?
 
 Usually because something on it breaks Google's guidelines, such as keywords in the name, an ineligible address or a duplicate profile. Fix the problem, then appeal once with documents that match the profile. Don't create a new profile.
-
-### What happened to Q&A on Google Business Profiles?
-
-Google replaced Q&A in Google Maps with an AI Ask button in December 2025. It answers customer questions from the business's information and reviews, so a complete profile now does the job Q&A used to.
 
 ### Who can make changes after a GBP audit?
 
