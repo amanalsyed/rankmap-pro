@@ -185,6 +185,8 @@ RankMap Pro is a Chrome extension that works inside Google Maps. It doesn't chan
 - **Competitors:** its Local Scan compares the businesses in a category on the map, from quick card scans to deep profile scans, so you can see how the top competitors stack up.
 - **After:** its rank check drops pins across the service area and shows where the profile ranks from each spot, and who beats it.
 
+![RankMap Pro on a Google Maps search for plumbers in Austin: the Quick Scan and Deep Scan bar at the top, and each business's GBP categories, GMB Audit and Check Rank buttons in the list](/blog/rankmap-pro-maps-results-gmb-audit-check-rank.jpg)
+
 The free plan includes three GBP audits and three quick Local Scans a month. The Lifetime plan, $9 once, makes them unlimited. [Install RankMap Pro free from the Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc) to try it on your own profile.
 
 ## Frequently asked questions

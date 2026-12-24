@@ -599,6 +599,25 @@ h4 {
   font-weight: 600;
 }
 
+.blog-body figure {
+  margin: 8px 0 28px;
+}
+
+.blog-body figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.blog-body figcaption {
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  line-height: var(--leading-relaxed);
+}
+
 .blog-cta {
   margin-top: 48px;
   padding: 28px;

@@ -82,6 +82,8 @@ A single Google Maps ranking check from one spot tells you very little. Every ma
 
 [RankMap Pro](/) is a Chrome extension that checks Google Maps rankings from as many points as you choose, right from a Google Maps listing. Here's how to use it.
 
+![Google Maps results for "plumber austin tx" with RankMap Pro's Check Rank and GMB Audit buttons on each listing](/blog/rankmap-pro-maps-results-gmb-audit-check-rank.jpg)
+
 1. **Install RankMap Pro** from the [Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc).
 2. **Open the business on Google Maps.** Search for it and click it so its listing opens.
 3. **Click Check Rank.** RankMap Pro adds a Check Rank button to the listing. It opens a rank check page with the business already filled in.
