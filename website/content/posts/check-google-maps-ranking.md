@@ -89,7 +89,7 @@ Results for the same keyword and pin are kept for 24 hours, so checking again th
 A grid of rankings shows patterns a single search can't:
 
 - **Green near the business, red further out.** This is normal. Distance matters, and every business fades as you move away. The question is how fast it fades compared with competitors.
-- **Red everywhere, even next door.** This usually points to a relevance problem, not a distance one. Check that the primary category matches the keyword, and that the profile is complete. Our [GBP optimization guide](/blog/gbp-optimization) covers what to fix.
+- **Red everywhere, even next door.** This usually points to a relevance problem, not a distance one. Check that the primary category matches the keyword, using our guide to [GMB categories](/blog/gmb-categories) to see what the top competitors use, and that the profile is complete. Our [GBP optimization guide](/blog/gbp-optimization) covers what to fix.
 - **Strong on one side of town, weak on the other.** A competitor is probably stronger in that area. Click the red pins to see who it is, then compare their profile with yours using a [Google Business Profile audit](/blog/google-business-profile-audit).
 - **A different winner at every pin.** The market is split, which often means there's room to move up with steady reviews and better categories.
 
