@@ -65,6 +65,15 @@ This is the most accurate free method, because you can test exact points. It's a
 
 Google's Ad Preview and Diagnosis tool, inside a Google Ads account, lets you pick a city or ZIP code and a device and see a preview of the results page there. It's useful if you already have an Ads account, but it's built for checking ads, not for tracking local rankings.
 
+### The four manual methods compared
+
+| Method | How precise | Speed per check | Best for |
+| --- | --- | --- | --- |
+| Search Google Maps from the area | As precise as where you stand | Fast, if you're there | A quick look while you're in the area |
+| Add &near= to a Google search | City level only | Fast | A rough city-wide check |
+| Chrome's location sensor | Exact map points | Slow: new coordinates, reload and count each time | Testing a few precise spots |
+| Google Ads preview tool | City or ZIP code | Medium, needs a Google Ads account | Checking what a results page looks like in a city |
+
 ### The problem with checking by hand
 
 A single Google Maps ranking check from one spot tells you very little. Every manual method checks one keyword from one place at a time. To see how a business ranks across its service area, you'd need to repeat the check from 9, 25 or more points and write each result down. That's why most SEOs use a rank checker instead.

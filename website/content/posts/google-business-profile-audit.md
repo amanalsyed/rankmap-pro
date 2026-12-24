@@ -21,7 +21,7 @@ Google says local results are based mainly on relevance, distance and prominence
 - **Before you pitch a local business.** A short audit shows the owner specific problems with their own listing, which is far more convincing than a general offer.
 - **When you take on a new client.** It gives you a baseline, so you can show progress later.
 - **When calls or rankings drop.** Something on the profile, or a competitor's, has usually changed.
-- **After big edits.** Changes to the name, address or categories can trigger a new verification or a suspension review, so check the profile afterwards.
+- **After big edits.** Google says a business [may need to verify again after a name change and must verify again after a move](https://support.google.com/business/answer/3039617?hl=en), and it reviews every edit before it goes live, so check the profile afterwards.
 - **Every three months.** Owners, staff and even Google can change details without telling anyone.
 
 ## How to audit a Google Business Profile, step by step
@@ -35,25 +35,25 @@ The name on the profile should match the real-world name on the business's signa
 - **Good:** "Bright Smile Dental"
 - **Red flag:** "Bright Smile Dental | Best Dentist Austin TX | Emergency Dental"
 
-Keyword-stuffed names can rank well for a while, but they're also one of the most common reasons profiles get suspended. If a competitor is doing it, that's worth noting too.
+Keyword-stuffed names can rank well for a while, but they break Google's guidelines, and Google says it [may suspend or disable profiles that don't follow them](https://support.google.com/business/answer/4569145?hl=en). If a competitor is doing it, that's worth noting too.
 
 ### Step 2: Check the address or service area
 
 - **Storefront businesses** should show a precise, accurate address that customers can visit.
-- **Service-area businesses**, such as plumbers or cleaners who go to the customer, should hide their address and list the areas they serve. Google says that area shouldn't stretch much beyond about two hours' drive from the base.
-- **Virtual offices and PO boxes** aren't eligible, and co-working spaces only count with signage and staff during business hours.
+- **Service-area businesses**, such as plumbers or cleaners who go to the customer, should hide their address and list the areas they serve. Google's guidelines say the [service area shouldn't extend farther than about 2 hours of driving time](https://support.google.com/business/answer/3038177?hl=en) from the base.
+- **Virtual offices and PO boxes** aren't eligible, and [co-working spaces only count with clear signage and the business's own staff there during business hours](https://support.google.com/business/answer/3038177?hl=en).
 
-Also search the business name in Google Maps to check for duplicate listings at the same location. Duplicates split reviews and confuse Google about which listing to show.
+Also search the business name in Google Maps to check for duplicate listings at the same location. Google's guidelines say [there should only be one profile per business](https://support.google.com/business/answer/3038177?hl=en), and duplicates split reviews between listings.
 
 ### Step 3: Check the primary and secondary categories
 
 The primary category has more effect on which searches a profile appears for than almost anything else the owner controls. Check that it describes what the business is, not just one service it offers.
 
-Then compare it with the top three competitors in the map pack for the business's main search, such as "plumber near me" in its town. If they all use "Plumber" and your business uses "Contractor", that alone can explain weak rankings. Google advises using as few categories as possible to describe the core business, so add secondary categories only where they're true and relevant.
+Then compare it with the top three competitors in the map pack for the business's main search, such as "plumber near me" in its town. If they all use "Plumber" and your business uses "Contractor", that alone can explain weak rankings. Google's guidelines say to [use as few categories as possible](https://support.google.com/business/answer/3038177?hl=en) to describe the core business, so add secondary categories only where they're true and relevant.
 
 ### Step 4: Check opening hours
 
-Regular hours should match when customers can actually reach the business, and special hours should be set for public holidays. Wrong hours lead to bad reviews ("drove there and it was closed") and can make Google show a "might be closed" warning.
+Regular hours should match when customers can actually reach the business, and Google says to [set special hours for holidays and other temporary changes](https://support.google.com/business/answer/3039617?hl=en). Wrong hours lead to bad reviews ("drove there and it was closed") and can make Google show a "might be closed" warning.
 
 ### Step 5: Check the phone number and website link
 
@@ -82,7 +82,7 @@ Reviews feed directly into prominence, and Google says [more reviews and positiv
 
 ### Step 9: Check posts and updates
 
-Google lets owners publish updates, offers and events on the profile. They're not a ranking factor on their own, but recent posts show customers that the business is active and give a reason to click. Note the date of the last post.
+Google lets owners publish updates, offers and events on the profile. Google's page on how local ranking works doesn't mention posts, but recent posts show customers that the business is active and give a reason to click. Note the date of the last post.
 
 ### Step 10: Check attributes
 
@@ -122,7 +122,7 @@ Use this Google Business Profile audit checklist on every profile you review.
 
 ## How to audit a profile for suspension risk
 
-If you're auditing because a profile was suspended, or you want to avoid it, focus on the parts of Google's guidelines that most often cause trouble:
+Google says it [may suspend or disable profiles that don't follow its guidelines](https://support.google.com/business/answer/4569145?hl=en). If you're auditing because a profile was suspended, or you want to avoid it, check these parts of the [guidelines](https://support.google.com/business/answer/3038177?hl=en) first:
 
 - **Keywords or locations added to the business name**
 - **A virtual office, PO box or shared address** with no signage or staff
@@ -130,14 +130,14 @@ If you're auditing because a profile was suspended, or you want to avoid it, foc
 - **More than one profile for the same business at the same place**
 - **Categories for services the business doesn't really offer**
 
-Fix these before making other changes, and avoid editing the name, address and category all at once, because several big edits together are more likely to trigger a new verification.
+Fix these before making other changes. A name change or a move can mean [verifying the business again](https://support.google.com/business/answer/3039617?hl=en), so make those edits one at a time and check the profile after each.
 
 ## Audit tips by industry
 
 The checklist works for any business, but each industry has its own weak spots:
 
 - **Contractors, plumbers and HVAC companies:** most are service-area businesses, so check that the address is hidden and the service area is realistic. Competitors in these trades often stuff keywords into their names, so check theirs too.
-- **Dentists and medical practices:** check that each practitioner and the practice follow Google's rules for individual practitioner listings, and that appointment links work.
+- **Dentists and medical practices:** check that each practitioner and the practice follow Google's [rules for individual practitioner listings](https://support.google.com/business/answer/3038177?hl=en), and that appointment links work.
 - **Restaurants:** check the menu link, photos of real dishes, and attributes like dine-in, takeaway and delivery. Hours matter more here than almost anywhere else.
 - **Restoration and emergency services:** check that "open 24 hours" is accurate and that the phone is answered at night, because these searches are urgent and reviews mention it when no one picks up.
 
@@ -197,7 +197,7 @@ There's no difference. Google renamed Google My Business to Google Business Prof
 
 ### Can a Google Business Profile audit get a profile suspended?
 
-No. Looking at a profile, or running a tool on it, doesn't change anything. Edits made afterwards can trigger a review, so fix name and address problems carefully and one at a time.
+No. Looking at a profile, or running a tool on it, doesn't change anything. Google [reviews every edit before it goes live](https://support.google.com/business/answer/3039617?hl=en), so fix name and address problems carefully and one at a time.
 
 ## Start with one profile today
 
