@@ -157,6 +157,8 @@ RankMap Pro takes a different approach: it's a Chrome extension that runs the au
 4. Read the 0 to 100 score and the findings, grouped as critical, needs improvement and good. The audit covers the website, categories, hours, photos, posts, reviews, attributes and more.
 5. Export the results as a PDF, CSV or JSON file, or print them.
 
+![A Google Maps listing for an Austin plumber with RankMap Pro's GMB Audit and Check Rank buttons, and the profile's primary and secondary categories shown underneath](/blog/rankmap-pro-gmb-audit-button-categories.jpg)
+
 To audit a whole list, queue several audits at once and RankMap Pro tells you when each one is ready. On the Lifetime plan, PDF reports carry your own logo and contact details.
 
 It doesn't replace your judgement. It saves you the clicking, so you can spend your 20 minutes on the competitor comparison and the fixes instead.

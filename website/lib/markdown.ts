@@ -1,7 +1,7 @@
 /**
  * Minimal Markdown → HTML renderer for blog posts.
  * Supports: #/##/### headings, paragraphs, - and 1. lists, > quotes,
- * pipe tables, **bold**, *italic* and [links](url). Content is our own,
+ * pipe tables, ![images](src) on their own line, **bold**, *italic* and [links](url). Content is our own,
  * but text is still escaped so stray < or & can't break the page.
  */
 
@@ -35,6 +35,9 @@ const plain = (text: string) =>
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1');
 
+const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+const isImageLine = (line: string) => IMAGE_LINE.test(line.trim());
+
 const isTableRow = (line: string) => /^\|.*\|$/.test(line.trim());
 const splitRow = (line: string) =>
   line
@@ -63,6 +66,17 @@ export function renderMarkdown(markdown: string): string {
       const level = heading[1].length;
       const text = heading[2];
       html.push(`<h${level} id="${slugify(plain(text))}">${inline(text)}</h${level}>`);
+      i += 1;
+      continue;
+    }
+
+    const image = IMAGE_LINE.exec(trimmed);
+    if (image) {
+      const alt = escapeHtml(image[1]);
+      const src = escapeHtml(image[2]);
+      html.push(
+        `<figure><img src="${src}" alt="${alt}" loading="lazy" decoding="async" /><figcaption>${alt}</figcaption></figure>`
+      );
       i += 1;
       continue;
     }
@@ -113,6 +127,7 @@ export function renderMarkdown(markdown: string): string {
       lines[i].trim() &&
       !/^(#{1,3})\s/.test(lines[i].trim()) &&
       !isTableRow(lines[i]) &&
+      !isImageLine(lines[i]) &&
       !lines[i].trim().startsWith('>') &&
       !/^[-*]\s+/.test(lines[i].trim()) &&
       !/^\d+\.\s+/.test(lines[i].trim())
