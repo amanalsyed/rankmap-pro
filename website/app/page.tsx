@@ -7,6 +7,7 @@ import HowItWorks from '@/components/HowItWorks';
 import InstallCTA from '@/components/InstallCTA';
 import MapsToolkit from '@/components/MapsToolkit';
 import Pricing from '@/components/Pricing';
+import ScoreMethod from '@/components/ScoreMethod';
 import WhoIsItFor from '@/components/WhoIsItFor';
 import { CHROME_STORE_URL, FAQ, SEO, SITE } from '@/content/site';
 import { ORG_ID, WEBSITE_ID, jsonLd, organizationSchema, websiteSchema } from '@/lib/schema';
@@ -60,6 +61,7 @@ export default function HomePage() {
       <DemoVideo />
       <MapsToolkit />
       <Features />
+      <ScoreMethod />
       <HowItWorks />
       <WhoIsItFor />
       <Pricing />

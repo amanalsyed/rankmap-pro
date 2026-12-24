@@ -33,10 +33,10 @@ Fix anything that could get the profile suspended first, then accuracy, then cat
 
 ### 1. Get the basics exactly right
 
-- **Business name:** use the real-world name on your signage and paperwork. Google's guidelines don't allow extra keywords, locations or taglines in the name, and stuffing them in is a common reason for suspension.
-- **Address or service area:** storefronts show their address. Businesses that go to their customers, such as plumbers, cleaners and pest control companies, should hide the address and set a service area instead.
+- **Business name:** use the real-world name on your signage and paperwork. Google's guidelines say [unnecessary information in the business name isn't permitted](https://support.google.com/business/answer/3038177?hl=en), such as taglines or service keywords, and Google [may suspend profiles that break its guidelines](https://support.google.com/business/answer/4569145?hl=en).
+- **Address or service area:** storefronts show their address. Businesses that go to their customers, such as plumbers, cleaners and pest control companies, should [hide the address](https://support.google.com/business/answer/3038177?hl=en) and set a service area instead.
 - **Phone number:** a local number that someone answers, the same one used on the website.
-- **Hours:** regular hours that match when customers can really reach you, plus special hours for holidays.
+- **Hours:** regular hours that match when customers can really reach you, plus [special hours for holidays](https://support.google.com/business/answer/3039617?hl=en).
 
 These sound simple, but wrong details cost more than any missing extra. A customer who calls a dead number or arrives at a closed door leaves a bad review.
 
@@ -89,7 +89,7 @@ Reviews are the strongest prominence signal you can influence. Focus on:
 - **A steady flow:** a few new reviews each month beat a burst followed by silence
 - **Replies to every review:** thank people for good ones and answer bad ones calmly and helpfully
 
-Never pay for reviews, offer rewards for them or ask only happy customers. Those break Google's rules and can get reviews removed or the profile restricted.
+Never pay for reviews, offer rewards for them or ask only happy customers. Google's content policy bans [paid and incentivized reviews and selectively asking for positive ones](https://support.google.com/contributionpolicy/answer/7400114?hl=en), and says those reviews will be removed.
 
 ### 7. Post updates regularly
 
@@ -132,7 +132,7 @@ Use this GBP optimization checklist on every profile, after the audit.
 - **Creating more than one profile for the same business and location**
 - **Picking categories for services you don't really offer**
 - **Buying reviews, rewarding them or only asking happy customers**
-- **Changing the name, address and categories all at once**, which is more likely to trigger a new verification
+- **Changing the name and address at the same time as other big edits**, since either can mean [verifying the business again](https://support.google.com/business/answer/3039617?hl=en)
 
 ## GBP optimization by industry
 
@@ -142,12 +142,12 @@ The steps above work for any business. These are the details that matter most in
 
 Plumbers, electricians, HVAC companies, cleaners, roofers and other home service businesses are nearly always service-area businesses. That means:
 
-- hide the address and set a realistic service area, as Google says it shouldn't stretch much beyond about two hours' drive from the base
+- hide the address and set a realistic service area, as Google's guidelines say it [shouldn't extend farther than about 2 hours of driving time](https://support.google.com/business/answer/3038177?hl=en) from the base
 - choose the primary category that matches your main money-making service, since home service searches are very specific, such as "emergency plumber" or "AC repair"
 - post photos of real jobs, the team and branded vans, because customers want to know who's coming to their home
 - ask for reviews that mention the job and the area, without telling customers what to write
 
-Competitors in these trades often stuff keywords into their names. Note it when you see it, but don't copy it, because it's a common cause of suspensions.
+Competitors in these trades often stuff keywords into their names. Note it when you see it, but don't copy it, because it breaks Google's guidelines and [can get a profile suspended](https://support.google.com/business/answer/4569145?hl=en).
 
 ### Pest control GBP optimization
 
@@ -159,11 +159,11 @@ Contractors and fence companies sell on their past work, so photos matter more t
 
 ### GBP optimization for law firms
 
-Google allows individual lawyers to have their own profiles, alongside a profile for the firm. Its guidelines say a practitioner shouldn't have several profiles for different specialisms, and support staff shouldn't have profiles at all. Keep the firm's categories specific to its main practice areas and make sure each lawyer's profile uses only their own name.
+Google allows individual lawyers to have their own profiles, alongside a profile for the firm. Its [guidelines for individual practitioners](https://support.google.com/business/answer/3038177?hl=en) say a practitioner shouldn't have several profiles for different specialisms, and support staff shouldn't have profiles at all. Keep the firm's categories specific to its main practice areas and make sure each lawyer's profile uses only their own name.
 
 ### GBP optimization for dealerships
 
-Car dealerships can often have separate profiles for departments such as sales, service and parts, if each operates as a distinct part of the business. Google's guidelines say each department needs a different name and a different category from the main business. Keep hours separate too, because service and parts usually keep different hours from sales.
+Car dealerships can often have separate profiles for departments such as sales, service and parts, if each operates as a distinct part of the business. Google's [guidelines for departments](https://support.google.com/business/answer/3038177?hl=en) say each one needs a different name and a different category from the main business. Keep hours separate too, because service and parts usually keep different hours from sales.
 
 ### GBP optimization for auto repair, laundromats and car washes
 

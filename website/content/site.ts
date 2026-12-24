@@ -359,3 +359,14 @@ export const LIFETIME_PRICING = {
 
 export const EXTENSION_INSTALL_NOTE =
   'Install free from the Chrome Web Store, or get Lifetime for $9 (50% off) — license key delivered instantly by email.';
+
+/**
+ * Chrome Web Store figures shown on the homepage. Copy them from the live
+ * listing (CHROME_STORE_URL) and update checkedOn whenever you change them.
+ */
+export const STORE_STATS = {
+  users: 64,
+  rating: '5.0',
+  ratingCount: 1,
+  checkedOn: 'December 2026',
+} as const;

@@ -4,6 +4,7 @@ import {
   CREEM_CHECKOUT_URL,
   LIFETIME_PRICING,
   SITE,
+  STORE_STATS,
 } from '@/content/site';
 import styles from './Hero.module.css';
 
@@ -44,6 +45,19 @@ export default function Hero() {
             <span className={styles.discount}>({LIFETIME_PRICING.discountLabel})</span>
           </TrackedOutboundLink>
         </div>
+
+        <p className={`${styles.proof} animate-in animate-in-delay-2`}>
+          <TrackedOutboundLink
+            href={CHROME_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            ctaKind="install"
+            location="hero-proof"
+          >
+            Rated {STORE_STATS.rating} on the Chrome Web Store
+          </TrackedOutboundLink>{' '}
+          ({STORE_STATS.ratingCount} {STORE_STATS.ratingCount === 1 ? 'rating' : 'ratings'}) · {STORE_STATS.users} users
+        </p>
       </div>
     </section>
   );
