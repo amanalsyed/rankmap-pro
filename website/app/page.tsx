@@ -9,32 +9,49 @@ import MapsToolkit from '@/components/MapsToolkit';
 import Pricing from '@/components/Pricing';
 import WhoIsItFor from '@/components/WhoIsItFor';
 import { CHROME_STORE_URL, FAQ, SEO, SITE } from '@/content/site';
+import { ORG_ID, WEBSITE_ID, jsonLd, organizationSchema, websiteSchema } from '@/lib/schema';
 
-const jsonLd = [
+const schema = jsonLd([
+  organizationSchema,
+  websiteSchema,
   {
-    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${SITE.url}/#webpage`,
+    url: SITE.url,
+    name: SEO.title,
+    description: SEO.description,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': `${SITE.url}/#software` },
+    primaryImageOfPage: { '@type': 'ImageObject', url: SEO.ogImage },
+  },
+  {
     '@type': 'SoftwareApplication',
+    '@id': `${SITE.url}/#software`,
     name: SITE.name,
     url: SITE.url,
     description: SEO.description,
-    applicationCategory: 'BrowserApplication',
+    image: SEO.ogImage,
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Local SEO',
     operatingSystem: 'Chrome',
+    browserRequirements: 'Requires Google Chrome',
     installUrl: CHROME_STORE_URL,
+    publisher: { '@id': ORG_ID },
     offers: [
-      { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-      { '@type': 'Offer', name: 'Lifetime', price: '9', priceCurrency: 'USD' },
+      { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', url: CHROME_STORE_URL },
+      { '@type': 'Offer', name: 'Lifetime', price: '9', priceCurrency: 'USD', url: `${SITE.url}/#pricing` },
     ],
   },
   {
-    '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    '@id': `${SITE.url}/#faq`,
     mainEntity: FAQ.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: { '@type': 'Answer', text: item.a },
     })),
   },
-];
+]);
 
 export default function HomePage() {
   return (
@@ -51,7 +68,7 @@ export default function HomePage() {
       <InstallCTA />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: schema }}
       />
     </>
   );

@@ -11,6 +11,7 @@ export default function Hero() {
   return (
     <section className={styles.hero}>
       <div className={`container ${styles.inner}`}>
+        <p className={`${styles.eyebrow} animate-in`}>{SITE.name} · Chrome extension for local SEO</p>
         <h1 className={`${styles.title} animate-in`}>
           {SITE.heroTitle}
           <span className={styles.titleAccent}> {SITE.heroAccent}</span>

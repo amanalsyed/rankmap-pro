@@ -1,10 +1,31 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SEO, SITE } from '@/content/site';
+import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
+
+const PAGE_URL = `${SITE.url}/terms`;
+const DESCRIPTION = `Terms of Service for the ${SITE.name} Chrome extension and rankmappro.com: accounts, acceptable use, free plan limits, Lifetime payments and license keys.`;
+
+const schema = jsonLd([
+  {
+    '@type': 'WebPage',
+    '@id': `${PAGE_URL}#webpage`,
+    url: PAGE_URL,
+    name: 'Terms of Service',
+    description: DESCRIPTION,
+    inLanguage: 'en',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORG_ID },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Terms of Service', url: PAGE_URL },
+  ]),
+]);
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: `Terms of Service for the ${SITE.name} Chrome extension, Lifetime licensing, and rankmappro.com.`,
+  description: DESCRIPTION,
   openGraph: {
     title: `Terms of Service | ${SITE.name}`,
     description: `Terms of Service for the ${SITE.name} Chrome extension and website.`,
@@ -139,6 +160,7 @@ export default function TermsPage() {
           <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema }} />
     </article>
   );
 }

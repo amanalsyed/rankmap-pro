@@ -1,7 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
-
 :root {
-  --font: 'Poppins', sans-serif;
+  --font: var(--font-poppins), 'Poppins', system-ui, sans-serif;
   --bg: #f4f6fb;
   --bg-elevated: #ffffff;
   --text: #111827;
@@ -489,6 +487,28 @@ h4 {
 
 .blog-article > .blog-meta {
   margin-bottom: 32px;
+}
+
+.blog-related {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.blog-related h2 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.blog-related ul {
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.blog-related a {
+  color: var(--brand);
 }
 
 .blog-back {

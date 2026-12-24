@@ -1,10 +1,31 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SEO, SITE } from '@/content/site';
+import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
+
+const PAGE_URL = `${SITE.url}/privacy`;
+const DESCRIPTION = `How ${SITE.name} collects, uses and protects your data in the Chrome extension and on rankmappro.com, including third-party services, retention and your rights.`;
+
+const schema = jsonLd([
+  {
+    '@type': 'WebPage',
+    '@id': `${PAGE_URL}#webpage`,
+    url: PAGE_URL,
+    name: 'Privacy Policy',
+    description: DESCRIPTION,
+    inLanguage: 'en',
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORG_ID },
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: SITE.url },
+    { name: 'Privacy Policy', url: PAGE_URL },
+  ]),
+]);
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: `How ${SITE.name} collects, uses, and protects your data when you use our Chrome extension and website.`,
+  description: DESCRIPTION,
   openGraph: {
     title: `Privacy Policy | ${SITE.name}`,
     description: `How ${SITE.name} collects, uses, and protects your data.`,
@@ -130,6 +151,7 @@ export default function PrivacyPage() {
           <Link href="/">{SITE.domain}</Link>.
         </p>
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema }} />
     </article>
   );
 }

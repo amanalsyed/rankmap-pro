@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SEO, SITE } from '@/content/site';
 import { formatDate, getAllPosts } from '@/lib/blog';
+import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
 
 const TITLE = 'Blog: Local SEO and Google Maps Lead Generation';
 const DESCRIPTION =
@@ -28,6 +29,31 @@ export const metadata: Metadata = {
 
 export default function BlogIndexPage() {
   const posts = getAllPosts();
+  const blogUrl = `${SITE.url}/blog`;
+  const schema = jsonLd([
+    {
+      '@type': 'Blog',
+      '@id': `${blogUrl}#blog`,
+      url: blogUrl,
+      name: `${SITE.name} blog`,
+      description: DESCRIPTION,
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORG_ID },
+      blogPost: posts.map((post) => ({
+        '@type': 'BlogPosting',
+        '@id': `${SITE.url}/blog/${post.slug}#article`,
+        headline: post.title,
+        url: `${SITE.url}/blog/${post.slug}`,
+        datePublished: post.date,
+        dateModified: post.updated,
+      })),
+    },
+    breadcrumbSchema([
+      { name: 'Home', url: SITE.url },
+      { name: 'Blog', url: blogUrl },
+    ]),
+  ]);
 
   return (
     <section className="blog-page">
@@ -52,6 +78,8 @@ export default function BlogIndexPage() {
           ))}
         </ul>
       </div>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schema }} />
     </section>
   );
 }

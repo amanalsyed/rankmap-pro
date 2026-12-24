@@ -1,8 +1,17 @@
 import type { Metadata } from 'next';
+import { Poppins } from 'next/font/google';
 import SiteGoogleAnalytics from '@/components/analytics/SiteGoogleAnalytics';
 import ConditionalSiteChrome from '@/components/ConditionalSiteChrome';
 import { SEO, SITE } from '@/content/site';
 import './globals.css';
+
+/** Self-hosted by Next.js at build time: no request to Google Fonts, no render-blocking CSS. */
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-poppins',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -58,7 +67,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={poppins.variable}>
       <body>
         <ConditionalSiteChrome>{children}</ConditionalSiteChrome>
         <SiteGoogleAnalytics />

@@ -5,7 +5,7 @@ export const SITE = {
   url: 'https://www.rankmappro.com',
   email: 'rankmappro@gmail.com',
   tagline:
-    'A Chrome extension that adds lead finding, GBP audits, rank checking, and competitive scans directly into Google Maps.',
+    'RankMap Pro is a Chrome extension that adds lead finding, GBP audits, rank checking, and competitive scans directly into Google Maps.',
   description:
     'Chrome extension for local SEO on Google Maps — find no-website leads, audit GBPs, check rankings, run competitive scans, and export reports.',
   heroTitle: 'Google Maps rank checker, GMB audits and no-website leads',
