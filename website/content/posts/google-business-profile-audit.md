@@ -3,6 +3,7 @@ title: Google Business Profile Audit: A Step-by-Step Checklist for Any Business
 seoTitle: Google Business Profile Audit: Step-by-Step Checklist
 description: How to run a Google Business Profile audit in 13 steps, with a free checklist, suspension red flags and what to put in a client report.
 date: 2026-12-23
+updated: 2026-12-24
 keyword: google business profile audit
 ---
 
@@ -22,11 +23,27 @@ Google says local results are based mainly on relevance, distance and prominence
 - **When you take on a new client.** It gives you a baseline, so you can show progress later.
 - **When calls or rankings drop.** Something on the profile, or a competitor's, has usually changed.
 - **After big edits.** Google says a business [may need to verify again after a name change and must verify again after a move](https://support.google.com/business/answer/3039617?hl=en), and it reviews every edit before it goes live, so check the profile afterwards.
-- **Every three months.** Owners, staff and even Google can change details without telling anyone.
+- **Every three months.** Owners, staff and even Google can change details without telling anyone. A five-minute monthly check of hours, reviews and rankings, plus a full audit each quarter, works well for most clients.
+
+## Before you start: what to gather
+
+A Google Business Profile audit goes faster, and leads somewhere, if you set it up first:
+
+- **Access:** if you'll fix things afterwards, ask to be added as a manager now. If you're auditing a prospect, everything public is enough.
+- **Three to five competitors:** the businesses that rank above this one for its main search, in its own area.
+- **Keywords:** the two or three searches that bring this business its best customers.
+- **A ranking baseline:** a rank check from several points in the area before you change anything, so you can prove later what improved.
+- **A goal:** more calls, more direction requests, or ranking in a particular town. It decides which findings matter most.
 
 ## How to audit a Google Business Profile, step by step
 
 Open the business in Google Maps, and if you manage the profile, open it in Google Search while signed in too, so you see both what customers see and what the owner can edit. Work through these steps in order and note each problem as you go.
+
+### Step 0: Check who owns the profile and whether it's verified
+
+If you manage the profile, start with access. A profile has [one primary owner, and can have other owners and managers](https://support.google.com/business/answer/3403100?hl=en). Managers can edit nearly everything but can't add or remove users. Check that the business itself is the primary owner, not a former employee or an old agency, and remove anyone who no longer needs access. New owners and managers must wait 7 days before they can manage some features.
+
+Then check that the profile is verified. An unverified profile can't show its photos and videos, because Google says they [only appear after verification](https://support.google.com/business/answer/6103862?hl=en). Verification reviews [take up to 5 business days](https://support.google.com/business/answer/7107242?hl=en), and postcard codes expire after 30 days.
 
 ### Step 1: Check the business name
 
@@ -60,16 +77,20 @@ Regular hours should match when customers can actually reach the business, and G
 - **Phone:** use a local number that's answered. Call it if you're unsure.
 - **Website:** check that the link works, loads quickly on a phone and goes to the right page. A multi-location business should link each profile to its own location page, not the home page.
 - **Tracking:** adding UTM tags to the website link lets the owner see Google Business Profile visits separately in analytics.
+- **Other links:** test every booking, menu, order and quote link, as well as social media links. A broken booking link loses customers who were ready to buy.
+- **The landing page itself:** it should show the same name, address and phone number as the profile, describe the main services and work well on a phone.
 
 If there's no website at all, that's a finding in itself, and often the biggest one. Our guide to [businesses without websites](/blog/how-to-find-businesses-without-websites) covers how to find and pitch them.
 
 ### Step 6: Check the description, services and products
 
-The description should explain what the business does, who it serves and where, in plain language, with no links or sales claims Google would reject. Check that the services list is filled in, and add products where the business sells them. These sections help Google match the profile to more specific searches.
+The description should explain what the business does, who it serves and where, in plain language, with no links or sales claims Google would reject. It can be [up to 750 characters](https://support.google.com/business/answer/7032839?hl=en), so an empty or one-line description is wasted space. Check that the services list is filled in, and add products where the business sells them. These sections help Google match the profile to more specific searches.
 
 ### Step 7: Check photos and videos
 
 Look at how many photos there are, how recent they are and who added them. A good profile has a clear logo and cover photo, plus recent photos of the work, the team, the premises and the vehicles. A profile with only customer photos, or nothing new in a year, looks neglected.
+
+Check photo quality as well as quantity. Google's photo requirements are [JPG or PNG, 10 KB to 5 MB, with 720 by 720 pixels recommended](https://support.google.com/business/answer/6103862?hl=en). Videos can be up to 30 seconds. Blurry, tiny or stretched images, and stock photos, are worth flagging even if the count looks healthy.
 
 ### Step 8: Check reviews and review replies
 
@@ -79,6 +100,11 @@ Reviews feed directly into prominence, and Google says [more reviews and positiv
 - **Recency:** a steady flow of new reviews beats a burst two years ago
 - **Replies:** whether the owner replies to reviews, including the bad ones
 - **Keywords in reviews:** whether customers naturally mention services and places
+- **Last 90 days:** count the new reviews in the past three months for the business and for each of the top three. This shows momentum better than the total.
+
+Customers care about the same things. BrightLocal's 2026 survey of US consumers found that [74% only look at reviews from the last three months](https://www.brightlocal.com/research/local-consumer-review-survey/), 89% expect owners to respond, and 68% will only use a business with at least four stars. A profile with a 4.6 rating but no reviews since spring is a finding.
+
+Also look for warning signs: a sudden spike of five-star reviews, reviews that read alike, or reviews from people who clearly weren't customers. Google can [block new reviews, unpublish existing ones and show a warning](https://support.google.com/business/answer/14114287?hl=en) on profiles that break its fake engagement policy.
 
 ### Step 9: Check posts and updates
 
@@ -100,6 +126,18 @@ A profile can rank first for a searcher standing outside the shop and not at all
 
 Search the business on Yelp, Facebook, Bing Places, Apple Maps and the main directories in its industry. The name, address and phone number should match the Google profile. Mismatches, often left from an old address or phone number, make it harder for Google to trust the listing.
 
+### Step 14: Check what Google's AI can say about the business
+
+The old Questions and Answers section is no longer the place to check. In December 2025, Google [replaced Q&A in Google Maps with an AI "Ask" button](https://www.seroundtable.com/google-maps-qa-feature-ask-40594.html) that answers customers from the business's information and reviews.
+
+For an audit, that means the profile now has to answer common questions on its own. Think of the five questions customers ask most, such as "do you do free quotes?" or "are you open on Sundays?", and check whether the services, attributes, description, website and reviews answer them clearly. If they don't, Google's AI can't either.
+
+### Step 15: Check the Performance report
+
+If you have access, open the profile's Performance report. It shows [views, the searches that found the profile, calls, messages, bookings, direction requests and website clicks](https://support.google.com/business/answer/9918094?hl=en). Calls are counted when someone taps the call button, not when the call is answered.
+
+Compare the last few months with the same months a year earlier. A drop in views after a category change, or searches that don't match the services the business wants to sell, are both findings worth putting at the top of the report.
+
 ## Google Business Profile audit checklist
 
 Use this Google Business Profile audit checklist on every profile you review.
@@ -119,6 +157,10 @@ Use this Google Business Profile audit checklist on every profile you review.
 | Attributes | Every true one filled in | Left blank |
 | Rankings | Visible across the service area | Only ranks near the address |
 | Citations | Same name, address and phone everywhere | Old details on directories |
+| Owners and managers | Business is primary owner, old users removed | Owned by an ex-employee or old agency |
+| Links | Website, booking and menu links all work | Broken booking link |
+| Customer questions | Profile and website answer the common ones | Services and attributes too thin |
+| Performance | Views, calls and clicks steady or growing | Sudden drop after an edit |
 
 ## How to audit a profile for suspension risk
 
@@ -130,22 +172,43 @@ Google says it [may suspend or disable profiles that don't follow its guidelines
 - **More than one profile for the same business at the same place**
 - **Categories for services the business doesn't really offer**
 
+- **Reviews bought, rewarded or only asked from happy customers**
+
 Fix these before making other changes. A name change or a move can mean [verifying the business again](https://support.google.com/business/answer/3039617?hl=en), so make those edits one at a time and check the profile after each.
+
+### If the profile is already suspended
+
+Don't create a new profile. Google says plainly: [do not create a new Business Profile for the same business](https://support.google.com/business/answer/4569145?hl=en). Fix everything that breaks the guidelines first, then appeal. Appeals can only be submitted once, so include proof that the business is real at that address, such as a business registration, licence, tax certificate or utility bill, with a name and address that match the profile exactly.
+
+### How to report competitors who break the rules
+
+If a competitor ranks above the business with a keyword-stuffed name or a fake address, you can suggest an edit on their listing in Google Maps. For serious or repeated problems, Google has a Business Redressal Complaint Form. Report what you can show, and keep the focus on your own profile, which you control.
 
 ## Audit tips by industry
 
-The checklist works for any business, but each industry has its own weak spots:
+The checklist works for any business, but each industry has its own weak spots.
 
-- **Contractors, plumbers and HVAC companies:** most are service-area businesses, so check that the address is hidden and the service area is realistic. Competitors in these trades often stuff keywords into their names, so check theirs too.
-- **Dentists and medical practices:** check that each practitioner and the practice follow Google's [rules for individual practitioner listings](https://support.google.com/business/answer/3038177?hl=en), and that appointment links work.
-- **Restaurants:** check the menu link, photos of real dishes, and attributes like dine-in, takeaway and delivery. Hours matter more here than almost anywhere else.
-- **Restoration and emergency services:** check that "open 24 hours" is accurate and that the phone is answered at night, because these searches are urgent and reviews mention it when no one picks up.
+### Google Business Profile audit for contractors and plumbers
+
+Most contractors, plumbers and HVAC companies are service-area businesses, so check that the address is hidden and the service area is realistic. Competitors in these trades often stuff keywords into their names, so check theirs too.
+
+### Dental Google Business Profile audit
+
+For dentists and medical practices, check that each practitioner and the practice follow Google's [rules for individual practitioner listings](https://support.google.com/business/answer/3038177?hl=en), and that appointment links work.
+
+### Restaurants
+
+Check the menu link, photos of real dishes, and attributes like dine-in, takeaway and delivery. Hours matter more here than almost anywhere else.
+
+### Restoration Google Business Profile audit
+
+For restoration and emergency services, check that "open 24 hours" is accurate and that the phone is answered at night, because these searches are urgent and reviews mention it when no one picks up.
 
 ## Free and paid Google Business Profile audit tools
 
 You can run a full audit for free by hand with the steps above. It takes about 20 minutes per profile, which is fine for one client and slow if you're auditing prospects every day.
 
-Audit tools speed this up by reading the profile for you and scoring it. Local SEO platforms such as BrightLocal and Semrush include GBP audit tools, usually as part of a paid plan aimed at agencies managing many locations.
+Audit tools speed this up by reading the profile for you and scoring it. If you're looking for a free Google Business Profile audit tool, check what the free version actually covers: some only score a handful of fields, and some ask for an email address before showing results. A Google Business Profile audit free of charge by hand, using this checklist, is still the most thorough option. Local SEO platforms such as BrightLocal and Semrush include GBP audit tools, usually as part of a paid plan aimed at agencies managing many locations.
 
 RankMap Pro takes a different approach: it's a Chrome extension that runs the audit inside Google Maps, on the listing you're already looking at. The free plan includes three GBP audits a month, and the Lifetime plan, $9 once, makes them unlimited.
 
@@ -165,6 +228,22 @@ To audit a whole list, queue several audits at once and RankMap Pro tells you wh
 
 It doesn't replace your judgement. It saves you the clicking, so you can spend your 20 minutes on the competitor comparison and the fixes instead.
 
+## How to score and prioritise your findings
+
+A list of 30 problems doesn't help anyone. Score and sort them so the most important fixes happen first.
+
+A simple way to score is 2 points for a step that's fine, 1 for one that needs work and 0 for a step that's missing or broken. Add them up for a score you can compare over time, or between a business and its competitors.
+
+Then fix things in this order:
+
+1. **Suspension risks:** name, address, duplicate profiles and review problems. Everything else is wasted if the profile gets suspended.
+2. **Accuracy:** hours, phone, website and links. These cost customers today.
+3. **Relevance:** the primary category, secondary categories and services.
+4. **Reviews:** a plan to get more and reply to all of them.
+5. **Content:** photos, posts and attributes.
+
+Quick fixes, like holiday hours or a broken link, can be done the same day. Bigger fixes, like building a steady flow of reviews, take months, so start them early and measure them with the same rank check you used as a baseline.
+
 ## What to put in a GBP audit report
 
 Whether you send it to a client or a prospect, a short report gets read and a long one doesn't. A good Google Business Profile audit report has:
@@ -175,7 +254,7 @@ Whether you send it to a client or a prospect, a short report gets read and a lo
 4. **What to fix first**, in order
 5. **What you'd do and what it costs**, if it's a pitch
 
-You can use the checklist table above as your audit template: copy it into a doc or spreadsheet and add a column for what you found on each profile.
+You can use the checklist table above as your Google Business Profile audit template: copy it into a doc or spreadsheet and add a column for what you found on each profile.
 
 ## Frequently asked questions
 
@@ -203,6 +282,34 @@ There's no difference. Google renamed Google My Business to Google Business Prof
 
 No. Looking at a profile, or running a tool on it, doesn't change anything. Google [reviews every edit before it goes live](https://support.google.com/business/answer/3039617?hl=en), so fix name and address problems carefully and one at a time.
 
+### Is a 4.5 Google rating good?
+
+Yes, for most customers. BrightLocal's 2026 survey found 68% of US consumers will only use a business with at least four stars, and 31% want at least 4.5. How recent the reviews are matters too: most people only read reviews from the last three months.
+
+### Does Google Business Profile affect SEO?
+
+It decides how a business shows up in Google Maps and the local map pack, which is often where local customers look first. Google ranks local results on relevance, distance and prominence, and says complete, accurate profiles are more likely to show up.
+
+### How long does Google Business Profile verification take?
+
+Google says verification reviews take up to 5 business days. If you verify by postcard, the code usually arrives within 14 days and expires after 30.
+
+### Why was my Google Business Profile suspended or disabled?
+
+Usually because something on it breaks Google's guidelines, such as keywords in the name, an ineligible address or a duplicate profile. Fix the problem, then appeal once with documents that match the profile. Don't create a new profile.
+
+### What happened to Q&A on Google Business Profiles?
+
+Google replaced Q&A in Google Maps with an AI Ask button in December 2025. It answers customer questions from the business's information and reviews, so a complete profile now does the job Q&A used to.
+
+### Who can make changes after a GBP audit?
+
+Owners and managers of the profile. Only owners can add or remove users, and new owners and managers wait 7 days before managing some features.
+
+### What's the difference between a Google Business Profile SEO audit and a local SEO audit?
+
+A Google Business Profile SEO audit looks only at the profile and how it ranks. A full local SEO audit also covers the website, citations, links and local content. Start with the profile, because it's usually where the quickest wins are.
+
 ## Start with one profile today
 
-Pick one business, yours or a prospect's, and run through the 13 steps above. Note the three biggest problems and how the profile compares with the top three competitors. If you want to audit profiles in seconds instead, [install RankMap Pro free on Chrome](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc) and click GMB Audit on any listing.
+Pick one business, yours or a prospect's, and run through the steps above. Note the three biggest problems and how the profile compares with the top three competitors. If you want to audit profiles in seconds instead, [install RankMap Pro free on Chrome](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc) and click GMB Audit on any listing.
