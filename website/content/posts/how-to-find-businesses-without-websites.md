@@ -141,7 +141,7 @@ You can buy a ready-made list of businesses without websites from data sellers, 
 | Google Maps scraper | Paid, by volume | Fastest | Teams contacting thousands of leads |
 | Bought or outsourced list | Varies | Fast | One-off campaigns, if you check the data |
 
-Most freelancers do best starting with method 1 for one niche, then moving to an extension once they know which niches reply.
+Most freelancers do best starting with method 1 for one niche, then moving to an extension once they know which niches reply. If you also want leads that already have a website, such as businesses with weak profiles or low map rankings, our guide to [Google Maps lead generation](/blog/google-maps-lead-generation) covers the full workflow.
 
 ## How to check a business really has no website
 
