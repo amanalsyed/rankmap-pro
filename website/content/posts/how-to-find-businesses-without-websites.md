@@ -3,7 +3,7 @@ title: Businesses Without Websites: How to Find Them Near You (and Which Ones to
 seoTitle: Businesses Without Websites: How to Find Them Near You
 description: How to find businesses without websites near you on Google Maps, for free or in bulk, and how to tell which ones are worth pitching first.
 date: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-25
 keyword: businesses without websites
 ---
 
@@ -109,13 +109,32 @@ These take longer, but they find businesses other prospectors miss, because thos
 
 ### 3. Use a Chrome extension that works inside Google Maps
 
-If you prospect every week, a Chrome extension can do the clicking for you. RankMap Pro scans a niche and city on Google Maps and lists every business with no website on its Google Business Profile, so you get the same result as method 1 in a few minutes.
+If you prospect every week, a Chrome extension can do the clicking for you. RankMap Pro searches Google Maps for a niche and a city, checks every profile, and lists the businesses with no website on their Google Business Profile. It then looks up their contact details, so you get the leads and a way to reach them in a few minutes. Here's how to find no-website leads and their details with it.
 
-1. [Install RankMap Pro free from the Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc).
-2. Open Google Maps and start the Lead Finder.
-3. Enter a niche, such as "roofer", and a city.
-4. Let the scan run. You can pause it and pick it up later.
-5. Sort the results by Opportunity Score and export them to CSV.
+**Step 1: Install RankMap Pro.** [Add it free from the Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc), then pin it to your toolbar so it's one click away. You need to sign in before your first scan.
+
+**Step 2: Open the panel.** Click the RankMap Pro icon in your Chrome toolbar. Leave Single city selected for one town. Multi-city batch lets you list several cities, one per line, and merges the results into one list.
+
+**Step 3: Enter a niche, a location and how many results you want.** Type the service in Niche, such as "tree service" or "roofer", and the place in Location, such as "Miami, Florida". Results is how many Google Maps listings to check. The free plan checks up to 100 per scan.
+
+![The RankMap Pro panel in Single city mode, with "tree service" in Niche, "Miami, Florida" in Location, 100 in Results and the Find Businesses Without Websites button](/blog/rankmap-pro-lead-finder-form.jpg)
+
+**Step 4: Click Find Businesses Without Websites.** RankMap Pro runs the Google Maps search for you and opens a results page. The counters at the top show how many profiles it has checked and how many have no website. You can pause the scan and resume it later, or stop it early.
+
+**Step 5: Read the results.** Each lead shows its Opportunity score, its rank on Google Maps for your search, its category, address, phone number, rating and review count, plus any email addresses found. The score runs from 0 to 100 and adds up the Maps rank, gaps in the Google profile, the contact details found, and the reviews and rating. Leads at 75 or more are marked Hot, 55 to 74 Warm, and the rest Cool.
+
+![RankMap Pro results for tree services in Miami: 13 profiles checked and 2 with no website, sorted by Opportunity score, with filters for Has email, Has owner, Top 10 rank and GBP below. Both leads are Hot (80 and 75), rank #3 and #7 on Google Maps, and have verified emails. Addresses, phone numbers and emails are blurred here](/blog/rankmap-pro-lead-finder-results.jpg)
+
+Use the Sort by menu and the filter chips to narrow the list:
+
+- **Has email** shows only leads with an email address.
+- **Has owner** shows only leads where the owner's name was found.
+- **Top 10 rank** shows only leads in the top 10 on Google Maps for your search.
+- **GBP below** shows leads whose Google profile audit scored under the number you pick.
+
+Each email has a confidence label. Verified means the address passed RankMap Pro's checks, including that its domain accepts email. Likely and Uncertain are weaker, so double-check those before you send anything.
+
+**Step 6: Export the leads to CSV.** Click Export leads CSV to download the list you're viewing. The file has every column from the table plus the Google Maps link, social and directory profiles, the owner's name when found, and the email details, ready for a spreadsheet or your CRM.
 
 The free plan includes two lead scans a month. The Lifetime plan, $9 once, adds unlimited scans and lets you scan up to 99 cities in one batch.
 
