@@ -212,9 +212,13 @@ If you want a free geogrid rank tracker or geogrid local rank checker for a one-
 
 1. Open the business on Google Maps and click **Check Rank**.
 2. Enter the keyword.
-3. Click **Generate 3×3 grid** to drop nine pins 2 km apart around the business, or click anywhere on the map to add your own pins, up to 99. Drag any pin to move it.
+3. Click **Generate 3×3 grid** to drop nine pins 2 km apart around the business, or click anywhere on the map to add your own pins, up to 99. To move a pin, remove it and click the new spot.
 4. Each pin shows the rank at that spot: green for the top 3, yellow for 4 to 10 and red for 11 or lower, or not in the top 20.
-5. Click a pin to see the businesses ranking above you there, with their rating, review count and address.
+5. Click a pin to see the top 20 businesses at that spot, with you highlighted, and their rating, review count and address.
+
+![A 3×3 RankMap Pro grid for "Tree service" around Affordable Tree Service Inc. in Miami: all nine pins are green with ranks from 1 to 3, the panel shows "9 pins · avg #1.8", each pin is listed with its distance from the business, and the selected pin lists the businesses ranking there, such as Elias Landscaping Inc. at 3 and True Tree Service at 4](/blog/rankmap-pro-rank-check-3x3-grid-results.jpg)
+
+For each step with screenshots, see [how to check Google Maps ranking from any location with RankMap Pro](/blog/check-google-maps-ranking#how-to-check-my-google-maps-ranking-from-many-locations-at-once).
 
 It's built for checking on demand rather than scheduled reporting. Results for the same keyword and pin are kept for 24 hours, but it doesn't run scans for you on a schedule or keep a history of past grids, so save or screenshot the results you want to compare later. Agencies that need automated weekly client reports will want one of the scheduled tools above.
 

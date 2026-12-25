@@ -117,7 +117,10 @@ export function renderMarkdown(markdown: string): string {
         i += 1;
       }
       const tag = ordered ? 'ol' : 'ul';
-      html.push(`<${tag}>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</${tag}>`);
+      // Keep numbering when a list is split by an image, e.g. steps 1-3, a screenshot, then steps 4-6.
+      const start = ordered ? parseInt(trimmed, 10) : 1;
+      const startAttr = start > 1 ? ` start="${start}"` : '';
+      html.push(`<${tag}${startAttr}>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</${tag}>`);
       continue;
     }
 
