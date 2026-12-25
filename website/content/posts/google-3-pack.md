@@ -150,6 +150,25 @@ The businesses in the 3-pack today are the best evidence of what Google wants fo
 
 Google only shows a business's primary category, so finding their secondary ones takes a tool. Our guide on [finding competitors' GMB categories](/blog/gmb-categories) shows how. If all three use a category you don't, that's usually the first fix.
 
+Checking ten profiles one by one takes a while. With [RankMap Pro](/) you can pull the businesses in a Maps search into one report with a Quick Scan:
+
+1. Open [Google Maps](https://www.google.com/maps) in Chrome with RankMap Pro installed.
+2. Search for the service you want to rank for, the way a customer would, such as "dentists in New York".
+3. Look at the bar RankMap Pro adds at the top of the search results. It shows two buttons, **Quick Scan** and **Deep Scan**, and how many businesses it's about to scan.
+4. Click **Quick Scan**.
+
+![The RankMap Pro bar above Google Maps search results, with the Quick Scan button next to Deep Scan and the note "Scan 10 businesses · Quick = instant · Deep = full GBP scrape"](/blog/rankmap-pro-quick-scan-deep-scan-buttons.png)
+
+A Local Scan report opens almost straight away. It lists the businesses that were loaded in the search results, with each one's position, primary category, star rating, number of reviews and distance, plus a link to open it on Maps. Tabs across the top break the scan down into Overview, Categories, Reviews, Location, the Search 3-pack and Compare, and you can export the report as CSV, JSON or PDF.
+
+![A RankMap Pro Quick Scan report for "dentists in new york" covering 10 businesses, showing each one's category, rating, reviews and distance. Website and GBP score aren't checked in a Quick Scan, so they show No and a dash until you run a Deep Scan.](/blog/rankmap-pro-local-scan-quick-scan-results.jpg)
+
+A Quick Scan only reads what's on the listing cards in the results, plus the businesses' categories. It doesn't open each profile, so details like the website, the GBP audit score, services, hours and attributes aren't checked. In a Quick Scan report the Website column shows "No" and the GBP score shows a dash for every business. That means "not checked yet", not that the businesses have no website.
+
+When you need those details, run a **Deep Scan** instead. The steps are exactly the same: search for the service on Google Maps and click **Deep Scan** in the same bar. RankMap Pro then opens each business's full Google Business Profile in turn, so it takes longer, and you'll need to keep the tab open until it finishes. The report you get is far more detailed. It fills in the website, phone, hours, services and attributes for each business and gives each one a GBP audit score, which makes it easy to see what the businesses in the pack have that you don't.
+
+On the free plan you get three Quick Scans and three Deep Scan profiles a month. The Lifetime plan makes both unlimited.
+
 ### 4. Claim and verify one profile per location
 
 You need a verified Google Business Profile to appear, and Google's guidelines say there [should only be one profile per business](https://support.google.com/business/answer/3038177?hl=en) and not more than one page for each location. Search for your business name, phone number and old addresses on Maps and merge or remove duplicates, because duplicates split reviews and can get filtered out.
