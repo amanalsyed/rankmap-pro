@@ -61,7 +61,7 @@ To pick the right primary category:
 2. Note the primary category of each of the top three businesses in the map pack.
 3. If they share one and yours is different, test switching to theirs, as long as it truly describes your business.
 
-Google lets you add [up to 9 more categories](https://support.google.com/business/answer/7032839?hl=en) after the primary one, but more isn't better. Then add secondary categories only for other things the business really is. A company that is both a "Plumber" and a "Water heater installation service" can list both. A plumber that happens to unblock drains doesn't need "Drainage service" as well unless that's a real part of the business.
+Google lets you add [up to 9 more categories](https://support.google.com/business/answer/7032839?hl=en) after the primary one, but more isn't better. Then add secondary categories only for other things the business really is. A company that is both a "Plumber" and a "Water heater installation service" can list both. A plumber that happens to unblock drains doesn't need "Drainage service" as well unless that's a real part of the business. To see every category the top competitors use, including the hidden secondary ones, follow our guide to [GMB categories](/blog/gmb-categories).
 
 ### 3. Fill in services and products
 
