@@ -12,7 +12,7 @@ This guide compares eight Local Falcon alternatives on price, grid sizes, free a
 
 ## What Local Falcon does well
 
-Before you pick a Local Falcon alternative, it's worth knowing what you'd give up. Local Falcon is a web app built around geo-grid scans. You pick a business, a keyword and a grid, and it checks the ranking from every point on that grid, so you can see where the business is strong and where it drops off the map.
+Before you pick a Local Falcon alternative, it's worth knowing what you'd give up. Local Falcon is a web app built around geo-grid scans. You pick a business, a keyword and a grid, and it checks the ranking from every point on that grid, so you can see where the business is strong and where it drops off the map. If you're new to grids, our guide to [geogrid rank trackers](/blog/geogrid-rank-tracker) explains how a scan works and how to read one.
 
 Its strengths:
 
