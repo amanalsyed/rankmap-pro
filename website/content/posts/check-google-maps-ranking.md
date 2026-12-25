@@ -3,6 +3,7 @@ title: How to Check Your Google Maps Ranking From Any Location
 seoTitle: How to Check Google Maps Ranking From Any Location
 description: How to check Google Maps ranking the right way: why your own search misleads you, four free manual methods, and how to check from many spots at once.
 date: 2026-12-24
+updated: 2026-12-24
 keyword: check google maps ranking
 ---
 
@@ -65,13 +66,32 @@ This is the most accurate free method, because you can test exact points. It's a
 
 Google's Ad Preview and Diagnosis tool, inside a Google Ads account, lets you pick a city or ZIP code and a device and see a preview of the results page there. It's useful if you already have an Ads account, but it's built for checking ads, not for tracking local rankings.
 
+### The four manual methods compared
+
+| Method | How precise | Speed per check | Best for |
+| --- | --- | --- | --- |
+| Search Google Maps from the area | As precise as where you stand | Fast, if you're there | A quick look while you're in the area |
+| Add &near= to a Google search | City level only | Fast | A rough city-wide check |
+| Chrome's location sensor | Exact map points | Slow: new coordinates, reload and count each time | Testing a few precise spots |
+| Google Ads preview tool | City or ZIP code | Medium, needs a Google Ads account | Checking what a results page looks like in a city |
+
+### Bonus: find which keywords to check in your Performance report
+
+Before you check anything, it helps to know which searches already show your business. If you manage a verified profile, Google's Business Profile Performance report has a **Searches** metric that lists [the search terms people used to find your business](https://support.google.com/businesshome/answer/17190055). Google updates it at the start of each month, and new data can take up to five days to appear. The same report splits views between Search and Maps, and between desktop and mobile.
+
+It won't tell you your rank, and it only works for a profile you manage. But it's the best free source of real customer keywords, so use it to pick the three to five keywords you check from now on.
+
 ### The problem with checking by hand
 
 A single Google Maps ranking check from one spot tells you very little. Every manual method checks one keyword from one place at a time. To see how a business ranks across its service area, you'd need to repeat the check from 9, 25 or more points and write each result down. That's why most SEOs use a rank checker instead.
 
+Two shortcuts people try don't fix this. Searching "plumber in Boston" instead of "plumber" tells you how you rank for that phrase, which customers in Boston rarely type. And a VPN only changes your IP address, which places you somewhere in a city rather than on a street, and Google can still use your history and device location. Rank checkers that search from exact map coordinates avoid both problems.
+
 ## How to check my Google Maps ranking from many locations at once
 
 [RankMap Pro](/) is a Chrome extension that checks Google Maps rankings from as many points as you choose, right from a Google Maps listing. Here's how to use it.
+
+![Google Maps results for "plumber austin tx" with RankMap Pro's Check Rank and GMB Audit buttons on each listing](/blog/rankmap-pro-maps-results-gmb-audit-check-rank.jpg)
 
 1. **Install RankMap Pro** from the [Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc).
 2. **Open the business on Google Maps.** Search for it and click it so its listing opens.
@@ -93,6 +113,19 @@ A grid of rankings shows patterns a single search can't:
 - **Strong on one side of town, weak on the other.** A competitor is probably stronger in that area. Click the red pins to see who it is, then compare their profile with yours using a [Google Business Profile audit](/blog/google-business-profile-audit).
 - **A different winner at every pin.** The market is split, which often means there's room to move up with steady reviews and better categories.
 
+## Google Maps ranking metrics: average rank, top-3 coverage and share of local voice
+
+Once you check from more than one spot, you need a way to sum the results up. Rank checkers use a few common numbers, and it helps to know how each is worked out, because two tools can give the same grid different scores.
+
+- **Average rank:** the ranks at every point added up and divided by the number of points. Tools differ on how they count points where you don't appear at all. Semrush, for example, [counts anything below 20 as 21](https://www.semrush.com/kb/1399-map-rank-tracker), so one missing point pulls the average down a lot. RankMap Pro shows the average across all your pins in the results panel.
+- **Top-3 coverage:** the share of points where you're in the top three. This is the number that matters most for calls, because the top three is what shows in the local 3-pack.
+- **Share of local voice (SoLV):** Local Falcon's name for top-3 coverage. It's [the percentage of grid points where a business ranks in the top 3](https://www.localfalcon.com/knowledge-base/kb72-how-to-read-a-scan-report).
+- **Not ranked:** points where the business doesn't appear in the results the tool checked, usually the top 20.
+
+Average rank is useful for tracking one business over time. Top-3 coverage is better for comparing yourself with a competitor, because it isn't skewed by a few very bad points far away.
+
+Positions 4 to 7 deserve special attention. You're close enough that a few more reviews or a better category can push you into the top three there, so those pins are usually the quickest wins on a Google Maps ranking grid.
+
 ## How many locations and keywords to check
 
 For most local businesses, a sensible starting point is:
@@ -104,6 +137,28 @@ For most local businesses, a sensible starting point is:
 
 For a business that serves a whole city, add pins across each area it wants customers from. A rank of 3 at the office and 15 across town is a very different story from 3 everywhere.
 
+How often you check depends on the market. Monthly suits most businesses. In a crowded market, or while you're actively working on a profile, a weekly check shows the effect of each change sooner. Daily checks rarely tell you anything a weekly one wouldn't.
+
+### Choosing grid size and pin spacing
+
+The right grid depends on how big the area is and how dense the competition is:
+
+| Area | Grid | Pin spacing |
+| --- | --- | --- |
+| Small town or tight service area | 3×3 (9 pins) | About 1 to 2 km |
+| Mid-size city | 5×5 (25 pins) | About 1 km |
+| Large metro | 7×7 (49 pins) or more | Closer together in dense areas |
+
+In a dense city, rankings can change within a few blocks, so pins further apart than a kilometre can miss the shift. In rural areas, businesses are further apart and wider spacing is fine. A bigger grid isn't always better, though: it costs more on credit-based tools, and pins in areas the business can't serve tell you nothing useful.
+
+### Checking rankings for a service-area business
+
+Plumbers, cleaners, roofers and other service-area businesses hide their address, but Google still ranks them by distance from the location on the profile. That means rankings usually drop faster across the service area than they do for a shop, so it's worth checking the edges of the area, not just the centre.
+
+Put pins in each town or neighbourhood the business wants work from, and keep the same pins every time. If the business ranks well near its base but poorly in a town it serves, that town is where reviews from local customers and a page about that area on the website are most likely to help.
+
+
+
 ## Choosing a Google Maps rank checker
 
 If you check rankings often, a dedicated Google map rank checker saves hours. Most fall into two groups:
@@ -111,7 +166,37 @@ If you check rankings often, a dedicated Google map rank checker saves hours. Mo
 - **A Google map ranking checker online,** run on a website or dashboard. These suit agencies tracking many clients on a schedule, and usually charge a monthly fee.
 - **A Chrome extension,** which works on top of Google Maps as you browse. These suit quick checks, sales calls and owners checking their own business.
 
+### Rank checker vs rank tracker
+
+A rank checker gives you a snapshot: where a business ranks right now, from the points you chose. A rank tracker runs the same check on a schedule, keeps the history and draws a trend. Checkers suit quick looks, sales calls and audits. Trackers suit agencies that report rankings to clients every month. Many tools do both.
+
+### What to look for in a rank checking tool
+
+| What to check | Why it matters |
+| --- | --- |
+| Searches from exact coordinates | GPS-based checks are more precise than tools that guess location from an IP address |
+| Adjustable grid size and spacing | Lets you match the grid to the market |
+| Competitors at each point | Shows who you're losing to, not just that you're losing |
+| History and scheduled scans | Needed if you report rankings over time |
+| Cost per check | Credit-based tools charge per pin, so big grids get expensive |
+
+### What a grid check really costs
+
+Many online tools charge credits per pin. Semrush's map rank tracker, for example, [uses one credit per pin](https://www.semrush.com/kb/1399-map-rank-tracker), so a single 5×5 check of one keyword uses 25 credits. Check three keywords on a 7×7 grid every week and you're past 500 credits a month. That's fine for an agency billing clients, but expensive for an owner who just wants to know where they stand.
+
 When you compare options, look at how many points you can check at once, whether it shows who outranks you at each point, and the real cost per check. Many tools advertise a free Google Maps ranking checker that only allows a handful of searches, so read the limits of any Google map ranking checker free plan before you rely on it. RankMap Pro's free plan checks one pin at a time, from any spot you pick. If you need a grid of pins, the Lifetime plan is a one-time $9 rather than a monthly bill. See the [RankMap Pro Google Maps rank checker](/) for the full feature list.
+
+## How to improve your Google Maps ranking where it's weak
+
+Checking is only useful if you act on what you find. Once you know where the red pins are, these are the changes most likely to move them:
+
+1. **Fix relevance first.** If you're weak everywhere, the primary category probably doesn't match the keyword, or the profile is missing services. Our [guide to GBP optimization](/blog/gbp-optimization) covers each field.
+2. **Compare reviews with the top three.** Click a red pin, look at the businesses above you and compare their review count and how recent their reviews are with yours. A steady flow of new reviews matters more than one big push.
+3. **Win local signals in weak areas.** Reviews from customers in a weak neighbourhood, a page on your website about that area, and local links or mentions all help Google connect you with it.
+4. **Check your details match everywhere.** Your name, address and phone number should be the same on your website and in directories as on your profile.
+5. **Re-check the same grid after a few weeks.** Google doesn't publish a timeline for ranking changes, so compare like with like before you decide whether a change worked.
+
+Distance is one thing you can't change. A business won't rank first across a whole city from one address, so focus on the areas where you're close to the top three.
 
 ## Common mistakes when checking Google Maps rankings
 
@@ -120,6 +205,9 @@ When you compare options, look at how many points you can check at once, whether
 - **Counting sponsored listings** as if they were organic results.
 - **Checking one keyword from one point** and making decisions from it.
 - **Changing the keyword or the pins every time,** which makes month-to-month comparison impossible.
+- **Using a grid far bigger than the service area,** which wastes credits and drags the average rank down with points that don't matter.
+- **Celebrating good ranks where the business can't take work,** while the areas that bring in customers stay red.
+- **Checking at random times,** so you can't tell a real change from normal day-to-day movement.
 
 ## Frequently asked questions
 
@@ -146,6 +234,42 @@ The top 3 at the locations where most of your customers are. That's where most o
 ### Why can't I find my business when I search on Google Maps?
 
 If it doesn't show up even for a search of its exact name, the profile may be unverified or suspended, so check it in Google Business Profile first. If it appears for its name but not for keywords, it's a ranking problem: start with the categories and a profile audit.
+
+### What's the difference between a rank checker and a rank tracker?
+
+A rank checker shows where a business ranks right now from the points you choose. A rank tracker repeats the same check on a schedule and keeps the history, so you can see the trend.
+
+### What is share of local voice?
+
+It's the percentage of points on a grid where a business ranks in the top three. Local Falcon uses the term, and other tools call it top-3 coverage.
+
+### Can I see what people search to find my business on Google?
+
+Yes, if you manage a verified profile. The Searches metric in the Business Profile Performance report lists the terms that showed your profile, and it updates monthly.
+
+### Does Google Search Console show my Google Maps ranking?
+
+Not in a useful way. Search Console reports average positions for your website over a period of time, but not where your Business Profile ranks on Google Maps from different locations.
+
+### Do I need a verified Google Business Profile to check my ranking?
+
+No. Rank checkers look at public search results, so you can check any business, including competitors. You only need a verified profile to see Google's own Performance report.
+
+### How accurate are rank checking tools?
+
+Tools that search from exact map coordinates match what a customer at that spot sees closely. Small differences can still happen, because Google personalises results a little for each person and device.
+
+### Can I rank on Google Maps in a city where I don't have an address?
+
+You can appear there, but distance from your address still counts against you, so ranking in a nearby city is much harder than ranking around your own location. Service-area businesses should check rankings across each town they serve.
+
+### What grid size should I use to check Google Maps rankings?
+
+Roughly a 3×3 grid for a small town, a 5×5 for a mid-size city and a 7×7 or bigger for a large metro. Keep pins closer together where businesses are dense.
+
+### Is there a Google Maps ranking checker free to use?
+
+Yes. You can check by hand for free with the methods above, and RankMap Pro's free plan checks one pin at a time from any spot on the map.
 
 ## Check your Google Maps ranking now
 
