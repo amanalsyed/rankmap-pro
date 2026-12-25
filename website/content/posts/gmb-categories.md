@@ -42,15 +42,20 @@ That's why SEOs use a GMB category finder: a tool, usually a Chrome extension, t
 
 ## How to find a competitor's GMB categories, step by step
 
-These steps use [RankMap Pro](/), a Chrome extension for local SEO that works inside Google Maps. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc) first.
+These steps use [RankMap Pro](/), a Chrome extension for local SEO that works inside Google Maps.
 
-### Method 1: Check one competitor's GMB categories
+### Method 1: Read GMB categories straight from the Google Maps results
 
-1. Open Google Maps and search for the competitor, or for your keyword, such as "dentist in Austin".
-2. Click a business to open its panel.
-3. Look for the **GMB Cat.** row that RankMap Pro adds to the panel. The primary GMB category is marked with a star, and each secondary category is shown as its own tag after it.
+1. Install RankMap Pro from the [Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc). The category rows are free and don't use any of your scans.
+2. Open Google Maps and search for a service the way a customer would, such as "dentist in New York" or "plumber in Austin".
+3. Look under each business in the results list. RankMap Pro adds a **GMB Cat.** row to every card, listing all the categories that business uses, so you don't have to open each listing.
+4. Find the star. The category with the star is the business's primary GMB category, and the tags after it are its secondary categories.
 
-On a Google Search results page, the same row shows on listings as **Categories**. This is the fastest way to answer "what categories does this business use?" for one competitor.
+![The GMB Cat. row that RankMap Pro adds to a Google Maps result for SoHo Dental Group NYC: Dentist is starred as the primary category, followed by Cosmetic dentist, Dental clinic, Dental hygienist, Dental implants provider and Emergency dental service](/blog/rankmap-pro-gmb-cat-google-maps-results.png)
+
+In this example, Google Maps itself only shows "Dentist" under the name. The GMB Cat. row shows the five secondary categories the practice also uses.
+
+If you click a business to open its full profile, the same list shows near the top of the panel as **GMB Categories**. On a Google Search results page, it shows on each listing as **Categories**. This is the fastest way to answer "what categories does this business use?" for one competitor or a handful.
 
 ### Method 2: See the categories of a whole map pack
 
