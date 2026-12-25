@@ -3,7 +3,7 @@ title: How to Check Your Google Maps Ranking From Any Location
 seoTitle: How to Check Google Maps Ranking From Any Location
 description: How to check Google Maps ranking the right way: why your own search misleads you, four free manual methods, and how to check from many spots at once.
 date: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 keyword: check google maps ranking
 ---
 
@@ -89,20 +89,30 @@ Two shortcuts people try don't fix this. Searching "plumber in Boston" instead o
 
 ## How to check my Google Maps ranking from many locations at once
 
-[RankMap Pro](/) is a Chrome extension that checks Google Maps rankings from as many points as you choose, right from a Google Maps listing. Here's how to use it.
-
-![Google Maps results for "plumber austin tx" with RankMap Pro's Check Rank and GMB Audit buttons on each listing](/blog/rankmap-pro-maps-results-gmb-audit-check-rank.jpg)
+[RankMap Pro](/) is a Chrome extension that checks a business's Google Maps rank from any spot you drop a pin on, or from a 3×3 grid around it, right from its Google Maps listing. Here's how to check rank from a location step by step.
 
 1. **Install RankMap Pro** from the [Chrome Web Store](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc).
-2. **Open the business on Google Maps.** Search for it and click it so its listing opens.
-3. **Click Check Rank.** RankMap Pro adds a Check Rank button to the listing. It opens a rank check page with the business already filled in.
-4. **Enter the keyword** you want to check, such as "plumber". Use the words a customer would type, not the business name.
-5. **Add pins on the map.** Click anywhere to drop a pin, or click **Generate 3×3 grid** to place nine pins 2 km apart around the business. You can drag pins to move them.
-6. **Read the results.** Each pin shows the rank at that spot. Green means the top 3, yellow means 4 to 10, and red means 11 or lower, or not in the top 20 at all.
+2. **Open the business on Google Maps.** Search for it and click it so its listing opens. It can be your own business, a client's or a competitor's.
+3. **Click Check Rank.** RankMap Pro adds a Check Rank button next to its GMB Audit button on every Google Business Profile listing. Clicking it opens a Rank Check page for that business, with its name and address already filled in.
 
-The results panel lists every pin with its distance from the business and shows the **average rank** across all pins. Click a pin to see the competitors that rank above the business at that spot, with their rating, review count and address. That tells you exactly who you're losing to, and where.
+![A Google Maps listing for Affordable Tree Service Inc. in Miami, with an arrow pointing to the Check Rank button that RankMap Pro adds next to GMB Audit](/blog/rankmap-pro-check-rank-button-google-maps.png)
 
-Results for the same keyword and pin are kept for 24 hours, so checking again the same day is instant. The free plan includes one pin, enough for a quick check from any spot you choose. The $9 Lifetime plan raises that to 99 pins per check.
+4. **Enter the keyword.** In Step 1 on the Rank Check page, type the search term you want to check, such as "tree service". Use the words a customer would type, not the business name. You need a keyword before you can add pins.
+5. **Drop a pin or generate a grid.** In Step 2, click anywhere on the map to drop a pin, and RankMap Pro checks the rank from that exact spot. Or click **Generate 3×3 grid** to place nine pins around the business, 2 km apart. To change a pin, remove it with the × in the pin list and click the map again, or use **Clear all pins** to start over.
+
+![The RankMap Pro Rank Check page for Affordable Tree Service Inc. in Miami, with "Tree service" entered in Step 1, the Generate 3×3 grid button in Step 2, the business marked on the map and the legend for Top 3, Rank 4 to 10 and Rank 11+ or not found](/blog/rankmap-pro-rank-check-page.jpg)
+
+6. **Read the results.** Each pin turns into a number: the business's rank at that spot. Green means the top 3, amber means 4 to 10, and red means 11 or lower, or not in the top 20 at all.
+
+![A 3×3 RankMap Pro grid for "Tree service" around Affordable Tree Service Inc. in Miami: all nine pins are green with ranks from 1 to 3, the panel shows "9 pins · avg #1.8", each pin is listed with its distance from the business, and the selected pin lists the businesses ranking there, such as Elias Landscaping Inc. at 3 and True Tree Service at 4](/blog/rankmap-pro-rank-check-3x3-grid-results.jpg)
+
+The panel on the right sums the check up and breaks it down:
+
+- **Pins and average rank:** the top line shows how many pins you've checked and the average rank, such as "9 pins · avg #1.8". The average counts only the pins where the business was found, so check the list for red "not found" pins too.
+- **Each pin's rank and distance:** every pin is listed with its rank and how far it is from the business, in miles and kilometres.
+- **Who ranks at each pin:** click a pin to see the top 20 businesses at that spot in order, with their address, rating, review count and category, and the business you're checking highlighted. That tells you exactly who you're losing to, and where.
+
+Results for the same keyword and spot are kept for 24 hours, so checking again the same day is instant and the pin is marked "cached". The free plan includes one pin at a time, enough for a quick check from any spot you choose. The 3×3 grid and multi-pin checks need a paid plan: the $9 Lifetime plan allows up to 99 pins per check.
 
 ## How to read your Google Maps ranking results
 
@@ -117,7 +127,7 @@ A grid of rankings shows patterns a single search can't:
 
 Once you check from more than one spot, you need a way to sum the results up. Rank checkers use a few common numbers, and it helps to know how each is worked out, because two tools can give the same grid different scores.
 
-- **Average rank:** the ranks at every point added up and divided by the number of points. Tools differ on how they count points where you don't appear at all. Semrush, for example, [counts anything below 20 as 21](https://www.semrush.com/kb/1399-map-rank-tracker), so one missing point pulls the average down a lot. RankMap Pro shows the average across all your pins in the results panel.
+- **Average rank:** the ranks at every point added up and divided by the number of points. Tools differ on how they count points where you don't appear at all. Semrush, for example, [counts anything below 20 as 21](https://www.semrush.com/kb/1399-map-rank-tracker), so one missing point pulls the average down a lot. RankMap Pro shows the average across the pins where the business was found, next to the list of pins.
 - **Top-3 coverage:** the share of points where you're in the top three. This is the number that matters most for calls, because the top three is what shows in the local 3-pack.
 - **Share of local voice (SoLV):** Local Falcon's name for top-3 coverage. It's [the percentage of grid points where a business ranks in the top 3](https://www.localfalcon.com/knowledge-base/kb72-how-to-read-a-scan-report).
 - **Not ranked:** points where the business doesn't appear in the results the tool checked, usually the top 20.
