@@ -181,8 +181,14 @@
   .mobileCta {
     color: var(--brand);
   }
+}
 
-  .install {
+/* At 515px and below the header only has room for the logo and the menu
+   icon, so Install and Lifetime live in the mobile menu instead. Two classes
+   so this beats the global .btn display rule whatever order the CSS loads. */
+@media (max-width: 515px) {
+  .actions .install,
+  .actions .cta {
     display: none;
   }
 }

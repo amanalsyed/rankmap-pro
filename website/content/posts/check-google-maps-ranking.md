@@ -122,7 +122,7 @@ Once you check from more than one spot, you need a way to sum the results up. Ra
 - **Share of local voice (SoLV):** Local Falcon's name for top-3 coverage. It's [the percentage of grid points where a business ranks in the top 3](https://www.localfalcon.com/knowledge-base/kb72-how-to-read-a-scan-report).
 - **Not ranked:** points where the business doesn't appear in the results the tool checked, usually the top 20.
 
-Average rank is useful for tracking one business over time. Top-3 coverage is better for comparing yourself with a competitor, because it isn't skewed by a few very bad points far away.
+Average rank is useful for tracking one business over time. Top-3 coverage is better for comparing yourself with a competitor, because it isn't skewed by a few very bad points far away. Our guide to [how a geogrid rank tracker works](/blog/geogrid-rank-tracker) shows how the same grid can get very different scores in different tools.
 
 Positions 4 to 7 deserve special attention. You're close enough that a few more reviews or a better category can push you into the top three there, so those pins are usually the quickest wins on a Google Maps ranking grid.
 
