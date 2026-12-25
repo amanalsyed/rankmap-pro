@@ -225,7 +225,7 @@ Once a month is enough for most businesses, using the same keywords and the same
 
 ### Is my Google Maps ranking the same as the local 3-pack?
 
-Not exactly, but they're closely linked. The 3-pack on Google Search shows the top three local businesses, and these usually match the top of the Google Maps list for the same search and place.
+Not exactly, but they're closely linked. The 3-pack on Google Search shows the top three local businesses, and these usually match the top of the Google Maps list for the same search and place. Our guide to the [Google 3-Pack](/blog/google-3-pack) explains how Google picks those three businesses and how to get into them.
 
 ### What is a good Google Maps ranking?
 
