@@ -129,6 +129,8 @@ Local Falcon is a web app built around geo grid scans, which show how a business
 
 **Best for:** agencies that report on grid rankings for clients every month.
 
+If you like the idea of Local Falcon but want something cheaper or free, see our comparison of [Local Falcon alternatives](/blog/local-falcon-alternatives).
+
 ## 5. Whitespark: best for rank tracking and citations
 
 Whitespark offers a local rank tracker alongside tools for building and cleaning up citations.
