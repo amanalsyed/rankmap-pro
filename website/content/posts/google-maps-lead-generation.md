@@ -1,7 +1,7 @@
 ---
 title: Google Maps Lead Generation Without a Scraper: How to Get Local Leads in 2027
 seoTitle: Google Maps Lead Generation Without a Scraper (2027)
-description: How to generate leads from Google Maps without code, credits or a scraper: pick a niche, collect and qualify listings, find contacts and reach out the right way.
+description: Google Maps lead generation without code, credits or a scraper: how to pick a niche, collect and qualify listings, find contacts and reach out the right way.
 date: 2026-12-25
 keyword: google maps lead generation
 ---
