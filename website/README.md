@@ -40,7 +40,11 @@ Open [http://localhost:3000](http://localhost:3000).
    For local dev, copy `.env.local.example` to `.env.local` and fill in `GMAIL_APP_PASSWORD`.
 
 6. Deploy.
-7. Add custom domain `rankmappro.com` in Vercel → Settings → Domains.
+7. Add both `www.rankmappro.com` and `rankmappro.com` in Vercel → Settings → Domains.
+   Make `www.rankmappro.com` the primary domain and set `rankmappro.com` to redirect to it (308),
+   so every apex address takes exactly one hop. All site links, canonicals and the sitemap use
+   `https://www.rankmappro.com` (`SITE.url` in `content/site.ts`), so link to the www address
+   everywhere else too (Chrome Web Store listing, social profiles, SEO tools) to skip the redirect.
 8. Point DNS to Vercel (A record `76.76.21.21` or CNAME `cname.vercel-dns.com`).
 
 ## After launch
