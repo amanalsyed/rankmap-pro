@@ -18,4 +18,4 @@ export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 export const SUPABASE_CONFIGURED = true;
 
 /** Owner admin panel (website). Super-admins see a shortcut in the extension. */
-export const ADMIN_PANEL_URL = 'https://rankmappro.com/admin';
+export const ADMIN_PANEL_URL = 'https://www.rankmappro.com/admin';
