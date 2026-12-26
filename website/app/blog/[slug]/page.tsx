@@ -7,7 +7,7 @@ import { formatDate, getAllPosts, getPost } from '@/lib/blog';
 import { extractFaq, renderMarkdown } from '@/lib/markdown';
 import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd, organizationSchema } from '@/lib/schema';
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
@@ -15,8 +15,9 @@ export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const post = getPost(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPost(slug);
   if (!post) return {};
   const url = `${SITE.url}/blog/${post.slug}`;
   return {
@@ -42,8 +43,9 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function BlogPostPage({ params }: Props) {
-  const post = getPost(params.slug);
+export default async function BlogPostPage({ params }: Props) {
+  const { slug } = await params;
+  const post = getPost(slug);
   if (!post) notFound();
 
   const url = `${SITE.url}/blog/${post.slug}`;
