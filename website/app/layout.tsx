@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
+import RampifyTracker from '@/components/analytics/RampifyTracker';
 import SiteGoogleAnalytics from '@/components/analytics/SiteGoogleAnalytics';
 import ConditionalSiteChrome from '@/components/ConditionalSiteChrome';
 import { SEO, SITE } from '@/content/site';
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ConditionalSiteChrome>{children}</ConditionalSiteChrome>
         <SiteGoogleAnalytics />
+        <RampifyTracker />
       </body>
     </html>
   );
