@@ -1,9 +1,55 @@
 /**
  * Minimal Markdown → HTML renderer for blog posts.
  * Supports: #/##/### headings, paragraphs, - and 1. lists, > quotes,
- * pipe tables, ![images](src) on their own line, **bold**, *italic* and [links](url). Content is our own,
- * but text is still escaped so stray < or & can't break the page.
+ * pipe tables, ![images](src "optional caption") on their own line, **bold**, *italic* and [links](url).
+ * Content is our own, but text is still escaped so stray < or & can't break the page.
  */
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Read a local image's pixel size from its file header (PNG, JPEG or WebP), so every
+ * <img> gets width and height and the page doesn't jump while it loads.
+ */
+function imageSize(src: string): { width: number; height: number } | null {
+  if (!src.startsWith('/')) return null;
+  let buf: Buffer;
+  try {
+    buf = fs.readFileSync(path.join(process.cwd(), 'public', src));
+  } catch {
+    return null;
+  }
+  // PNG: width and height sit in the IHDR chunk.
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  }
+  // WebP: lossy (VP8), lossless (VP8L) or extended (VP8X) header.
+  if (buf.length > 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    const chunk = buf.toString('ascii', 12, 16);
+    if (chunk === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') {
+      const bits = buf.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    if (chunk === 'VP8X') return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+  }
+  // JPEG: walk the segments to the first start-of-frame marker.
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) {
+        i += 1;
+        continue;
+      }
+      const marker = buf[i + 1];
+      const isFrame = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+      if (isFrame) return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
 
 export type FaqItem = { question: string; answer: string };
 
@@ -35,7 +81,8 @@ const plain = (text: string) =>
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1');
 
-const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+// ![alt](src) or ![alt](src "caption"). Keep alt short (under 100 characters); put detail in the caption.
+const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"(.*)")?\)$/;
 const isImageLine = (line: string) => IMAGE_LINE.test(line.trim());
 
 const isTableRow = (line: string) => /^\|.*\|$/.test(line.trim());
@@ -74,8 +121,11 @@ export function renderMarkdown(markdown: string): string {
     if (image) {
       const alt = escapeHtml(image[1]);
       const src = escapeHtml(image[2]);
+      const caption = escapeHtml(image[3] ?? image[1]);
+      const size = imageSize(image[2]);
+      const sizeAttrs = size ? ` width="${size.width}" height="${size.height}"` : '';
       html.push(
-        `<figure><img src="${src}" alt="${alt}" loading="lazy" decoding="async" /><figcaption>${alt}</figcaption></figure>`
+        `<figure><img src="${src}" alt="${alt}"${sizeAttrs} loading="lazy" decoding="async" /><figcaption>${caption}</figcaption></figure>`
       );
       i += 1;
       continue;

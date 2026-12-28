@@ -4,7 +4,7 @@ import { SEO, SITE } from '@/content/site';
 import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
 
 const PAGE_URL = `${SITE.url}/privacy`;
-const DESCRIPTION = `How ${SITE.name} collects, uses and protects your data in the Chrome extension and on rankmappro.com, including third-party services, retention and your rights.`;
+const DESCRIPTION = `How ${SITE.name} collects, uses and protects your data in its Chrome extension and website, including third-party services and your rights.`;
 
 const schema = jsonLd([
   {
@@ -24,7 +24,7 @@ const schema = jsonLd([
 ]);
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy',
+  title: 'Privacy Policy: How We Handle Your Data',
   description: DESCRIPTION,
   openGraph: {
     title: `Privacy Policy | ${SITE.name}`,

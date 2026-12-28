@@ -24,7 +24,7 @@ export default function Navbar() {
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
         <Link href="/" className={styles.logo}>
-          <Image src="/icons/icon.svg" alt="" width={36} height={36} className={styles.logoIcon} />
+          <Image src="/icons/icon.svg" alt="RankMap Pro logo" aria-hidden="true" width={36} height={36} className={styles.logoIcon} />
           <span>{SITE.name}</span>
         </Link>
 

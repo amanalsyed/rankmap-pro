@@ -4,7 +4,7 @@ import { SEO, SITE } from '@/content/site';
 import { formatDate, getAllPosts } from '@/lib/blog';
 import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
 
-const TITLE = 'Blog: Local SEO and Google Maps Lead Generation';
+const TITLE = 'Local SEO and Google Maps Blog';
 const DESCRIPTION =
   'Guides on finding local businesses without websites, auditing Google Business Profiles and checking Google Maps rankings.';
 

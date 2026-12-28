@@ -1,7 +1,7 @@
 ---
 title: How to Check Your Google Maps Ranking From Any Location
 seoTitle: How to Check Google Maps Ranking From Any Location
-description: How to check Google Maps ranking the right way: why your own search misleads you, four free manual methods, and how to check from many spots at once.
+description: How to check Google Maps ranking: why your own search misleads you, four free manual methods, and how to check from many spots at once.
 date: 2026-12-24
 updated: 2026-12-25
 keyword: check google maps ranking
@@ -95,16 +95,16 @@ Two shortcuts people try don't fix this. Searching "plumber in Boston" instead o
 2. **Open the business on Google Maps.** Search for it and click it so its listing opens. It can be your own business, a client's or a competitor's.
 3. **Click Check Rank.** RankMap Pro adds a Check Rank button next to its GMB Audit button on every Google Business Profile listing. Clicking it opens a Rank Check page for that business, with its name and address already filled in.
 
-![A Google Maps listing for Affordable Tree Service Inc. in Miami, with an arrow pointing to the Check Rank button that RankMap Pro adds next to GMB Audit](/blog/rankmap-pro-check-rank-button-google-maps.png)
+![Check Rank button that RankMap Pro adds to a Google Maps listing](/blog/rankmap-pro-check-rank-button-google-maps.png "A Google Maps listing for Affordable Tree Service Inc. in Miami, with an arrow pointing to the Check Rank button that RankMap Pro adds next to GMB Audit")
 
 4. **Enter the keyword.** In Step 1 on the Rank Check page, type the search term you want to check, such as "tree service". Use the words a customer would type, not the business name. You need a keyword before you can add pins.
 5. **Drop a pin or generate a grid.** In Step 2, click anywhere on the map to drop a pin, and RankMap Pro checks the rank from that exact spot. Or click **Generate 3×3 grid** to place nine pins around the business, 2 km apart. To change a pin, remove it with the × in the pin list and click the map again, or use **Clear all pins** to start over.
 
-![The RankMap Pro Rank Check page for Affordable Tree Service Inc. in Miami, with "Tree service" entered in Step 1, the Generate 3×3 grid button in Step 2, the business marked on the map and the legend for Top 3, Rank 4 to 10 and Rank 11+ or not found](/blog/rankmap-pro-rank-check-page.jpg)
+![RankMap Pro Rank Check page with a keyword entered and the 3×3 grid button](/blog/rankmap-pro-rank-check-page.jpg "The RankMap Pro Rank Check page for Affordable Tree Service Inc. in Miami, with "Tree service" entered in Step 1, the Generate 3×3 grid button in Step 2, the business marked on the map and the legend for Top 3, Rank 4 to 10 and Rank 11+ or not found")
 
 6. **Read the results.** Each pin turns into a number: the business's rank at that spot. Green means the top 3, amber means 4 to 10, and red means 11 or lower, or not in the top 20 at all.
 
-![A 3×3 RankMap Pro grid for "Tree service" around Affordable Tree Service Inc. in Miami: all nine pins are green with ranks from 1 to 3, the panel shows "9 pins · avg #1.8", each pin is listed with its distance from the business, and the selected pin lists the businesses ranking there, such as Elias Landscaping Inc. at 3 and True Tree Service at 4](/blog/rankmap-pro-rank-check-3x3-grid-results.jpg)
+![RankMap Pro 3×3 Google Maps rank grid for tree service in Miami](/blog/rankmap-pro-rank-check-3x3-grid-results.jpg "A 3×3 RankMap Pro grid for "Tree service" around Affordable Tree Service Inc. in Miami: all nine pins are green with ranks from 1 to 3, the panel shows "9 pins · avg #1.8", each pin is listed with its distance from the business, and the selected pin lists the businesses ranking there, such as Elias Landscaping Inc. at 3 and True Tree Service at 4")
 
 The panel on the right sums the check up and breaks it down:
 
@@ -123,7 +123,7 @@ A grid of rankings shows patterns a single search can't:
 - **Strong on one side of town, weak on the other.** A competitor is probably stronger in that area. Click the red pins to see who it is, then compare their profile with yours using a [Google Business Profile audit](/blog/google-business-profile-audit).
 - **A different winner at every pin.** The market is split, which often means there's room to move up with steady reviews and better categories.
 
-## Google Maps ranking metrics: average rank, top-3 coverage and share of local voice
+## Google Maps ranking metrics: average rank, top-3 and share of voice
 
 Once you check from more than one spot, you need a way to sum the results up. Rank checkers use a few common numbers, and it helps to know how each is worked out, because two tools can give the same grid different scores.
 
