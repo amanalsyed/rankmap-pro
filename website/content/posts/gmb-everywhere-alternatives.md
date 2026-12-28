@@ -1,7 +1,7 @@
 ---
 title: 7 GMB Everywhere Alternatives for Local SEO in 2027
 seoTitle: 7 GMB Everywhere Alternatives for Local SEO (2027 Guide)
-description: Seven GMB Everywhere alternatives for GBP audits, Maps rank checks and lead finding, from free Chrome extensions to full platforms, with prices, pros and cons.
+description: Seven GMB Everywhere alternatives for GBP audits, Maps rank checks and lead finding, from free Chrome extensions to full platforms, with prices.
 date: 2026-12-23
 updated: 2026-12-24
 keyword: gmb everywhere alternatives

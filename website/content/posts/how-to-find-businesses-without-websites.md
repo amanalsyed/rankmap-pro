@@ -1,5 +1,5 @@
 ---
-title: Businesses Without Websites: How to Find Them Near You (and Which Ones to Pitch)
+title: Businesses Without Websites: How to Find Them and Who to Pitch
 seoTitle: Businesses Without Websites: How to Find Them Near You
 description: How to find businesses without websites near you on Google Maps, for free or in bulk, and how to tell which ones are worth pitching first.
 date: 2026-12-23
@@ -117,13 +117,13 @@ If you prospect every week, a Chrome extension can do the clicking for you. Rank
 
 **Step 3: Enter a niche, a location and how many results you want.** Type the service in Niche, such as "tree service" or "roofer", and the place in Location, such as "Miami, Florida". Results is how many Google Maps listings to check. The free plan checks up to 100 per scan.
 
-![The RankMap Pro panel in Single city mode, with "tree service" in Niche, "Miami, Florida" in Location, 100 in Results and the Find Businesses Without Websites button](/blog/rankmap-pro-lead-finder-form.jpg)
+![RankMap Pro lead finder set to find tree services without websites in Miami](/blog/rankmap-pro-lead-finder-form.jpg "The RankMap Pro panel in Single city mode, with "tree service" in Niche, "Miami, Florida" in Location, 100 in Results and the Find Businesses Without Websites button")
 
 **Step 4: Click Find Businesses Without Websites.** RankMap Pro runs the Google Maps search for you and opens a results page. The counters at the top show how many profiles it has checked and how many have no website. You can pause the scan and resume it later, or stop it early.
 
 **Step 5: Read the results.** Each lead shows its Opportunity score, its rank on Google Maps for your search, its category, address, phone number, rating and review count, plus any email addresses found. The score runs from 0 to 100 and adds up the Maps rank, gaps in the Google profile, the contact details found, and the reviews and rating. Leads at 75 or more are marked Hot, 55 to 74 Warm, and the rest Cool.
 
-![RankMap Pro results for tree services in Miami: 13 profiles checked and 2 with no website, sorted by Opportunity score, with filters for Has email, Has owner, Top 10 rank and GBP below. Both leads are Hot (80 and 75), rank #3 and #7 on Google Maps, and have verified emails. Addresses, phone numbers and emails are blurred here](/blog/rankmap-pro-lead-finder-results.jpg)
+![RankMap Pro results listing Miami tree services that have no website](/blog/rankmap-pro-lead-finder-results.jpg "RankMap Pro results for tree services in Miami: 13 profiles checked and 2 with no website, sorted by Opportunity score, with filters for Has email, Has owner, Top 10 rank and GBP below. Both leads are Hot (80 and 75), rank #3 and #7 on Google Maps, and have verified emails. Addresses, phone numbers and emails are blurred here")
 
 Use the Sort by menu and the filter chips to narrow the list:
 

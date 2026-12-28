@@ -8,7 +8,7 @@ export const SITE = {
     'RankMap Pro is a Chrome extension that adds lead finding, GBP audits, rank checking, and competitive scans directly into Google Maps.',
   description:
     'Chrome extension for local SEO on Google Maps — find no-website leads, audit GBPs, check rankings, run competitive scans, and export reports.',
-  heroTitle: 'Google Maps rank checker, GMB audits and no-website leads',
+  heroTitle: 'Google Maps rank checker and GMB audits',
   heroAccent: 'in one Chrome extension',
   heroSubtitle:
     'RankMap Pro is a Google Maps rank checker and local SEO Chrome extension. Drop pins anywhere on the map to see where a business ranks from each spot, audit any Google Business Profile in one click, scan competitors, and find businesses with no website — all without leaving Google Maps.',
@@ -19,7 +19,7 @@ export const SITE = {
 export const SEO = {
   title: 'Google Maps Rank Checker & GMB Audit Tool | RankMap Pro',
   description:
-    'Check Google Maps rankings from any spot on the map, run GMB audits and find businesses with no website. A Chrome extension for local SEO. Start free.',
+    'Check Google Maps rankings from any spot on the map, run GMB audits and find no-website leads. A Chrome extension for local SEO. Start free.',
   ogImage: 'https://www.rankmappro.com/og-image.png',
   ogImageWidth: 1200,
   ogImageHeight: 630,

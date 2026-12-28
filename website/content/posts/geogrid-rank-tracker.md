@@ -1,7 +1,7 @@
 ---
-title: Geogrid Rank Tracker: How Geogrid Rank Tracking Works and How to Read a Grid
+title: Geogrid Rank Tracker: How It Works and How to Read a Grid
 seoTitle: Geogrid Rank Tracker: How It Works and How to Read a Grid
-description: What a geogrid rank tracker is, how a scan works, how to read its colors, numbers and scores, and how the best geogrid rank trackers compare on price.
+description: What a geogrid rank tracker is, how a scan works, how to read its colors, numbers and scores, and how the best geogrid rank trackers compare.
 date: 2026-12-25
 updated: 2026-12-25
 keyword: geogrid rank tracker
@@ -208,7 +208,7 @@ If you want a free geogrid rank tracker or geogrid local rank checker for a one-
 
 [RankMap Pro](/) is a Chrome extension that works as a Google Maps rank checker right on the Maps listing, with no separate dashboard to set up.
 
-![Google Maps results for "plumber austin tx" with RankMap Pro's Check Rank and GMB Audit buttons on each listing](/blog/rankmap-pro-maps-results-gmb-audit-check-rank.jpg)
+![RankMap Pro on Google Maps results for plumbers in Austin, with GMB Audit and Check Rank buttons](/blog/rankmap-pro-maps-results-gmb-audit-check-rank.webp "Google Maps results for "plumber austin tx" with RankMap Pro's Check Rank and GMB Audit buttons on each listing")
 
 1. Open the business on Google Maps and click **Check Rank**.
 2. Enter the keyword.
@@ -216,7 +216,7 @@ If you want a free geogrid rank tracker or geogrid local rank checker for a one-
 4. Each pin shows the rank at that spot: green for the top 3, yellow for 4 to 10 and red for 11 or lower, or not in the top 20.
 5. Click a pin to see the top 20 businesses at that spot, with you highlighted, and their rating, review count and address.
 
-![A 3×3 RankMap Pro grid for "Tree service" around Affordable Tree Service Inc. in Miami: all nine pins are green with ranks from 1 to 3, the panel shows "9 pins · avg #1.8", each pin is listed with its distance from the business, and the selected pin lists the businesses ranking there, such as Elias Landscaping Inc. at 3 and True Tree Service at 4](/blog/rankmap-pro-rank-check-3x3-grid-results.jpg)
+![RankMap Pro 3×3 Google Maps rank grid for tree service in Miami](/blog/rankmap-pro-rank-check-3x3-grid-results.jpg "A 3×3 RankMap Pro grid for "Tree service" around Affordable Tree Service Inc. in Miami: all nine pins are green with ranks from 1 to 3, the panel shows "9 pins · avg #1.8", each pin is listed with its distance from the business, and the selected pin lists the businesses ranking there, such as Elias Landscaping Inc. at 3 and True Tree Service at 4")
 
 For each step with screenshots, see [how to check Google Maps ranking from any location with RankMap Pro](/blog/check-google-maps-ranking#how-to-check-my-google-maps-ranking-from-many-locations-at-once).
 

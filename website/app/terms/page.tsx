@@ -4,7 +4,7 @@ import { SEO, SITE } from '@/content/site';
 import { ORG_ID, WEBSITE_ID, breadcrumbSchema, jsonLd } from '@/lib/schema';
 
 const PAGE_URL = `${SITE.url}/terms`;
-const DESCRIPTION = `Terms of Service for the ${SITE.name} Chrome extension and rankmappro.com: accounts, acceptable use, free plan limits, Lifetime payments and license keys.`;
+const DESCRIPTION = `Terms of Service for the ${SITE.name} Chrome extension and website: accounts, acceptable use, free plan limits, Lifetime payments and licenses.`;
 
 const schema = jsonLd([
   {

@@ -1,7 +1,7 @@
 ---
-title: GMB Categories: How to Find a Competitor's Categories (and Choose Your Own)
+title: GMB Categories: Find a Competitor's and Choose Your Own
 seoTitle: GMB Categories: How to Find Any Competitor's Categories
-description: GMB categories decide which searches a business shows up for. How to see a competitor's primary and secondary GMB category and choose your own.
+description: GMB categories decide which searches you show up for. How to see a competitor's primary and secondary GMB category and choose your own.
 date: 2026-12-24
 keyword: gmb categories
 ---
@@ -51,7 +51,7 @@ These steps use [RankMap Pro](/), a Chrome extension for local SEO that works in
 3. Look under each business in the results list. RankMap Pro adds a **GMB Cat.** row to every card, listing all the categories that business uses, so you don't have to open each listing.
 4. Find the star. The category with the star is the business's primary GMB category, and the tags after it are its secondary categories.
 
-![The GMB Cat. row that RankMap Pro adds to a Google Maps result for SoHo Dental Group NYC: Dentist is starred as the primary category, followed by Cosmetic dentist, Dental clinic, Dental hygienist, Dental implants provider and Emergency dental service](/blog/rankmap-pro-gmb-cat-google-maps-results.png)
+![GMB categories that RankMap Pro shows on a Google Maps result for a dental office](/blog/rankmap-pro-gmb-cat-google-maps-results.png "The GMB Cat. row that RankMap Pro adds to a Google Maps result for SoHo Dental Group NYC: Dentist is starred as the primary category, followed by Cosmetic dentist, Dental clinic, Dental hygienist, Dental implants provider and Emergency dental service")
 
 In this example, Google Maps itself only shows "Dentist" under the name. The GMB Cat. row shows the five secondary categories the practice also uses.
 

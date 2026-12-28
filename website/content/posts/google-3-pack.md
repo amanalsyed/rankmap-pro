@@ -1,7 +1,7 @@
 ---
 title: Google 3-Pack: What It Is and How to Rank in It
 seoTitle: Google 3-Pack: What It Is and How to Get In (2026 Guide)
-description: What the Google 3-Pack is, how Google picks the three businesses, what the ads above it mean, and a step-by-step plan to get in and track it by location.
+description: What the Google 3-Pack is, how Google picks the three businesses, what the ads above it mean, and a step-by-step plan to get in and track it.
 date: 2026-12-25
 keyword: google 3 pack
 ---
@@ -157,11 +157,11 @@ Checking ten profiles one by one takes a while. With [RankMap Pro](/) you can pu
 3. Look at the bar RankMap Pro adds at the top of the search results. It shows two buttons, **Quick Scan** and **Deep Scan**, and how many businesses it's about to scan.
 4. Click **Quick Scan**.
 
-![The RankMap Pro bar above Google Maps search results, with the Quick Scan button next to Deep Scan and the note "Scan 10 businesses · Quick = instant · Deep = full GBP scrape"](/blog/rankmap-pro-quick-scan-deep-scan-buttons.png)
+![Quick Scan and Deep Scan buttons that RankMap Pro adds above Google Maps results](/blog/rankmap-pro-quick-scan-deep-scan-buttons.png "The RankMap Pro bar above Google Maps search results, with the Quick Scan button next to Deep Scan and the note "Scan 10 businesses · Quick = instant · Deep = full GBP scrape"")
 
 A Local Scan report opens almost straight away. It lists the businesses that were loaded in the search results, with each one's position, primary category, star rating, number of reviews and distance, plus a link to open it on Maps. Tabs across the top break the scan down into Overview, Categories, Reviews, Location, the Search 3-pack and Compare, and you can export the report as CSV, JSON or PDF.
 
-![A RankMap Pro Quick Scan report for "dentists in new york" covering 10 businesses, showing each one's category, rating, reviews and distance. Website and GBP score aren't checked in a Quick Scan, so they show No and a dash until you run a Deep Scan.](/blog/rankmap-pro-local-scan-quick-scan-results.jpg)
+![RankMap Pro Quick Scan report for dentists in New York](/blog/rankmap-pro-local-scan-quick-scan-results.jpg "A RankMap Pro Quick Scan report for "dentists in new york" covering 10 businesses, showing each one's category, rating, reviews and distance. Website and GBP score aren't checked in a Quick Scan, so they show No and a dash until you run a Deep Scan.")
 
 A Quick Scan only reads what's on the listing cards in the results, plus the businesses' categories. It doesn't open each profile, so details like the website, the GBP audit score, services, hours and attributes aren't checked. In a Quick Scan report the Website column shows "No" and the GBP score shows a dash for every business. That means "not checked yet", not that the businesses have no website.
 
@@ -242,7 +242,7 @@ If you're not sure which of these gaps matter most for a given profile, run a [G
 
 Re-check the same keywords from the same points every two to four weeks. Profile changes, new reviews and new competitors all move rankings, and changes often show in some neighbourhoods before others. Note what you changed and when, so you can tell what worked.
 
-## How to optimize for the Google local 3-pack if you're a service-area business
+## How to optimize for the Google local 3-pack as a service-area business
 
 Service-area businesses often find the 3-pack hardest, because Google ranks them from their base and an address shown on the profile scores higher in the expert survey than a hidden one. A few things help:
 

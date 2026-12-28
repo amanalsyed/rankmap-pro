@@ -1,5 +1,5 @@
 ---
-title: Google Business Profile Audit: A Step-by-Step Checklist for Any Business
+title: Google Business Profile Audit: A Step-by-Step Checklist
 seoTitle: Google Business Profile Audit: Step-by-Step Checklist
 description: How to run a Google Business Profile audit in 13 steps, with a free checklist, suspension red flags and what to put in a client report.
 date: 2026-12-23
@@ -228,7 +228,7 @@ Go to Google Maps and click the business you want to audit, so its profile opens
 
 On the business's profile, RankMap Pro adds a purple GMB Audit button next to Check Rank. Click it. The button changes to "Auditing…" while RankMap Pro reads the profile, then to "View Audit" with the score once the report is ready.
 
-![The GMB Audit button that RankMap Pro adds next to Check Rank on a Google Maps profile, here for City Dental Group NYC](/blog/rankmap-pro-gmb-audit-button-google-maps.png)
+![GMB Audit button that RankMap Pro adds to a Google Maps business profile](/blog/rankmap-pro-gmb-audit-button-google-maps.png "The GMB Audit button that RankMap Pro adds next to Check Rank on a Google Maps profile, here for City Dental Group NYC")
 
 The same button appears on each business in a list of search results, so you can queue several audits at once. Hold Shift when you click if you want the report to open by itself as soon as it's ready.
 
@@ -236,7 +236,7 @@ The same button appears on each business in a list of search results, so you can
 
 Click View Audit to open the full report. It scores the profile from 0 to 100 and groups the findings as critical, needs improvement and good. The audit covers the website, categories, hours, photos, posts, reviews, attributes and more.
 
-![A RankMap Pro GBP audit report for a Miami restaurant: the 0 to 100 score and profile snapshot, the findings grouped as critical, needs improvement and good, and links to the profile on Google Maps and other directories](/blog/rankmap-pro-gbp-audit-report.jpg)
+![RankMap Pro GBP audit report with a 0 to 100 score and grouped findings](/blog/rankmap-pro-gbp-audit-report.webp "A RankMap Pro GBP audit report for a Miami restaurant: the 0 to 100 score and profile snapshot, the findings grouped as critical, needs improvement and good, and links to the profile on Google Maps and other directories")
 
 ### 5. Export or share the report
 
