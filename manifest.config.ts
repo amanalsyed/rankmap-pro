@@ -1,6 +1,6 @@
 import { defineManifest } from '@crxjs/vite-plugin';
 import packageJson from './package.json';
-import { PRODUCT_DESCRIPTION, PRODUCT_NAME } from './src/brand';
+import { PRODUCT_DESCRIPTION, PRODUCT_NAME, STORE_NAME } from './src/brand';
 import { GOOGLE_CLIENT_ID } from './src/supabase/google-oauth-setup';
 
 /** Google Search + Maps hosts (regional TLDs included). */
@@ -21,7 +21,7 @@ const GOOGLE_PAGE_MATCHES = [
 
 export default defineManifest({
   manifest_version: 3,
-  name: PRODUCT_NAME,
+  name: STORE_NAME,
   version: packageJson.version,
   description: PRODUCT_DESCRIPTION,
   permissions: ['storage', 'tabs', 'scripting', 'downloads', 'notifications', 'identity'],

@@ -1,6 +1,9 @@
 /** User-facing product name and copy — single source of truth for the rebrand. */
 export const PRODUCT_NAME = 'RankMap Pro';
 
+/** Chrome Web Store / manifest name (store title, max 75 characters). In-app headings keep PRODUCT_NAME. */
+export const STORE_NAME = 'RankMap Pro: Local SEO, GBP Audit & Google Maps Lead Finder';
+
 export const PRODUCT_TAGLINE = 'Local SEO tools for Google Maps';
 
 export const PRODUCT_SUBTITLE =
@@ -8,7 +11,7 @@ export const PRODUCT_SUBTITLE =
 
 /** Chrome Web Store / manifest short description. */
 export const PRODUCT_DESCRIPTION =
-  'Rank check, GBP audit, local competitor scans, and no-website lead finder for Google Maps.';
+  'Find businesses with no website on Google Maps, audit Google Business Profiles and check local rankings by map pin. Free to start.';
 
 /** Extension icon shown in headers (popup, dashboard, etc.). */
 export const BRAND_ICON_PATH = 'public/icons/icon48.png';
