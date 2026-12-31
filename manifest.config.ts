@@ -24,7 +24,7 @@ export default defineManifest({
   name: STORE_NAME,
   version: packageJson.version,
   description: PRODUCT_DESCRIPTION,
-  permissions: ['storage', 'tabs', 'scripting', 'downloads', 'notifications', 'identity'],
+  permissions: ['storage', 'tabs', 'downloads', 'notifications', 'identity'],
   host_permissions: [
     'https://www.google.com/*',
     'https://google.com/*',
