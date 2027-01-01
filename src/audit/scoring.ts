@@ -66,6 +66,9 @@ export function buildGbpAudit(snapshot: GbpProfileSnapshot, lead: BusinessLead):
             message: `${formatMapsRank(rank)} with no website — high visibility, weak conversion path.`,
           };
         }
+        if (rank <= 10) {
+          return { points: 10, status: 'good', message: `${formatMapsRank(rank)} — highly visible in local results.` };
+        }
         if (rank <= 20) {
           return {
             points: 8,
@@ -73,7 +76,11 @@ export function buildGbpAudit(snapshot: GbpProfileSnapshot, lead: BusinessLead):
             message: `${formatMapsRank(rank)} — visible in local results.`,
           };
         }
-        return { points: 10, status: 'good', message: `${formatMapsRank(rank)} in search results.` };
+        return {
+          points: 4,
+          status: 'needs_improvement',
+          message: `${formatMapsRank(rank)} — few searchers scroll this far.`,
+        };
       },
     },
     {

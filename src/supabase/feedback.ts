@@ -64,7 +64,7 @@ export async function submitFeedback(
       };
     }
 
-    logActivity('feedback_sent', { category: payload.category });
+    void logActivity('feedback_sent', { category: payload.category });
     return { ok: true };
   } catch (err) {
     return {

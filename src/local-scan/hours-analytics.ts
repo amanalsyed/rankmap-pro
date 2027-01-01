@@ -163,15 +163,12 @@ function parseDaySegment(segment: string): ParsedDayHours | null {
   const trimmed = segment.trim();
   if (!trimmed) return null;
 
-  // Support both "Wednesday: 8 AM" and "Wednesday, 8 AM" formats
-  let separatorIdx = trimmed.indexOf(':');
-  if (separatorIdx === -1) {
-    separatorIdx = trimmed.indexOf(',');
-  }
-  if (separatorIdx === -1) return null;
+  // "Wednesday: 8 AM–5 PM" or "Wednesday, 8 AM–5:30 PM"
+  const split = trimmed.match(/^([^:,\d]+)[:,]\s*(.*)$/);
+  if (!split) return null;
 
-  const day = trimmed.slice(0, separatorIdx).trim();
-  const hoursText = trimmed.slice(separatorIdx + 1).trim();
+  const day = split[1].trim();
+  const hoursText = split[2].trim();
   const isClosed = /closed/i.test(hoursText);
   const is24Hours = /open 24|24 hours|24\/7|24 hrs?/i.test(hoursText);
 
@@ -183,9 +180,16 @@ function parseDaySegment(segment: string): ParsedDayHours | null {
     return { day, open: 'Open 24 hours', close: 'Open 24 hours', isClosed: false, is24Hours: true };
   }
 
-  const parts = hoursText.split(/[–—-]/).map((p) => p.trim()).filter(Boolean);
-  const open = parts[0] ?? hoursText;
-  const close = parts[1] ?? '—';
+  // "9 AM–12 PM, 1–5 PM" counts from the first opening to the last closing.
+  const ranges = hoursText
+    .split(',')
+    .map((range) => range.split(/[–—-]/).map((p) => p.trim()).filter(Boolean))
+    .filter((range) => range.length === 2);
+  const close = ranges[ranges.length - 1]?.[1] ?? '—';
+  let open = ranges[0]?.[0] ?? hoursText;
+  // Google leaves out the first AM/PM when both are the same: "1–5 PM".
+  const meridiem = ranges[0]?.[1].match(/[ap]\.?m\b/i)?.[0];
+  if (meridiem && !/[ap]\.?m\b/i.test(open)) open += ` ${meridiem}`;
 
   return { day, open, close, isClosed: false, is24Hours: false };
 }
@@ -241,9 +245,8 @@ export function dailyOpenHours(dayEntry: ParsedDayHours | null): number | null {
   if (!dayEntry || dayEntry.isClosed) return 0;
   if (dayEntry.is24Hours) return 24;
   const openMin = parseTimeToMinutes(dayEntry.open);
-  let closeMin = parseTimeToMinutes(dayEntry.close);
+  const closeMin = closeMinutes(dayEntry);
   if (openMin == null || closeMin == null) return null;
-  if (closeMin <= openMin) closeMin += 24 * 60;
   return Math.round(((closeMin - openMin) / 60) * 10) / 10;
 }
 
@@ -251,7 +254,7 @@ export function isOpenAtHour(dayEntry: ParsedDayHours | null, hour: number): boo
   if (!dayEntry || dayEntry.isClosed) return false;
   if (dayEntry.is24Hours) return true;
   const openMin = parseTimeToMinutes(dayEntry.open);
-  let closeMin = parseTimeToMinutes(dayEntry.close);
+  const closeMin = parseTimeToMinutes(dayEntry.close);
   if (openMin == null || closeMin == null) return false;
   const target = hour * 60;
   if (closeMin > openMin) return target >= openMin && target < closeMin;
@@ -280,10 +283,18 @@ function pickEarliestOpen(entries: ParsedDayHours[]): string | null {
   return minutesToLabel(Math.min(...minutes));
 }
 
+/** Past 24:00 when the place closes after midnight, so 2 AM counts as later than 11 PM. */
+function closeMinutes(entry: ParsedDayHours): number | null {
+  const open = parseTimeToMinutes(entry.open);
+  const close = parseTimeToMinutes(entry.close);
+  if (open == null || close == null) return close;
+  return close <= open ? close + 24 * 60 : close;
+}
+
 function pickLatestClose(entries: ParsedDayHours[]): string | null {
   const minutes = entries
     .filter((e) => !e.isClosed && !e.is24Hours)
-    .map((e) => parseTimeToMinutes(e.close))
+    .map(closeMinutes)
     .filter((v): v is number => v != null);
   if (!minutes.length) return null;
   return minutesToLabel(Math.max(...minutes));
@@ -292,7 +303,7 @@ function pickLatestClose(entries: ParsedDayHours[]): string | null {
 export function analyzeBusinessHours(business: LocalScanBusiness): BusinessHoursAnalysis {
   const days = parseBusinessHours(business.hours ?? '');
   const openMinutes: number[] = [];
-  const closeMinutes: number[] = [];
+  const closings: number[] = [];
   let weeklyOpenDays = 0;
   let weeklyClosedDays = 0;
   let totalWeeklyMinutes = 0;
@@ -310,13 +321,11 @@ export function analyzeBusinessHours(business: LocalScanBusiness): BusinessHours
       continue;
     }
     const openMin = parseTimeToMinutes(day.open);
-    const closeMin = parseTimeToMinutes(day.close);
+    const closeMin = closeMinutes(day);
     if (openMin != null) openMinutes.push(openMin);
-    if (closeMin != null) closeMinutes.push(closeMin);
+    if (closeMin != null) closings.push(closeMin);
     if (openMin != null && closeMin != null) {
-      let duration = closeMin - openMin;
-      if (duration < 0) duration += 24 * 60;
-      totalWeeklyMinutes += duration;
+      totalWeeklyMinutes += closeMin - openMin;
       hasDuration = true;
     }
   }
@@ -325,7 +334,7 @@ export function analyzeBusinessHours(business: LocalScanBusiness): BusinessHours
     business,
     days,
     earliestOpen: openMinutes.length ? minutesToLabel(Math.min(...openMinutes)) : null,
-    latestClose: closeMinutes.length ? minutesToLabel(Math.max(...closeMinutes)) : null,
+    latestClose: closings.length ? minutesToLabel(Math.max(...closings)) : null,
     weeklyOpenDays,
     weeklyClosedDays,
     totalWeeklyHours: hasDuration ? Math.round((totalWeeklyMinutes / 60) * 10) / 10 : null,
@@ -350,7 +359,7 @@ export function analyzePackHours(businesses: LocalScanBusiness[]): PackHoursAnal
     .flatMap((a) =>
       a.days
         .filter((d) => !d.isClosed && !d.is24Hours)
-        .map((d) => parseTimeToMinutes(d.close))
+        .map(closeMinutes)
         .filter((v): v is number => v != null)
     );
 

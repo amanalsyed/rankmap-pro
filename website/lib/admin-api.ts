@@ -22,9 +22,10 @@ export async function callAdminApi<T = unknown>(
     body: JSON.stringify({ action, ...payload }),
   });
 
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.error ?? `Request failed (${res.status})`);
+  // A gateway error page isn't JSON.
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data === null) {
+    throw new Error(data?.error ?? `Request failed (${res.status})`);
   }
 
   return data as T;

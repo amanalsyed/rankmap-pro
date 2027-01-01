@@ -232,7 +232,7 @@ function readNegativeReviewCountFromState(
       const payloadMatches = records.filter((inner) =>
         innerMatchesListing(inner, hexFid, placeId, decimalCid)
       );
-      const payloadCandidates = payloadMatches.length > 0 ? payloadMatches : records;
+      const payloadCandidates = payloadMatches.length > 0 ? payloadMatches : records.length === 1 ? records : [];
 
       for (const inner of payloadCandidates) {
         const dist = extractStarDistributionFromInner(inner);
@@ -579,7 +579,8 @@ function pickMatchingRecord(
     if (match) return match;
   }
 
-  if (records.length === 1) return records[0] ?? null;
+  // Asked for a listing that isn't here: another business's ids would be worse than none.
+  if (normalizedHex || normalizedPlace) return null;
 
   return records.find((record) => record.businessProfileId) ?? records[0] ?? null;
 }
@@ -641,7 +642,17 @@ async function readIdentifiers(
 
   const records = collectBusinessRecords(state);
   let record = pickMatchingRecord(records, hexFid, placeId);
-  if (!record && records.length > 0) record = records[0] ?? null;
+  if (!record && hexFid && CID_RE.test(hexFid)) {
+    record = {
+      hexFid: hexFid.toLowerCase(),
+      cid: hexCidFromFid(hexFid),
+      placeId: placeId?.startsWith('ChIJ') ? placeId : null,
+      knowledgeGraphId: null,
+      businessProfileId: null,
+      lat: null,
+      lng: null,
+    };
+  }
   if (!record) return null;
 
   if (!record.businessProfileId) {

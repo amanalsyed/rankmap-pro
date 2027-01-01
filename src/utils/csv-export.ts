@@ -7,12 +7,10 @@ import {
   bestEmailConfidence,
   getEmailAddresses,
 } from '../enrichment/email-validation';
+import { logActivity } from '../supabase/activity';
+import { CSV_BOM, csvCell } from './csv';
 import { computeOpportunityScore, formatOpportunityTier } from './opportunity-score';
-
-function escapeCsvField(value: string): string {
-  const normalized = value.replace(/"/g, '""');
-  return `"${normalized}"`;
-}
+import { saveFile } from './save-file';
 
 export function exportLeadsToCsv(leads: BusinessLead[]): string {
   const headers = [
@@ -130,12 +128,15 @@ export function exportLeadsToCsv(leads: BusinessLead[]): string {
       (lead.gbpAudit?.good ?? []).map((f) => f.message).join('; '),
       lead.gbpAudit?.snapshot?.hasWebsite === false ? 'Yes — No website on GBP' : '',
     ]
-      .map(escapeCsvField)
+      .map(csvCell)
       .join(',');
   });
 
-  return [headers.map(escapeCsvField).join(','), ...rows].join('\n');
+  return [headers.map(csvCell).join(','), ...rows].join('\n');
 }
+
+/** Id of the user whose last export was charged but cancelled in the Save dialog. */
+const UNUSED_EXPORT_KEY = 'unusedCsvExport';
 
 export async function downloadCsv(
   leads: BusinessLead[],
@@ -151,9 +152,13 @@ export async function downloadCsv(
     return { ok: false, error: upgradeMessage('CSV export') };
   }
 
-  const quota = await consumeCsvExportQuota();
-  if (!quota.allowed) {
-    return { ok: false, error: quota.message };
+  const userId = cached.profile?.id;
+  const unused = (await chrome.storage.local.get(UNUSED_EXPORT_KEY))[UNUSED_EXPORT_KEY];
+  if (!userId || unused !== userId) {
+    const quota = await consumeCsvExportQuota();
+    if (!quota.allowed) {
+      return { ok: false, error: quota.message };
+    }
   }
 
   let exportLeads = leads;
@@ -161,28 +166,12 @@ export async function downloadCsv(
     exportLeads = leads.slice(0, caps.csvExportMaxRows);
   }
 
-  const csv = '\uFEFF' + exportLeadsToCsv(exportLeads);
-  const dataUrl = `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
-
-  try {
-    await chrome.downloads.download({
-      url: dataUrl,
-      filename,
-      saveAs: true,
-    });
-    return { ok: true };
-  } catch {
-    // Fall through to an anchor download
+  const saved = await saveFile(CSV_BOM + exportLeadsToCsv(exportLeads), filename, 'text/csv;charset=utf-8');
+  if (!saved) {
+    await chrome.storage.local.set({ [UNUSED_EXPORT_KEY]: userId });
+    return { ok: false };
   }
-
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  await chrome.storage.local.remove(UNUSED_EXPORT_KEY);
+  void logActivity('csv_export', { rows: exportLeads.length });
   return { ok: true };
 }

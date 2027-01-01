@@ -816,7 +816,7 @@ async function finalizeScanFullyComplete(
   });
   await flushSessionSync();
   await notifyScanFullyComplete(message);
-  logActivity('scan_completed', {
+  void logActivity('scan_completed', {
     checked: stats.checked,
     target: stats.target,
     leads: stats.leads,
@@ -1359,9 +1359,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse(
           await acceptScan(async () => {
             const quota = await consumeScanQuota();
-            if (!quota.allowed) return quota.message;
+            if (!quota.allowed) {
+              void logActivity('quota_denied', { type: 'scan' });
+              return quota.message;
+            }
             await startScan({ niche, location, count });
-            logActivity('scan_started', { niche, location, count });
+            void logActivity('scan_started', { niche, location, count });
             return null;
           })
         );
@@ -1395,9 +1398,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse(
           await acceptScan(async () => {
             const quota = await consumeScanQuota();
-            if (!quota.allowed) return quota.message;
+            if (!quota.allowed) {
+              void logActivity('quota_denied', { type: 'scan' });
+              return quota.message;
+            }
             await startBatchScan(niche, cities, countPerCity);
-            logActivity('batch_scan_started', { niche, cities: cities.length, count_per_city: countPerCity });
+            void logActivity('batch_scan_started', { niche, cities: cities.length, count_per_city: countPerCity });
             return null;
           })
         );
@@ -1455,11 +1461,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         const quotaResult = await consumeAuditQuota();
         if (!quotaResult.allowed) {
+          void logActivity('quota_denied', { type: 'audit' });
           sendResponse({ ok: false, error: quotaResult.message });
           break;
         }
         queueGbpAudit(lead.id, lead.name, message.openWhenDone === true);
-        logActivity('audit_run', { name: lead.name });
+        void logActivity('audit_run', { name: lead.name });
         sendResponse({ ok: true });
         break;
       }
@@ -1527,10 +1534,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         const quotaResult = await consumeAuditQuota();
         if (!quotaResult.allowed) {
+          void logActivity('quota_denied', { type: 'audit' });
           sendResponse({ ok: false, error: quotaResult.message });
           break;
         }
-        logActivity('audit_run', { name: request.name });
+        void logActivity('audit_run', { name: request.name });
         const started = queueStandaloneGbpAudit(
           request,
           message.openWhenDone === true,
@@ -1787,7 +1795,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           deepScrapedCount < enriched.businesses.length;
 
         await openLocalScanPage(enriched.id, { deepOnly: isPartialDeepScan });
-        logActivity(enriched.mode === 'deep' ? 'deep_scan' : 'local_scan', {
+        void logActivity(enriched.mode === 'deep' ? 'deep_scan' : 'local_scan', {
           mode: enriched.mode,
           businesses: enriched.businesses.length,
           keyword: enriched.context.keyword,

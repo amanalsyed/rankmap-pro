@@ -176,7 +176,7 @@ export async function signInWithEmail(
 
   if (data.user && !error) {
     await refreshUserState();
-    logActivity('sign_in', { method: 'email' });
+    void logActivity('sign_in', { method: 'email' });
   }
 
   return { user: data.user, error };

@@ -307,7 +307,7 @@ export function socialProfileMatchesBusiness(
   return businessMatchesContext(text, lead);
 }
 
-const OWNER_NAME_WORD = '[A-Z][a-z][a-z\'-.]*';
+const OWNER_NAME_WORD = '[A-Z][a-z][a-z\'.-]*';
 const OWNER_NAME = `${OWNER_NAME_WORD}(?:\\s+${OWNER_NAME_WORD}){1,3}`;
 
 /** SERP / LinkedIn boilerplate that is often captured after a stray "Owner" token. */
@@ -364,7 +364,7 @@ function isPlausibleOwnerName(name: string): boolean {
     const normalized = word.toLowerCase().replace(/[^a-z'-]/g, '');
     if (normalized.length < 2) return false;
     if (OWNER_NAME_STOP_WORDS.has(normalized)) return false;
-    if (!/^[A-Z][a-z'-.]*[a-z.-]$|^[A-Z]\.$/.test(word)) return false;
+    if (!/^[A-Z][a-z'.-]*[a-z.-]$|^[A-Z]\.$/.test(word)) return false;
   }
 
   return true;
@@ -373,9 +373,9 @@ function isPlausibleOwnerName(name: string): boolean {
 const OWNER_PATTERNS = [
   // LinkedIn / SERP titles: "Jane Doe - Owner - Company | LinkedIn"
   new RegExp(`(${OWNER_NAME})\\s+[-–|]\\s+[^\\n|]{0,80}\\b(?:owner|founder|ceo|president)\\b`, 'i'),
-  /(?:owned by|founded by|run by)\s+([A-Z][a-z][a-z'-.]*(?:\s+[A-Z][a-z][a-z'-.]*){1,3})/i,
-  /([A-Z][a-z][a-z'-.]*(?:\s+[A-Z][a-z][a-z'-.]*){1,3}),?\s+(?:owner|founder|ceo|president)\s+of\b/i,
-  /([A-Z][a-z][a-z'-.]*(?:\s+[A-Z][a-z][a-z'-.]*){1,3})\s+-\s+(?:owner|founder|ceo)\b/i,
+  /(?:owned by|founded by|run by)\s+([A-Z][a-z][a-z'.-]*(?:\s+[A-Z][a-z][a-z'.-]*){1,3})/i,
+  /([A-Z][a-z][a-z'.-]*(?:\s+[A-Z][a-z][a-z'.-]*){1,3}),?\s+(?:owner|founder|ceo|president)\s+of\b/i,
+  /([A-Z][a-z][a-z'.-]*(?:\s+[A-Z][a-z][a-z'.-]*){1,3})\s+-\s+(?:owner|founder|ceo)\b/i,
   // Avoid "Business Owner profile on Professional …"
   new RegExp(
     `(?<!(?:business|company|profile)\\s)(?:owner|founder|co-founder|ceo|president|proprietor|managing director)[:\\s-]+(${OWNER_NAME})\\b`,
@@ -391,6 +391,11 @@ const TITLE_PATTERNS = [
   { pattern: /\b(?:managing director)\b/i, title: 'Managing Director' },
 ];
 
+/** The patterns ignore case, so "owned by John Smith since" captures one word too many. */
+function capitalisedWords(text: string): string {
+  return text.match(/\b[A-Z][\w'.-]*(?:\s+[A-Z][\w'.-]*)*/)?.[0].replace(/\s+/g, ' ') ?? '';
+}
+
 export function extractOwnerInfo(
   text: string,
   lead: BusinessLead
@@ -401,7 +406,7 @@ export function extractOwnerInfo(
   for (const pattern of OWNER_PATTERNS) {
     const match = text.match(pattern);
     if (!match?.[1]) continue;
-    const candidate = match[1].trim().replace(/\s+/g, ' ');
+    const candidate = capitalisedWords(match[1]);
     if (!isPlausibleOwnerName(candidate)) continue;
     name = candidate;
     break;

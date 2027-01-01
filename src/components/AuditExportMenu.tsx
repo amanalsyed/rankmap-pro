@@ -82,6 +82,9 @@ export default function AuditExportMenu({
           return;
         }
         await downloadAuditExport(lead, audit, format, whiteLabelSettings);
+      } catch (err) {
+        console.error('[NWF] Audit export failed:', err);
+        window.alert('Could not create the export. Try again.');
       } finally {
         setExporting(false);
         closeMenu();
@@ -93,7 +96,8 @@ export default function AuditExportMenu({
   const handleLeadCsvExport = useCallback(async () => {
     setExporting(true);
     try {
-      await downloadCsv([lead]);
+      const result = await downloadCsv([lead]);
+      if (result.error) window.alert(result.error);
     } finally {
       setExporting(false);
       closeMenu();

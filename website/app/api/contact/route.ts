@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isContactRateLimited } from '@/lib/contact-limits';
 import { getSupabaseAdminClient, isSupabaseAdminConfigured } from '@/lib/supabase/server';
 
 interface ContactBody {
@@ -8,6 +9,7 @@ interface ContactBody {
   message?: string;
 }
 
+const MAX_BODY_LENGTH = 20_000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function clean(value: unknown, maxLength: number): string {
@@ -17,11 +19,23 @@ function clean(value: unknown, maxLength: number): string {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as ContactBody;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_LENGTH) {
+      return NextResponse.json({ error: 'Your message is too long.' }, { status: 413 });
+    }
+    let body: ContactBody | null = null;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      // Handled below.
+    }
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
+    }
 
     const name = clean(body.name, 120);
     const phone = clean(body.phone, 40);
-    const email = clean(body.email, 200);
+    const email = clean(body.email, 200).toLowerCase();
     const message = clean(body.message, 5000);
 
     if (!name) {
@@ -48,6 +62,13 @@ export async function POST(request: Request) {
     }
 
     const supabase = getSupabaseAdminClient();
+    if (await isContactRateLimited(supabase, email)) {
+      return NextResponse.json(
+        { error: 'Too many messages. Try again later or email rankmappro@gmail.com.' },
+        { status: 429 }
+      );
+    }
+
     const { error } = await supabase.from('contact_submissions').insert({
       name,
       email,

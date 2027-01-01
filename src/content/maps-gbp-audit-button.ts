@@ -1313,9 +1313,8 @@ function startGbpAuditFeatures(): void {
     if (message.type === 'GBP_AUDIT_COMPLETE') {
       const name = message.name as string;
       const score = message.score as number | null;
-      const reportUrl = message.reportUrl as string;
       const scoreLabel = typeof score === 'number' ? ` Score: ${score}/100.` : '';
-      showToast(`GBP audit complete`, `${name}.${scoreLabel}`, 8000, {
+      showToast(message.status === 'error' ? 'GBP audit failed' : 'GBP audit complete', ` ${name}.${scoreLabel}`, 8000, {
         label: 'Open report',
         onClick: () => {
           void safeRuntimeSendMessage(
@@ -1326,7 +1325,6 @@ function startGbpAuditFeatures(): void {
             },
             notifyExtensionReloadNeeded
           );
-          if (reportUrl) window.open(reportUrl, '_blank');
         },
       });
     }

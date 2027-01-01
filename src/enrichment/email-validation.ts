@@ -89,23 +89,27 @@ export function bestEmailConfidence(emails: ValidatedEmail[] | undefined): Email
   );
 }
 
-async function queryMx(domain: string): Promise<boolean> {
+/** Null when the lookup itself failed, which says nothing about the domain. */
+async function queryMx(domain: string): Promise<boolean | null> {
   const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=MX`;
   const response = await fetch(url, {
     headers: { Accept: 'application/dns-json' },
+    signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) return false;
+  if (!response.ok) return null;
 
   const data = (await response.json()) as {
     Status?: number;
     Answer?: Array<{ type?: number; data?: string }>;
   };
 
-  if (data.Status !== 0 || !data.Answer?.length) return false;
-  return data.Answer.some((record) => record.type === 15 && Boolean(record.data));
+  const NO_ERROR = 0;
+  const NO_SUCH_DOMAIN = 3;
+  if (data.Status !== NO_ERROR && data.Status !== NO_SUCH_DOMAIN) return null;
+  return (data.Answer ?? []).some((record) => record.type === 15 && Boolean(record.data));
 }
 
-export async function checkMxRecord(domain: string): Promise<boolean> {
+export async function checkMxRecord(domain: string): Promise<boolean | null> {
   const normalized = domain.trim().toLowerCase().replace(/\.$/, '');
   if (!normalized) return false;
 
@@ -114,11 +118,10 @@ export async function checkMxRecord(domain: string): Promise<boolean> {
 
   try {
     const valid = await queryMx(normalized);
-    mxCache.set(normalized, valid);
+    if (valid !== null) mxCache.set(normalized, valid);
     return valid;
   } catch {
-    mxCache.set(normalized, false);
-    return false;
+    return null;
   }
 }
 
