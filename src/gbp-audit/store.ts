@@ -12,6 +12,8 @@ import {
 
 export const GBP_AUDIT_STORE_KEY = 'gbpAuditStore' as const;
 export const MAX_GBP_AUDIT_HISTORY = 50;
+/** Latest audit per business. Capped because chrome.storage.local is limited to 10 MB. */
+const MAX_GBP_AUDIT_ENTRIES = 200;
 
 let writeQueue: Promise<void> = Promise.resolve();
 
@@ -35,8 +37,12 @@ function normalizeStore(stored: GbpAuditStore | undefined): GbpAuditStore {
 }
 
 /** Backfill history from per-place cache (one-time for existing users). */
-async function migrateLegacyEntriesIfNeeded(store: GbpAuditStore): Promise<GbpAuditStore> {
-  if (store.history.length > 0) return store;
+async function migrateLegacyEntriesIfNeeded(
+  store: GbpAuditStore,
+  needsBackfill: boolean
+): Promise<GbpAuditStore> {
+  // `history` is absent only in data from before it existed. Empty means the user cleared it.
+  if (!needsBackfill || store.history.length > 0) return store;
 
   const legacy = Object.values(store.entries).filter((entry) => entry.audit.status === 'done');
   if (legacy.length === 0) return store;
@@ -55,7 +61,7 @@ async function migrateLegacyEntriesIfNeeded(store: GbpAuditStore): Promise<GbpAu
 export async function readGbpAuditStore(): Promise<GbpAuditStore> {
   const stored = await readScopedHistoryValue<GbpAuditStore>(GBP_AUDIT_STORE_KEY);
   const normalized = normalizeStore(stored);
-  return migrateLegacyEntriesIfNeeded(normalized);
+  return migrateLegacyEntriesIfNeeded(normalized, !Array.isArray(stored?.history));
 }
 
 export async function mutateGbpAuditStore(
@@ -78,6 +84,13 @@ export async function getStandaloneEntry(placeId: string): Promise<StandaloneGbp
 export async function upsertStandaloneEntry(entry: StandaloneGbpAuditEntry): Promise<void> {
   await mutateGbpAuditStore((store) => {
     store.entries[entry.placeId] = entry;
+    const entries = Object.values(store.entries);
+    if (entries.length > MAX_GBP_AUDIT_ENTRIES) {
+      entries.sort((a, b) => Date.parse(b.auditedAt) - Date.parse(a.auditedAt));
+      store.entries = Object.fromEntries(
+        entries.slice(0, MAX_GBP_AUDIT_ENTRIES).map((item) => [item.placeId, item])
+      );
+    }
   });
 }
 

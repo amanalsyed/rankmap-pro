@@ -149,25 +149,22 @@ export async function syncActiveSession(
 
   await mutateScanSessionStore((store) => {
     const idx = store.sessions.findIndex((s) => s.id === state.sessionId);
-    const existing = idx >= 0 ? store.sessions[idx] : null;
+    if (idx < 0) return; // Deleted from history: don't bring it back.
+    const existing = store.sessions[idx];
 
     const updated: ScanSession = {
       id: state.sessionId!,
-      name: state.sessionName ?? existing?.name ?? generateSessionName(state.params!),
-      params: state.params!,
+      name: existing.name,
+      // A batch session describes all its cities; the live state only has the current one.
+      params: existing.params,
       results: normalized.results,
       progress: { ...normalized.progress },
       status,
-      startedAt: existing?.startedAt ?? now,
-      completedAt: status === 'running' ? null : existing?.completedAt ?? now,
+      startedAt: existing.startedAt ?? now,
+      completedAt: status === 'running' ? null : existing.completedAt ?? now,
     };
 
-    if (idx >= 0) store.sessions[idx] = updated;
-    else store.sessions.unshift(updated);
-
-    if (store.sessions.length > MAX_SCAN_SESSIONS) {
-      store.sessions = store.sessions.slice(0, MAX_SCAN_SESSIONS);
-    }
+    store.sessions[idx] = updated;
     store.activeSessionId = state.sessionId ?? null;
   });
 }
@@ -208,9 +205,12 @@ export async function renameScanSession(sessionId: string, name: string): Promis
   const trimmed = name.trim();
   if (!trimmed) return false;
 
+  let found = false;
   await mutateScanSessionStore((store) => {
     const session = store.sessions.find((s) => s.id === sessionId);
-    if (session) session.name = trimmed;
+    if (!session) return;
+    session.name = trimmed;
+    found = true;
   });
-  return true;
+  return found;
 }

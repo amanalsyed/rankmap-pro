@@ -17,34 +17,33 @@ export type ActivityEventType =
   | 'quota_denied'
   | 'feedback_sent';
 
-/** Fire-and-forget activity log for the admin dashboard. Never throws. */
-export function logActivity(
+/** Activity log for the admin dashboard. Never throws and gives up after 5s, so usually not awaited. */
+export async function logActivity(
   eventType: ActivityEventType,
   metadata: Record<string, unknown> = {}
-): void {
+): Promise<void> {
   if (!SUPABASE_CONFIGURED) return;
 
-  void (async () => {
-    try {
-      const session = await getCurrentSession();
-      const token = session?.access_token;
-      if (!token) return;
+  try {
+    const session = await getCurrentSession();
+    const token = session?.access_token;
+    if (!token) return;
 
-      await fetch(`${SUPABASE_URL}/functions/v1/log-activity`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          apikey: SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          event_type: eventType,
-          metadata,
-          extension_version: chrome.runtime.getManifest().version,
-        }),
-      });
-    } catch {
-      // Non-critical — ignore
-    }
-  })();
+    await fetch(`${SUPABASE_URL}/functions/v1/log-activity`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(5000),
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        event_type: eventType,
+        metadata,
+        extension_version: chrome.runtime.getManifest().version,
+      }),
+    });
+  } catch {
+    // Non-critical — ignore
+  }
 }

@@ -1,5 +1,6 @@
 import type { GbpProfileSnapshot } from '../audit/types';
 import type { BusinessLead } from '../types';
+import { waitForTabLoad } from '../utils/tabs';
 
 const POLL_MS = 300;
 const PANEL_READY_MS = 12000;
@@ -21,21 +22,6 @@ export async function waitForContentScript(
     }
   }
   return false;
-}
-
-export function waitForTabLoad(tabId: number, timeoutMs = 15000): Promise<void> {
-  return new Promise((resolve) => {
-    const onUpdated = (id: number, info: chrome.tabs.TabChangeInfo) => {
-      if (id !== tabId || info.status !== 'complete') return;
-      chrome.tabs.onUpdated.removeListener(onUpdated);
-      resolve();
-    };
-    chrome.tabs.onUpdated.addListener(onUpdated);
-    setTimeout(() => {
-      chrome.tabs.onUpdated.removeListener(onUpdated);
-      resolve();
-    }, timeoutMs);
-  });
 }
 
 /** Poll until the Maps place panel is ready to scrape (content script + DOM). */

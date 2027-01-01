@@ -5,6 +5,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -28,6 +29,8 @@ function verifyJwt(token) {
   if (!p || hmac(`${h}.${p}`) !== s) return null;
   return JSON.parse(Buffer.from(p, 'base64url').toString());
 }
+/** Fixed, so the extension under test can be built with it before the stack is up. */
+export const ANON_KEY = signJwt({ role: 'anon', exp: 4102444800 });
 const freePort = () =>
   new Promise((resolve) => {
     const s = net.createServer().listen(0, '127.0.0.1', () => {
@@ -40,15 +43,16 @@ const readBody = async (req) => {
   for await (const c of req) chunks.push(c);
   return Buffer.concat(chunks);
 };
-const listen = (handler, port = 0) =>
+/** Serve `handler` on a free port. `tls` ({ key, cert }) switches to HTTPS. */
+export const listen = (handler, tls) =>
   new Promise((resolve) => {
-    const server = http.createServer((req, res) =>
+    const server = (tls ? https : http).createServer(tls ?? {}, (req, res) =>
       handler(req, res).catch((err) => {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ message: String(err) }));
       })
     );
-    server.listen(port, '127.0.0.1', () => resolve(server));
+    server.listen(0, '127.0.0.1', () => resolve(server));
   });
 async function until(fn, what, ms = 60_000) {
   const end = Date.now() + ms;
@@ -241,11 +245,13 @@ function fakeAuth(db) {
 }
 
 /** Full stack on one URL, laid out like a hosted project: /rest/v1, /auth/v1, /functions/v1. */
-export async function startStack({ port } = {}) {
+export async function startStack({ tls } = {}) {
   const db = await startDatabase();
   const [restPort, fnPort] = [await freePort(), await freePort()];
   const children = [];
   const logs = [];
+  /** Set `offline = true` to drop every connection to the gateway. */
+  const stack = { offline: false };
 
   const postgrest = spawn(postgrestBin(), [], {
     env: {
@@ -285,10 +291,11 @@ export async function startStack({ port } = {}) {
       out.end(body);
     });
   const requests = [];
-  const gateway = await listen(async (req, res) => {
+  const handleGateway = async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const body = await readBody(req);
     requests.push(`${req.method} ${url.pathname}`);
+    if (stack.offline) return req.socket.destroy();
     if (url.pathname.startsWith('/functions/v1/')) return proxy(fnPort, req, res, req.url.slice('/functions/v1'.length), body);
     if (req.method === 'OPTIONS') {
       res.writeHead(200, { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' });
@@ -303,9 +310,11 @@ export async function startStack({ port } = {}) {
       return res.end(data ? JSON.stringify(data) : undefined);
     }
     res.writeHead(404).end();
-  }, port);
+  };
+  const gateway = await listen(handleGateway);
+  const tlsGateway = tls && (await listen(handleGateway, tls));
   const url = `http://127.0.0.1:${gateway.address().port}`;
-  const anonKey = signJwt({ role: 'anon' });
+  const anonKey = ANON_KEY;
 
   const deno = spawn(
     path.join(repo, 'node_modules/.bin/deno'),
@@ -333,7 +342,7 @@ export async function startStack({ port } = {}) {
 
   const stop = async () => {
     for (const child of children) child.kill('SIGKILL');
-    for (const server of [gateway, creemServer]) {
+    for (const server of [gateway, tlsGateway, creemServer].filter(Boolean)) {
       server.closeAllConnections();
       server.close();
     }
@@ -350,9 +359,10 @@ export async function startStack({ port } = {}) {
     throw new Error(`${err.message}\n${logs.join('')}`);
   }
 
-  return {
+  Object.assign(stack, {
     db,
     url,
+    tlsPort: tlsGateway?.address().port,
     anonKey,
     creem,
     logs,
@@ -380,5 +390,6 @@ export async function startStack({ port } = {}) {
       const sig = signature ?? createHmac('sha256', secret).update(raw).digest('hex');
       return this.call('creem-webhook', null, { raw, headers: { 'creem-signature': sig } });
     },
-  };
+  });
+  return stack;
 }

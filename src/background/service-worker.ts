@@ -54,7 +54,9 @@ import {
 import { setAuditEnrichmentHandler, triggerAuditEnrichment } from '../gbp-audit/audit-enrichment-hook';
 import {
   openStandaloneAuditPage,
+  failInterruptedStandaloneAudits,
   queueStandaloneGbpAudit,
+  standaloneAuditStatus,
   scrapePlaceForDeepScan,
 } from '../gbp-audit/standalone-audit';
 import { openScanAuditPage } from '../gbp-audit/open-audit';
@@ -129,9 +131,10 @@ import type { LocalScanSession, Search3PackEntry } from '../local-scan/types';
 import { checkRank, locateBusiness } from '../rank-check/rank-search';
 import type { RankCheckRequest } from '../rank-check/rank-search';
 import { dashboardPageUrl, parseDashboardTab } from '../dashboard/open-dashboard';
+import { createWorkerTab, waitForTabLoad, type WorkerTab } from '../utils/tabs';
 import {
+  clearTemporaryHistory,
   readScopedHistoryValue,
-  syncHistoryScopeWithAuth,
   writeScopedHistoryValue,
 } from '../storage/history-scope';
 
@@ -148,15 +151,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function waitForTabComplete(tabId: number, timeoutMs = 15000): Promise<void> {
-  const started = Date.now();
-  while (Date.now() - started < timeoutMs) {
-    const tab = await chrome.tabs.get(tabId);
-    if (tab.status === 'complete') return;
-    await sleep(250);
-  }
-}
-
 async function fetchSearch3Pack(keyword: string): Promise<Search3PackEntry[]> {
   const url = `https://www.google.com/search?q=${encodeURIComponent(keyword)}&hl=en`;
   let tabId: number | undefined;
@@ -164,7 +158,7 @@ async function fetchSearch3Pack(keyword: string): Promise<Search3PackEntry[]> {
     const tab = await chrome.tabs.create({ url, active: false });
     tabId = tab.id;
     if (!tabId) return [];
-    await waitForTabComplete(tabId, 18000);
+    await waitForTabLoad(tabId, 18000);
     await sleep(1200);
     const response = (await chrome.tabs.sendMessage(tabId, { type: 'PARSE_LOCAL_3PACK' })) as {
       entries?: Search3PackEntry[];
@@ -344,19 +338,58 @@ function mergeLeads(state: ScanState, leads: BusinessLead[]): void {
       foursquareSource: lead.foursquareSource || prev.foursquareSource,
       mapquestSource: lead.mapquestSource || prev.mapquestSource,
       emailSources: lead.emailSources || prev.emailSources,
-      enrichmentStatus: lead.enrichmentStatus || prev.enrichmentStatus,
+      // A listing seen again (or an audit's older copy) must not undo finished enrichment.
+      enrichmentStatus:
+        !lead.enrichmentStatus || lead.enrichmentStatus === 'pending'
+          ? prev.enrichmentStatus
+          : lead.enrichmentStatus,
       gbpAudit: lead.gbpAudit ?? prev.gbpAudit,
       scanCity: lead.scanCity || prev.scanCity,
     });
   }
 }
 
-let activeTabId: number | null = null;
-let auditTabId: number | null = null;
+const SCAN_TAB_KEY = 'scanTabId';
+/** In session storage: Chrome shuts the worker down when idle, e.g. while a scan is paused. */
+async function getScanTabId(): Promise<number | null> {
+  return ((await chrome.storage.session.get(SCAN_TAB_KEY))[SCAN_TAB_KEY] as number | undefined) ?? null;
+}
+
+const auditTab = createWorkerTab('audit');
+const leadSearchTab = createWorkerTab('lead-search');
+const auditSearchTab = createWorkerTab('audit-search');
 let resultsTabId: number | null = null;
-let searchTabId: number | null = null;
-let enrichQueue: BusinessLead[] = [];
+
+interface EnrichContext {
+  location: string;
+  category: string;
+  searchTab: WorkerTab;
+  cancelled: () => boolean;
+}
+
+interface LeadEnrichJob {
+  lead: BusinessLead;
+  sessionId: string | null;
+  location: string;
+  category: string;
+  generation: number;
+}
+
+let enrichQueue: LeadEnrichJob[] = [];
+let currentEnrichJob: LeadEnrichJob | null = null;
 let enriching = false;
+/** Goes up when a scan starts or stops, which cancels every earlier job, including a running one. */
+let enrichGeneration = 0;
+
+function cancelEnrichment(): void {
+  enrichGeneration++;
+  enrichQueue = [];
+}
+
+function pendingEnrichments(): number {
+  const running = currentEnrichJob?.generation === enrichGeneration ? 1 : 0;
+  return enrichQueue.length + running;
+}
 
 interface AuditEnrichJob {
   lead: BusinessLead;
@@ -366,12 +399,10 @@ interface AuditEnrichJob {
 
 let auditEnrichQueue: AuditEnrichJob[] = [];
 let auditEnriching = false;
-let stopEnrichment = false;
-let searchLocation = '';
-let searchCategory = '';
-let enrichActiveCount = 0;
 let auditQueue: Array<{ leadId: string; openWhenDone: boolean }> = [];
 let auditing = false;
+/** True from the moment a scan is accepted until its tab has been told to start. */
+let launchingScan = false;
 
 installAuditNotificationClickHandler();
 installScanNotificationClickHandler(() => openResultsPage());
@@ -386,44 +417,14 @@ function absoluteMapsUrl(url: string): string {
   return `https://www.google.com${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
-async function ensureMapsTabForAudit(mapsUrl: string): Promise<number | null> {
-  const target = absoluteMapsUrl(mapsUrl);
-  if (!target) return null;
-
-  // Never reuse the scan tab — auditing navigates away and would kill an in-progress scan.
-  if (auditTabId) {
-    try {
-      await chrome.tabs.get(auditTabId);
-      await chrome.tabs.update(auditTabId, { url: target, active: false });
-      return auditTabId;
-    } catch {
-      auditTabId = null;
-    }
-  }
-
-  const tab = await chrome.tabs.create({ url: target, active: false });
-  auditTabId = tab.id ?? null;
-  return auditTabId;
-}
-
-function queueGbpAudit(leadId: string, openWhenDone = false): void {
-  if (!leadId) return;
+function queueGbpAudit(leadId: string, name: string, openWhenDone = false): void {
   const existing = auditQueue.find((item) => item.leadId === leadId);
   if (existing) {
     if (openWhenDone) existing.openWhenDone = true;
     return;
   }
 
-  void readState().then((state) => {
-    const lead = state.results.find((item) => item.id === leadId);
-    enqueueAuditQueueItem({
-      key: leadId,
-      kind: 'scan',
-      name: lead?.name ?? 'Business',
-      openWhenDone,
-    });
-  });
-
+  enqueueAuditQueueItem({ key: leadId, kind: 'scan', name, openWhenDone });
   auditQueue.push({ leadId, openWhenDone });
   void runAuditQueue();
 }
@@ -432,15 +433,31 @@ async function runAuditQueue(): Promise<void> {
   if (auditing) return;
   auditing = true;
 
-  while (auditQueue.length > 0) {
-    const item = auditQueue.shift();
-    if (item) {
-      await runGbpAuditForLead(item.leadId, item.openWhenDone);
+  try {
+    for (let item = auditQueue.shift(); item; item = auditQueue.shift()) {
+      try {
+        await runGbpAuditForLead(item.leadId, item.openWhenDone);
+      } catch (err) {
+        console.error('[NWF] GBP audit failed:', err);
+        await failLeadAudits((lead) => lead.id === item.leadId, 'The audit failed. Try again.');
+        markAuditQueueFinished({ key: item.leadId, kind: 'scan', status: 'error', score: null });
+      }
     }
+    await auditTab.close();
+  } finally {
+    auditing = false;
   }
-
-  auditing = false;
   if (auditQueue.length > 0) void runAuditQueue();
+}
+
+async function failLeadAudits(match: (lead: BusinessLead) => boolean, errorMessage: string): Promise<void> {
+  const failed = (lead: BusinessLead) => lead.gbpAudit?.status === 'running' && match(lead);
+  if (!(await readState()).results.some(failed)) return;
+  await mutateState((state) => {
+    for (const lead of state.results) {
+      if (failed(lead)) lead.gbpAudit = { ...lead.gbpAudit!, status: 'error', errorMessage };
+    }
+  });
 }
 
 async function runGbpAuditForLead(leadId: string, openWhenDone: boolean): Promise<void> {
@@ -462,7 +479,8 @@ async function runGbpAuditForLead(leadId: string, openWhenDone: boolean): Promis
   let errorMessage = '';
 
   if (lead.mapsUrl) {
-    const tabId = await ensureMapsTabForAudit(lead.mapsUrl);
+    // Its own tab: auditing navigates away, which would kill a scan in progress.
+    const tabId = await auditTab.open(absoluteMapsUrl(lead.mapsUrl));
     if (tabId) {
       const result = await prepareAuditTabAndScrape(tabId, lead);
       if (result.snapshot) snapshotPartial = result.snapshot;
@@ -595,63 +613,108 @@ async function waitForContentScript(tabId: number, attempts = 20): Promise<boole
   return false;
 }
 
-async function launchMapsScan(params: ScanParams): Promise<void> {
+/** Identifies one city of one session, so messages from any other scan can be told apart. */
+function scanRunId(state: ScanState): string | null {
+  if (!state.sessionId || state.viewingArchived) return null;
+  return `${state.sessionId}:${state.batchScan?.currentCityIndex ?? 0}`;
+}
+
+function isListing(state: ScanState): boolean {
+  return state.progress.status === 'scanning' || state.progress.status === 'paused';
+}
+
+async function openScanTab(params: ScanParams): Promise<number | null> {
   const mapsUrl = buildMapsSearchUrl(params.niche, params.location);
-  const searchUrl = buildGoogleSearchUrl(params.niche, params.location);
-
-  let tabId = activeTabId;
-
-  if (tabId) {
+  const previous = await getScanTabId();
+  if (previous !== null) {
     try {
-      const tab = await chrome.tabs.get(tabId);
-      if (tab.url?.includes('google.com/search')) {
-        await chrome.tabs.update(tabId, { url: searchUrl, active: true });
-      } else if (tab.url?.includes('google.com/maps')) {
-        await chrome.tabs.update(tabId, { url: mapsUrl, active: true });
-      } else {
-        tabId = null;
+      const { url = '' } = await chrome.tabs.get(previous);
+      const next = url.includes('google.com/search')
+        ? buildGoogleSearchUrl(params.niche, params.location)
+        : url.includes('google.com/maps')
+          ? mapsUrl
+          : null;
+      if (next) {
+        await chrome.tabs.update(previous, { url: next, active: true });
+        return previous;
       }
     } catch {
-      tabId = null;
+      // Closed since the last scan.
     }
   }
+  return (await chrome.tabs.create({ url: mapsUrl, active: true })).id ?? null;
+}
 
-  if (!tabId) {
-    const tab = await chrome.tabs.create({ url: mapsUrl, active: true });
-    tabId = tab.id ?? null;
-  }
+async function launchMapsScan(params: ScanParams): Promise<void> {
+  const runId = scanRunId(await readState());
+  launchingScan = true;
+  try {
+    const tabId = await openScanTab(params);
+    if (tabId === null) throw new Error('Could not open Google Maps tab.');
+    await chrome.storage.session.set({ [SCAN_TAB_KEY]: tabId });
 
-  if (!tabId) {
-    await mutateState((state) => {
-      state.progress.status = 'error';
-      state.progress.message = 'Could not open Google Maps tab.';
-    });
-    return;
-  }
+    // A slow page may never report "complete", so after the wait try the scanner anyway.
+    await waitForTabLoad(tabId, 30_000);
+    if (!(await waitForContentScript(tabId))) {
+      throw new Error('Content script failed to load on the scan tab.');
+    }
 
-  activeTabId = tabId;
-
-  const onUpdated = (updatedTabId: number, info: chrome.tabs.TabChangeInfo) => {
-    if (updatedTabId !== tabId || info.status !== 'complete') return;
-    chrome.tabs.onUpdated.removeListener(onUpdated);
-    void injectAndStart(tabId!, params);
-  };
-
-  chrome.tabs.onUpdated.addListener(onUpdated);
-
-  const tab = await chrome.tabs.get(tabId);
-  if (tab.status === 'complete') {
-    chrome.tabs.onUpdated.removeListener(onUpdated);
-    void injectAndStart(tabId, params);
+    const state = await readState();
+    if (scanRunId(state) !== runId || !isListing(state)) return; // stopped while loading
+    await chrome.tabs.sendMessage(tabId, { type: 'START_SCAN', params, runId });
+    if (state.progress.status === 'paused') await chrome.tabs.sendMessage(tabId, { type: 'PAUSE_SCAN' });
+  } catch (err) {
+    const state = await readState();
+    if (scanRunId(state) !== runId || !isListing(state)) return;
+    await failListing(err instanceof Error ? err.message : 'Failed to start scan on the active tab.');
+  } finally {
+    launchingScan = false;
   }
 }
 
+/** The current city couldn't be scanned: end the scan, or in a batch move on to the next city. */
+async function failListing(message: string): Promise<void> {
+  const state = await mutateState((s) => {
+    s.progress.message = message;
+    s.progress.status = s.batchScan?.active ? 'enriching' : 'error';
+  });
+  await flushSessionSync();
+  if (state.batchScan?.active) await settleScan();
+}
+
+/** The scan tab was closed, reloaded or navigated away. Keep what was found. */
+async function endScanIfTabIsGone(): Promise<void> {
+  const before = await readState();
+  if (launchingScan || !isListing(before)) return;
+  const runId = scanRunId(before);
+
+  const tabId = await getScanTabId();
+  if (tabId !== null && (await waitForContentScript(tabId, 6))) {
+    const status = await chrome.tabs.sendMessage(tabId, { type: 'PING' }).catch(() => null);
+    if (status?.scanning) return;
+  }
+
+  const now = await readState();
+  if (launchingScan || !isListing(now) || scanRunId(now) !== runId) return;
+  await finishBatchScanEarly();
+  await handleListingScanFinished(true);
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void (async () => {
+    if (tabId === (await getScanTabId())) await endScanIfTabIsGone();
+  })();
+});
+
+chrome.tabs.onUpdated.addListener((tabId, info) => {
+  if (info.status !== 'complete') return;
+  void (async () => {
+    if (tabId === (await getScanTabId())) await endScanIfTabIsGone();
+  })();
+});
+
 async function startScan(params: ScanParams): Promise<void> {
-  stopEnrichment = false;
-  enrichQueue = [];
-  enrichActiveCount = 0;
-  searchLocation = params.location;
-  searchCategory = params.niche;
+  cancelEnrichment();
 
   const current = await readState();
   await archiveCurrentScanIfNeeded(current);
@@ -660,24 +723,17 @@ async function startScan(params: ScanParams): Promise<void> {
   const enrichmentActive = await reserveEnrichmentForScan((await getActivePlanContext()).plan);
   await resetState(params, session.id, session.name, enrichmentActive);
   void openResultsPage();
-  await launchMapsScan(params);
+  void launchMapsScan(params);
 }
 
-async function startBatchScan(niche: string, citiesText: string, countPerCity: number): Promise<void> {
-  const cities = parseCityList(citiesText);
-  if (cities.length === 0 || !niche.trim()) return;
-
-  const count = Math.max(1, Math.min(500, countPerCity || 100));
-  stopEnrichment = false;
-  enrichQueue = [];
-  enrichActiveCount = 0;
-  searchCategory = niche.trim();
+async function startBatchScan(niche: string, cities: string[], count: number): Promise<void> {
+  cancelEnrichment();
 
   const current = await readState();
   await archiveCurrentScanIfNeeded(current);
 
-  const session = await createBatchSession(niche.trim(), cities, count);
-  const firstParams: ScanParams = { niche: niche.trim(), location: cities[0], count };
+  const session = await createBatchSession(niche, cities, count);
+  const firstParams: ScanParams = { niche, location: cities[0], count };
   const enrichmentActive = await reserveEnrichmentForScan((await getActivePlanContext()).plan);
 
   await mutateState((state) => {
@@ -688,7 +744,7 @@ async function startBatchScan(niche: string, citiesText: string, countPerCity: n
     state.viewingArchived = false;
     state.enrichmentActive = enrichmentActive;
     state.batchScan = {
-      niche: niche.trim(),
+      niche,
       cities,
       countPerCity: count,
       currentCityIndex: 0,
@@ -704,9 +760,8 @@ async function startBatchScan(niche: string, citiesText: string, countPerCity: n
     applyBatchProgressMeta(state);
   });
 
-  searchLocation = cities[0];
   void openResultsPage();
-  await launchMapsScan(firstParams);
+  void launchMapsScan(firstParams);
 }
 
 async function startNextBatchCity(index: number): Promise<void> {
@@ -720,11 +775,6 @@ async function startNextBatchCity(index: number): Promise<void> {
     location: city,
     count: batch.countPerCity,
   };
-
-  stopEnrichment = false;
-  enrichQueue = [];
-  enrichActiveCount = 0;
-  searchLocation = city;
 
   await mutateState((s) => {
     if (!s.batchScan) return;
@@ -741,20 +791,13 @@ async function startNextBatchCity(index: number): Promise<void> {
     applyBatchProgressMeta(s);
   });
 
-  await launchMapsScan(params);
+  void launchMapsScan(params);
 }
 
 async function finalizeScanFullyComplete(
   options: { stopped?: boolean; batchFinished?: boolean } = {}
 ): Promise<void> {
   const state = await readState();
-  const batchActive = state.batchScan?.active === true;
-
-  if (batchActive && !options.stopped && !options.batchFinished) {
-    void maybeAdvanceBatchScan();
-    return;
-  }
-
   const stats = computeScanSummaryStats(state.progress, state.results.length);
   const message = formatScanFullyCompleteMessage(stats, {
     stopped: options.stopped,
@@ -767,7 +810,7 @@ async function finalizeScanFullyComplete(
     s.progress.status = 'complete';
     s.progress.message = message;
     s.progress.enriching = 0;
-    if (options.batchFinished && s.batchScan) {
+    if (s.batchScan) {
       s.batchScan.active = false;
     }
   });
@@ -783,54 +826,53 @@ async function finalizeScanFullyComplete(
   });
 }
 
+/** Every listing has been read. Enrichment may still be running: settleScan() finishes up. */
 async function handleListingScanFinished(stopped = false): Promise<void> {
-  const state = await readState();
-  const enrichingCount = enrichActiveCount + enrichQueue.length;
-  const settings = await readEnrichmentSettings();
-  const willEnrich = settings.enrichDuringScan && enrichingCount > 0;
-  const stats = computeScanSummaryStats(state.progress, state.results.length);
-
-  if (willEnrich) {
-    const message = formatScanListingCompleteMessage(stats, enrichingCount, {
-      stopped,
-      batchCity: state.progress.batchCity,
-    });
+  const state = await mutateState((s) => {
+    s.progress.status = 'enriching';
+    s.progress.enriching = pendingEnrichments();
+  });
+  const pending = pendingEnrichments();
+  if (pending > 0) {
+    const message = formatScanListingCompleteMessage(
+      computeScanSummaryStats(state.progress, state.results.length),
+      pending,
+      { stopped, batchCity: state.progress.batchCity }
+    );
     await mutateState((s) => {
-      s.progress.message = message;
-      s.progress.status = 'enriching';
-      s.progress.enriching = enrichingCount;
+      if (s.progress.status === 'enriching') s.progress.message = message;
     });
     await flushSessionSync();
     await notifyScanListingComplete(message);
-    return;
   }
-
-  await finalizeScanFullyComplete({ stopped });
+  await settleScan(stopped);
 }
 
-async function handleEnrichmentFinished(): Promise<void> {
-  const state = await readState();
-  if (state.batchScan?.active) {
-    void maybeAdvanceBatchScan();
-    return;
-  }
-  await finalizeScanFullyComplete();
-}
+let settling: Promise<void> = Promise.resolve();
 
-async function maybeAdvanceBatchScan(): Promise<void> {
-  const state = await readState();
-  if (!state.batchScan?.active) return;
-  if (state.progress.status !== 'complete') return;
-  if (enrichQueue.length > 0 || enriching || enrichActiveCount > 0) return;
+/**
+ * Finish the scan, or start the batch's next city, once listing and enrichment are both done.
+ * Called whenever either one ends. Calls run one at a time and only act on "enriching", so
+ * whichever ends last does the work and it is never done twice.
+ */
+function settleScan(stopped = false): Promise<void> {
+  const run = settling.then(async () => {
+    const state = await readState();
+    if (state.progress.status !== 'enriching' || pendingEnrichments() > 0) return;
 
-  const nextIndex = state.batchScan.currentCityIndex + 1;
-  if (nextIndex >= state.batchScan.cities.length) {
-    await finalizeScanFullyComplete({ batchFinished: true });
-    return;
-  }
-
-  await sleep(1500);
-  await startNextBatchCity(nextIndex);
+    const batch = state.batchScan;
+    if (!batch?.active) {
+      await finalizeScanFullyComplete({ stopped });
+    } else if (batch.currentCityIndex + 1 >= batch.cities.length) {
+      await finalizeScanFullyComplete({ batchFinished: true });
+    } else {
+      await sleep(1500);
+      // The user may have pressed Stop during the pause between cities.
+      if ((await readState()).batchScan?.active) await startNextBatchCity(batch.currentCityIndex + 1);
+    }
+  });
+  settling = run.catch((err) => console.error('[NWF] Could not finish scan:', err));
+  return settling;
 }
 
 async function finishBatchScanEarly(): Promise<void> {
@@ -839,75 +881,59 @@ async function finishBatchScanEarly(): Promise<void> {
   });
 }
 
-async function injectAndStart(tabId: number, params: ScanParams): Promise<void> {
-  const ready = await waitForContentScript(tabId);
-  if (!ready) {
-    await mutateState((state) => {
-      state.progress.status = 'error';
-      state.progress.message = 'Content script failed to load on the scan tab.';
-    });
-    return;
-  }
-
-  try {
-    await chrome.tabs.sendMessage(tabId, { type: 'START_SCAN', params });
-  } catch {
-    await mutateState((state) => {
-      state.progress.status = 'error';
-      state.progress.message = 'Failed to start scan on the active tab.';
-    });
-  }
-}
-
-async function queueEnrichment(lead: BusinessLead): Promise<void> {
-  if (!lead?.id || !lead.name) return;
+/** Enrich a lead found by the current scan, unless it is done, queued or not allowed. */
+async function queueEnrichment(leadId: string): Promise<void> {
+  const generation = enrichGeneration;
   const settings = await readEnrichmentSettings();
-  if (!settings.enrichDuringScan) return;
-  if (!(await scanEnrichmentAllowed())) return;
-  if (enrichQueue.some((item) => item.id === lead.id)) return;
-  enrichQueue.push({ ...emptyContactFields(), ...lead, enrichmentStatus: 'pending' });
-  enrichActiveCount++;
+  if (!settings.enrichDuringScan || !(await scanEnrichmentAllowed())) return;
+
+  const state = await readState();
+  const lead = state.results.find((item) => item.id === leadId);
+  if (!lead || (lead.enrichmentStatus && lead.enrichmentStatus !== 'pending')) return;
+  if (generation !== enrichGeneration) return;
+  const known = currentEnrichJob?.generation === generation ? [currentEnrichJob, ...enrichQueue] : enrichQueue;
+  if (known.some((job) => job.lead.id === leadId)) return;
+
+  enrichQueue.push({
+    lead,
+    sessionId: state.sessionId ?? null,
+    location: lead.scanCity || state.params?.location || '',
+    category: state.params?.niche ?? '',
+    generation,
+  });
   void runEnrichmentQueue();
 }
 
 async function runEnrichmentQueue(): Promise<void> {
   if (enriching) return;
   enriching = true;
+  const reportPending = () =>
+    mutateState((state) => {
+      state.progress.enriching = pendingEnrichments();
+    });
 
-  await mutateState((state) => {
-    state.progress.status = state.progress.status === 'complete' ? 'enriching' : state.progress.status;
-    state.progress.enriching = enrichActiveCount;
-  });
-
-  while (enrichQueue.length > 0 && !stopEnrichment) {
-    const lead = enrichQueue.shift();
-    if (lead) {
-      await enrichLead(lead);
-      enrichActiveCount = Math.max(0, enrichActiveCount - 1);
-      await mutateState((state) => {
-        state.progress.enriching = enrichActiveCount + enrichQueue.length;
-        if (enrichActiveCount === 0 && enrichQueue.length === 0 && state.progress.status === 'enriching') {
-          state.progress.status = 'complete';
-        }
-      });
+  try {
+    for (let job = enrichQueue.shift(); job; job = enrichQueue.shift()) {
+      currentEnrichJob = job;
+      await reportPending();
+      try {
+        await enrichLead(job);
+      } catch (err) {
+        console.error('[NWF] Enrichment failed:', err);
+        await updateEnrichedLead(job, { ...job.lead, enrichmentStatus: 'partial' });
+      }
+      currentEnrichJob = null;
     }
+    await reportPending();
+    await leadSearchTab.close();
+    await flushSessionSync();
+  } finally {
+    currentEnrichJob = null;
+    enriching = false;
   }
 
-  enriching = false;
-
-  await flushSessionSync();
-
-  if (enrichQueue.length > 0 && !stopEnrichment) {
-    void runEnrichmentQueue();
-    return;
-  }
-
-  const state = await readState();
-  if (state.progress.status === 'complete' || state.progress.status === 'enriching') {
-    await handleEnrichmentFinished();
-  } else {
-    void maybeAdvanceBatchScan();
-  }
+  if (enrichQueue.length > 0) void runEnrichmentQueue();
+  else await settleScan();
 }
 
 async function waitForSearchScript(tabId: number, attempts = 16): Promise<boolean> {
@@ -921,37 +947,6 @@ async function waitForSearchScript(tabId: number, attempts = 16): Promise<boolea
     await new Promise((resolve) => setTimeout(resolve, 400));
   }
   return false;
-}
-
-async function openSearchTab(url: string): Promise<number | null> {
-  if (searchTabId) {
-    try {
-      await chrome.tabs.get(searchTabId);
-      await chrome.tabs.update(searchTabId, { url, active: false });
-      return searchTabId;
-    } catch {
-      searchTabId = null;
-    }
-  }
-
-  const tab = await chrome.tabs.create({ url, active: false });
-  searchTabId = tab.id ?? null;
-  return searchTabId;
-}
-
-function waitForTabLoad(tabId: number): Promise<void> {
-  return new Promise((resolve) => {
-    const onUpdated = (id: number, info: chrome.tabs.TabChangeInfo) => {
-      if (id !== tabId || info.status !== 'complete') return;
-      chrome.tabs.onUpdated.removeListener(onUpdated);
-      resolve();
-    };
-    chrome.tabs.onUpdated.addListener(onUpdated);
-    setTimeout(() => {
-      chrome.tabs.onUpdated.removeListener(onUpdated);
-      resolve();
-    }, 12000);
-  });
 }
 
 async function parseCurrentSearch(tabId: number): Promise<SearchParseResult> {
@@ -1088,14 +1083,14 @@ function enrichmentComplete(lead: BusinessLead): boolean {
 async function runSingleSearchQuery(
   query: SearchQuery,
   settings: EnrichmentSettings,
-  reuseTab: boolean
+  sharedTab: WorkerTab | null
 ): Promise<SearchParseResult> {
   const url = searchUrl(query.query);
   let tabId: number | null = null;
   let createdTab = false;
 
-  if (reuseTab) {
-    tabId = await openSearchTab(url);
+  if (sharedTab) {
+    tabId = await sharedTab.open(url);
   } else {
     const tab = await chrome.tabs.create({ url, active: false });
     tabId = tab.id ?? null;
@@ -1117,7 +1112,8 @@ async function runSingleSearchQuery(
 
 async function enrichLeadData(
   lead: BusinessLead,
-  onProgress?: (lead: BusinessLead) => void
+  context: EnrichContext,
+  onProgress?: (lead: BusinessLead) => Promise<void>
 ): Promise<BusinessLead> {
   const settings = await readEnrichmentSettings();
   const userState = await getCachedUserState();
@@ -1126,28 +1122,28 @@ async function enrichLeadData(
   let current: BusinessLead = { ...emptyContactFields(), ...lead, enrichmentStatus: 'pending' };
   const queries = buildSearchQueries(
     lead.name,
-    searchLocation || lead.address,
-    searchCategory || lead.category,
+    context.location || lead.address,
+    context.category || lead.category,
     settings.platforms,
     plan
   );
 
   if (queries.length === 0) {
     current.enrichmentStatus = 'partial';
-    onProgress?.(current);
+    await onProgress?.(current);
     return current;
   }
 
   const concurrency = settings.maxConcurrentSearches;
-  const reuseTab = concurrency <= 1;
+  const sharedTab = concurrency <= 1 ? context.searchTab : null;
 
   for (let i = 0; i < queries.length; i += concurrency) {
-    if (stopEnrichment) break;
+    if (context.cancelled()) break;
     if (enrichmentComplete(current)) break;
 
     const batch = queries.slice(i, i + concurrency);
     const parsedBatch = await Promise.all(
-      batch.map((query) => runSingleSearchQuery(query, settings, reuseTab))
+      batch.map((query) => runSingleSearchQuery(query, settings, sharedTab))
     );
 
     for (let j = 0; j < batch.length; j++) {
@@ -1155,7 +1151,7 @@ async function enrichLeadData(
     }
 
     current.enrichmentStatus = enrichmentComplete(current) ? 'done' : 'partial';
-    onProgress?.(current);
+    await onProgress?.(current);
   }
 
   current.enrichmentStatus =
@@ -1165,19 +1161,30 @@ async function enrichLeadData(
     current.emails = await enrichEmailsWithMx(current.emails);
   }
 
-  onProgress?.(current);
+  await onProgress?.(current);
   return current;
 }
 
-async function enrichLead(lead: BusinessLead): Promise<void> {
-  const settings = await readEnrichmentSettings();
-  if (!settings.enrichDuringScan) return;
-
-  await enrichLeadData(lead, (partial) => {
-    void mutateState((state) => {
-      mergeLeads(state, [partial]);
-    });
+/** Save enrichment, but never into another scan's results or for a lead that is gone. */
+async function updateEnrichedLead(job: LeadEnrichJob, lead: BusinessLead): Promise<void> {
+  await mutateState((state) => {
+    if (state.sessionId !== job.sessionId || !state.results.some((item) => item.id === lead.id)) return;
+    mergeLeads(state, [lead]);
   });
+}
+
+async function enrichLead(job: LeadEnrichJob): Promise<void> {
+  if (job.generation !== enrichGeneration) return;
+  await enrichLeadData(
+    job.lead,
+    {
+      location: job.location,
+      category: job.category,
+      searchTab: leadSearchTab,
+      cancelled: () => job.generation !== enrichGeneration,
+    },
+    (partial) => updateEnrichedLead(job, partial)
+  );
 }
 
 function queueAuditEnrichment(lead: BusinessLead): void {
@@ -1205,25 +1212,38 @@ async function runAuditEnrichmentQueue(): Promise<void> {
   if (auditEnriching) return;
   auditEnriching = true;
 
-  while (auditEnrichQueue.length > 0) {
-    const job = auditEnrichQueue.shift();
-    if (!job) continue;
+  try {
+    for (let job = auditEnrichQueue.shift(); job; job = auditEnrichQueue.shift()) {
+      try {
+        await runAuditEnrichmentJob(job);
+      } catch (err) {
+        console.error('[NWF] Audit enrichment failed:', err);
+      }
+    }
+    await auditSearchTab.close();
+  } finally {
+    auditEnriching = false;
+  }
+  if (auditEnrichQueue.length > 0) void runAuditEnrichmentQueue();
+}
 
+async function runAuditEnrichmentJob(job: AuditEnrichJob): Promise<void> {
     const settings = await readEnrichmentSettings();
-    if (!settings.enrichAfterGbpAudit) continue;
+    if (!settings.enrichAfterGbpAudit) return;
 
-    const enriched = await enrichLeadData(job.lead);
+    // The audited business itself, not whatever the last lead scan searched for.
+    const enriched = await enrichLeadData(job.lead, {
+      location: job.lead.scanCity || job.lead.address,
+      category: job.lead.category,
+      searchTab: auditSearchTab,
+      cancelled: () => false,
+    });
 
     if (job.persist === 'scan') {
       await mutateState((state) => {
         const existing = state.results.find((item) => item.id === job.placeId);
-        mergeLeads(state, [
-          {
-            ...(existing ?? job.lead),
-            ...enriched,
-            gbpAudit: existing?.gbpAudit ?? job.lead.gbpAudit,
-          },
-        ]);
+        if (!existing) return;
+        mergeLeads(state, [{ ...existing, ...enriched, gbpAudit: existing.gbpAudit ?? job.lead.gbpAudit }]);
       });
       await flushSessionSync();
     } else {
@@ -1269,19 +1289,59 @@ async function runAuditEnrichmentQueue(): Promise<void> {
         });
       }
     }
-  }
-
-  auditEnriching = false;
-
-  if (auditEnrichQueue.length > 0) {
-    void runAuditEnrichmentQueue();
-  }
 }
 
 setAuditEnrichmentHandler(queueAuditEnrichment);
 
+async function tellScanTab(type: 'STOP_SCAN' | 'PAUSE_SCAN' | 'RESUME_SCAN'): Promise<void> {
+  const tabId = await getScanTabId();
+  // No answer means the tab is closed or still loading; launchMapsScan re-checks the state.
+  if (tabId !== null) await chrome.tabs.sendMessage(tabId, { type }).catch(() => {});
+}
+
+let acceptingScan = false;
+
+/** Validate, charge and start one scan at a time. Nothing is charged if the request is refused. */
+async function acceptScan(start: () => Promise<string | null>): Promise<{ ok: boolean; error?: string }> {
+  const state = await readState();
+  if (acceptingScan || launchingScan || isListing(state) || state.batchScan?.active) {
+    return { ok: false, error: 'A scan is already running. Stop it before starting another.' };
+  }
+  acceptingScan = true;
+  try {
+    const error = await start();
+    return error ? { ok: false, error } : { ok: true };
+  } finally {
+    acceptingScan = false;
+  }
+}
+
+const MAX_SCAN_COUNT = 500;
+
+function parseScanCount(value: unknown, maxResults: number): number {
+  const count = Math.floor(Number(value)) || 100;
+  return clampScanCount(Math.max(1, Math.min(MAX_SCAN_COUNT, count)), maxResults);
+}
+
+/** True for a message from the scan that is running now, in its own tab. */
+async function isFromCurrentRun(message: { runId?: string }, sender: chrome.runtime.MessageSender): Promise<boolean> {
+  return (
+    sender.tab?.id !== undefined &&
+    sender.tab.id === (await getScanTabId()) &&
+    message.runId === scanRunId(await readState())
+  );
+}
+
+/** Leads found by the run, tagged with its city. Ones already known keep what we have. */
+function mergeRunResults(state: ScanState, leads: BusinessLead[]): void {
+  const city = state.params?.location ?? '';
+  const known = new Set(state.results.map((lead) => lead.id));
+  mergeLeads(state, leads.filter((lead) => lead?.id && !known.has(lead.id)).map((lead) => tagLeadWithScanCity(lead, city)));
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   void (async () => {
+    await recovered;
     switch (message.type) {
       case 'START_SCAN': {
         const planCtx = await getActivePlanContext();
@@ -1289,19 +1349,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: false, error: 'Sign in to run scans. Open Settings → Account.' });
           break;
         }
-        const params = message.params as ScanParams;
-        const capped: ScanParams = {
-          ...params,
-          count: clampScanCount(params.count, planCtx.capabilities.maxResultsPerScan),
-        };
-        const quotaResult = await consumeScanQuota();
-        if (!quotaResult.allowed) {
-          sendResponse({ ok: false, error: quotaResult.message });
+        const niche = String(message.params?.niche ?? '').trim();
+        const location = String(message.params?.location ?? '').trim();
+        if (!niche || !location) {
+          sendResponse({ ok: false, error: 'Enter a niche and a location.' });
           break;
         }
-        await startScan(capped);
-        logActivity('scan_started', { niche: capped.niche, location: capped.location, count: capped.count });
-        sendResponse({ ok: true });
+        const count = parseScanCount(message.params.count, planCtx.capabilities.maxResultsPerScan);
+        sendResponse(
+          await acceptScan(async () => {
+            const quota = await consumeScanQuota();
+            if (!quota.allowed) return quota.message;
+            await startScan({ niche, location, count });
+            logActivity('scan_started', { niche, location, count });
+            return null;
+          })
+        );
         break;
       }
 
@@ -1315,7 +1378,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: false, error: upgradeMessage('Multi-city batch scans') });
           break;
         }
-        const cities = parseCityList(message.citiesText as string);
+        const niche = String(message.niche ?? '').trim();
+        const cities = parseCityList(String(message.citiesText ?? ''));
+        if (!niche || cities.length === 0) {
+          sendResponse({ ok: false, error: 'Enter a niche and at least one city.' });
+          break;
+        }
         if (cities.length > planCtx.capabilities.batchMaxCities) {
           sendResponse({
             ok: false,
@@ -1323,60 +1391,33 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           });
           break;
         }
-        const quotaResult = await consumeScanQuota();
-        if (!quotaResult.allowed) {
-          sendResponse({ ok: false, error: quotaResult.message });
-          break;
+        const countPerCity = parseScanCount(message.countPerCity, planCtx.capabilities.maxResultsPerScan);
+        sendResponse(
+          await acceptScan(async () => {
+            const quota = await consumeScanQuota();
+            if (!quota.allowed) return quota.message;
+            await startBatchScan(niche, cities, countPerCity);
+            logActivity('batch_scan_started', { niche, cities: cities.length, count_per_city: countPerCity });
+            return null;
+          })
+        );
+        break;
+      }
+
+      case 'STOP_SCAN': {
+        await tellScanTab('STOP_SCAN');
+        cancelEnrichment();
+        const { status } = (await readState()).progress;
+        await finishBatchScanEarly();
+        if (status === 'scanning' || status === 'paused' || status === 'enriching') {
+          await finalizeScanFullyComplete({ stopped: true });
         }
-        const countPerCity = clampScanCount(
-          message.countPerCity as number,
-          planCtx.capabilities.maxResultsPerScan
-        );
-        await startBatchScan(
-          message.niche as string,
-          message.citiesText as string,
-          countPerCity
-        );
-        logActivity('batch_scan_started', {
-          niche: message.niche,
-          cities: cities.length,
-          count_per_city: countPerCity,
-        });
         sendResponse({ ok: true });
         break;
       }
 
-      case 'STOP_SCAN':
-        if (activeTabId) {
-          try {
-            await chrome.tabs.sendMessage(activeTabId, { type: 'STOP_SCAN' });
-          } catch {
-            // Tab may be closed
-          }
-        }
-        stopEnrichment = true;
-        enrichQueue = [];
-        enrichActiveCount = 0;
-        await finishBatchScanEarly();
-        await mutateState((state) => {
-          if (state.progress.status === 'scanning' || state.progress.status === 'paused' || state.progress.status === 'enriching') {
-            state.progress.status = 'complete';
-            state.progress.enriching = 0;
-          }
-        });
-        await flushSessionSync();
-        await finalizeScanFullyComplete({ stopped: true });
-        sendResponse({ ok: true });
-        break;
-
       case 'PAUSE_SCAN':
-        if (activeTabId) {
-          try {
-            await chrome.tabs.sendMessage(activeTabId, { type: 'PAUSE_SCAN' });
-          } catch {
-            // Tab may be closed
-          }
-        }
+        await tellScanTab('PAUSE_SCAN');
         await mutateState((state) => {
           if (state.progress.status === 'scanning') state.progress.status = 'paused';
         });
@@ -1384,13 +1425,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         break;
 
       case 'RESUME_SCAN':
-        if (activeTabId) {
-          try {
-            await chrome.tabs.sendMessage(activeTabId, { type: 'RESUME_SCAN' });
-          } catch {
-            // Tab may be closed
-          }
-        }
+        await tellScanTab('RESUME_SCAN');
         await mutateState((state) => {
           if (state.progress.status === 'paused') state.progress.status = 'scanning';
         });
@@ -1408,12 +1443,23 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         break;
 
       case 'AUDIT_GBP': {
+        const lead = (await readState()).results.find((item) => item.id === message.leadId);
+        if (!lead) {
+          sendResponse({ ok: false, error: 'That business is no longer in the results.' });
+          break;
+        }
+        if (auditQueue.some((item) => item.leadId === lead.id) || lead.gbpAudit?.status === 'running') {
+          queueGbpAudit(lead.id, lead.name, message.openWhenDone === true);
+          sendResponse({ ok: true });
+          break;
+        }
         const quotaResult = await consumeAuditQuota();
         if (!quotaResult.allowed) {
           sendResponse({ ok: false, error: quotaResult.message });
           break;
         }
-        queueGbpAudit(message.leadId as string, message.openWhenDone === true);
+        queueGbpAudit(lead.id, lead.name, message.openWhenDone === true);
+        logActivity('audit_run', { name: lead.name });
         sendResponse({ ok: true });
         break;
       }
@@ -1469,13 +1515,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
 
       case 'STANDALONE_GBP_AUDIT': {
+        const request = message.request as StandaloneGbpAuditRequest;
+        const status = standaloneAuditStatus(request);
+        if (status !== 'new') {
+          // Nothing new to run: queueing only tells the page why.
+          if (request?.placeId) queueStandaloneGbpAudit(request, message.openWhenDone === true, sender.tab?.id);
+          sendResponse(
+            status === 'queued' ? { ok: true } : { ok: false, error: 'Could not identify this business on Maps.' }
+          );
+          break;
+        }
         const quotaResult = await consumeAuditQuota();
         if (!quotaResult.allowed) {
           sendResponse({ ok: false, error: quotaResult.message });
           break;
         }
+        logActivity('audit_run', { name: request.name });
         const started = queueStandaloneGbpAudit(
-          message.request as StandaloneGbpAuditRequest,
+          request,
           message.openWhenDone === true,
           sender.tab?.id
         );
@@ -1491,33 +1548,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         break;
       }
 
-      case 'PARALLEL_DEEP_SCAN_AUDIT_PLACE': {
-        // Parallel deep scan - scrape using worker's dedicated tab
-        const { handleWorkerScrape } = await import('./parallel-audit-handler');
-        const snapshot = await handleWorkerScrape(
-          message.request as StandaloneGbpAuditRequest,
-          message.workerId as number
-        );
-        sendResponse({ ok: Boolean(snapshot), snapshot: snapshot ?? null });
-        break;
-      }
-
-      case 'PARALLEL_DEEP_SCAN_INIT': {
-        // Initialize parallel audit tab pool
-        const { handleInitializePool } = await import('./parallel-audit-handler');
-        await handleInitializePool(message.workerCount as number);
-        sendResponse({ ok: true });
-        break;
-      }
-
-      case 'PARALLEL_DEEP_SCAN_CLEANUP': {
-        // Cleanup parallel audit tabs
-        const { handleCleanupPool } = await import('./parallel-audit-handler');
-        await handleCleanupPool();
-        sendResponse({ ok: true });
-        break;
-      }
-
       case 'HARVEST_SEARCH_PROFILE': {
         const name = String(message.name ?? '');
         const address = String(message.address ?? '');
@@ -1528,14 +1558,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           services: fields?.services ?? [],
           serviceAreas: fields?.serviceAreas ?? [],
         });
-        break;
-      }
-
-      case 'FETCH_DOMAIN_AGE': {
-        // Fetch domain age for SERP enhancement
-        const { getDomainAge } = await import('../enrichment/domain-age');
-        const domainAge = await getDomainAge(message.domain as string);
-        sendResponse({ domainAge });
         break;
       }
 
@@ -1597,10 +1619,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           });
           break;
         }
+        const current = await readState();
+        if (isListing(current) || current.progress.status === 'enriching') {
+          sendResponse({ ok: false, error: 'A scan is still running. Stop it before opening a saved one.' });
+          break;
+        }
+        await flushSessionSync(current);
         const sessionState = await loadSessionIntoState(message.sessionId as string);
         if (sessionState) {
           await enqueue(async () => {
-            await chrome.storage.local.set({ [STORAGE_KEY]: sessionState });
+            await writeScopedHistoryValue(STORAGE_KEY, sessionState);
             chrome.runtime.sendMessage({ type: 'STATE_UPDATE', state: sessionState }).catch(() => {});
           });
           await openResultsPage();
@@ -1645,7 +1673,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
 
       case 'RENAME_SCAN_SESSION': {
-        const ok = await renameScanSession(message.sessionId as string, message.name as string);
+        const ok = await renameScanSession(message.sessionId as string, String(message.name ?? ''));
+        if (ok && (await readState()).sessionId === message.sessionId) {
+          await mutateState((state) => {
+            state.sessionName = String(message.name).trim();
+          });
+        }
         sendResponse({ ok });
         break;
       }
@@ -1851,67 +1884,67 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         break;
       }
 
+      // Scan messages count only if they come from the run the user is looking at. After Stop
+      // the tab finishes the listing it was on, so late results are kept but change nothing else.
       case 'SCAN_PROGRESS': {
-        const progress = message.progress as ScanProgress;
-        await mutateState((state) => {
-          state.progress = {
-            ...progress,
-            withoutWebsite: state.results.length,
-            enriching: enrichActiveCount + enrichQueue.length,
-          };
-          applyBatchProgressMeta(state);
-        });
-        sendResponse({ ok: true });
+        const ok = (await isFromCurrentRun(message, sender)) && isListing(await readState());
+        if (ok) {
+          const progress = message.progress as ScanProgress;
+          await mutateState((state) => {
+            if (!isListing(state)) return;
+            state.progress = {
+              ...progress,
+              status: state.progress.status, // Pause and Resume decide this, not the tab
+              enriching: pendingEnrichments(),
+            };
+            applyBatchProgressMeta(state);
+          });
+        }
+        sendResponse({ ok });
         break;
       }
 
-      case 'SCAN_RESULT':
-        await mutateState((state) => {
-          const city = state.params?.location ?? '';
-          const business = tagLeadWithScanCity(message.business as BusinessLead, city);
-          mergeLeads(state, [business]);
-        });
-        void queueEnrichment(message.business as BusinessLead);
-        sendResponse({ ok: true });
+      case 'SCAN_RESULT': {
+        const ok = await isFromCurrentRun(message, sender);
+        if (ok) {
+          const business = message.business as BusinessLead;
+          const state = await mutateState((s) => mergeRunResults(s, [business]));
+          if (isListing(state)) await queueEnrichment(business.id);
+        }
+        sendResponse({ ok });
         break;
+      }
 
       case 'SCAN_COMPLETE': {
-        const extra = (message.results as BusinessLead[] | undefined) ?? [];
-        const progress = message.progress as ScanProgress;
-        await mutateState((state) => {
-          const city = state.params?.location ?? '';
-          const tagged = extra.map((lead) => tagLeadWithScanCity(lead, city));
-          mergeLeads(state, tagged);
-          state.progress = {
-            ...progress,
-            status: 'complete',
-            withoutWebsite: state.results.length,
-            enriching: enrichActiveCount + enrichQueue.length,
-          };
-          applyBatchProgressMeta(state);
-        });
-        await flushSessionSync();
-        for (const lead of extra) {
-          await queueEnrichment(lead);
+        const ok = await isFromCurrentRun(message, sender);
+        if (ok) {
+          const extra = (message.results as BusinessLead[] | undefined) ?? [];
+          const wasListing = isListing(await readState());
+          await mutateState((state) => {
+            mergeRunResults(state, extra);
+            if (!wasListing) return;
+            state.progress = {
+              ...(message.progress as ScanProgress),
+              status: state.progress.status,
+              enriching: pendingEnrichments(),
+            };
+            applyBatchProgressMeta(state);
+          });
+          if (wasListing) {
+            for (const lead of extra) await queueEnrichment(lead.id);
+            await handleListingScanFinished();
+          }
         }
-        await handleListingScanFinished(false);
-        sendResponse({ ok: true });
+        sendResponse({ ok });
         break;
       }
 
-      case 'SCAN_ERROR':
-        await mutateState((state) => {
-          state.progress.message = message.message as string;
-          if (state.batchScan?.active) {
-            state.progress.status = 'complete';
-          } else {
-            state.progress.status = 'error';
-          }
-        });
-        await flushSessionSync();
-        void maybeAdvanceBatchScan();
-        sendResponse({ ok: true });
+      case 'SCAN_ERROR': {
+        const ok = (await isFromCurrentRun(message, sender)) && isListing(await readState());
+        if (ok) await failListing(String(message.message ?? 'Scan failed unexpectedly.'));
+        sendResponse({ ok });
         break;
+      }
 
       // ─────────────────────────────────────────────────────────────────────
       // Auth / Supabase messages
@@ -1982,35 +2015,40 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       default:
         sendResponse({ ok: false });
     }
-  })();
+  })().catch((err) => {
+    // Without an answer the page would wait forever.
+    console.error(`[NWF] ${message?.type} failed:`, err);
+    sendResponse({ ok: false, error: 'Something went wrong. Try again.' });
+  });
 
   return true;
 });
 
-void (async () => {
-  try {
-    const user = await getCurrentUser();
-    await syncHistoryScopeWithAuth(user?.id ?? null);
-  } catch {
-    // Ignore startup scope sync errors
+/**
+ * Runs each time the worker starts. Chrome stops it when idle, and queues live in memory, so
+ * pick up what was interrupted instead of leaving it "running" for ever.
+ */
+async function recoverInterruptedWork(): Promise<void> {
+  const interrupted = 'The audit was interrupted. Try again.';
+  await failLeadAudits(() => true, interrupted);
+  await failInterruptedStandaloneAudits(interrupted);
+
+  const state = await readState();
+  if (isListing(state)) {
+    for (const lead of state.results) void queueEnrichment(lead.id);
+    void endScanIfTabIsGone();
+  } else if (state.progress.status === 'enriching') {
+    for (const lead of state.results) await queueEnrichment(lead.id);
+    void settleScan();
   }
-})();
+}
+
+// ponytail: messages wait for this, so keep it to quick storage work.
+const recovered = recoverInterruptedWork().catch((err) => console.error('[NWF] Recovery failed:', err));
 
 // Clean up temporary session data for free users on browser startup
-chrome.runtime.onStartup.addListener(async () => {
-  try {
-    const keys = await chrome.storage.local.get(null);
-    const tempKeys = Object.keys(keys).filter(key => 
-      key.includes(':session_temp')
-    );
-    
-    if (tempKeys.length > 0) {
-      await chrome.storage.local.remove(tempKeys);
-      console.log('[Cleanup] Cleared', tempKeys.length, 'temporary session data keys');
-    }
-  } catch (err) {
-    console.error('[Cleanup] Error clearing temp data:', err);
-  }
+chrome.runtime.onStartup.addListener(() => {
+  void clearTemporaryHistory().catch((err) => console.error('[Cleanup] Error clearing temp data:', err));
 });
 
 // Create anonymous user on extension install for free tier usage tracking

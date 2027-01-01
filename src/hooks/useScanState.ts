@@ -61,6 +61,7 @@ export function useScanState() {
     };
   }, [refreshState, applyState]);
 
+  // Updates arrive as messages; this only catches one that got lost.
   useEffect(() => {
     if (
       state.progress.status !== 'scanning' &&
@@ -71,7 +72,7 @@ export function useScanState() {
     }
     const timer = window.setInterval(() => {
       void refreshState();
-    }, 400);
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [state.progress.status, refreshState]);
 

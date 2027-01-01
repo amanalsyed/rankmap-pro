@@ -2,9 +2,10 @@
  * Authentication and user management for Supabase.
  */
 
-import type { User, Session, AuthError } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError, type User, type Session, type AuthError } from '@supabase/supabase-js';
 import { logActivity } from './activity';
 import { getSupabase, isSupabaseConfigured } from './client';
+import { clearStoredSession } from './storage-adapter';
 import { syncHistoryScopeWithAuth } from '../storage/history-scope';
 import type { CachedUserState, Plan, Profile } from './types';
 import { emptyCachedUserState, PLAN_LIMITS } from './types';
@@ -122,12 +123,36 @@ export async function clearCachedUserState(): Promise<void> {
 // Auth methods
 // ─────────────────────────────────────────────────────────────────────────────
 
-export async function getCurrentUser(): Promise<User | null> {
+/**
+ * Who is signed in. `unreachable` means the server couldn't say (offline, or an outage),
+ * which must not be mistaken for being signed out.
+ */
+async function lookupUser(): Promise<{ user: User | null; unreachable: boolean }> {
   const supabase = getSupabase();
-  if (!supabase) return null;
+  if (!supabase) return { user: null, unreachable: false };
 
-  const { data } = await supabase.auth.getUser();
-  return data.user;
+  const { data, error } = await supabase.auth.getUser();
+  return { user: data.user, unreachable: isServerProblem(error) };
+}
+
+export function isServerProblem(error: unknown): boolean {
+  if (!error) return false;
+  const status = (error as { status?: number }).status ?? 0;
+  return isAuthRetryableFetchError(error) || status >= 500 || status === 429;
+}
+
+export async function getCurrentUser(): Promise<User | null> {
+  return (await lookupUser()).user;
+}
+
+/** Null when signed in, otherwise the refusal to return. */
+async function refuseUnlessSignedIn(message: string): Promise<QuotaResult | null> {
+  const { user, unreachable } = await lookupUser();
+  if (user) return null;
+  return {
+    allowed: false,
+    message: unreachable ? 'Could not reach the server. Check your connection and try again.' : message,
+  };
 }
 
 export async function getCurrentSession(): Promise<Session | null> {
@@ -189,11 +214,13 @@ export async function signOut(): Promise<{ error: AuthError | null }> {
     return { error: null };
   }
 
-  logActivity('sign_out');
+  await logActivity('sign_out'); // needs the session, so before it ends
   const { error } = await supabase.auth.signOut();
+  // Supabase keeps the session if the server can't be reached. The user asked to be signed out.
+  if (error) await clearStoredSession();
   await clearCachedUserState();
   await syncHistoryScopeWithAuth(null);
-  return { error };
+  return { error: null };
 }
 
 export async function resetPassword(email: string): Promise<{ error: AuthError | null }> {
@@ -225,7 +252,8 @@ export async function refreshUserState(): Promise<CachedUserState> {
   const supabase = getSupabase();
   if (!supabase) return emptyCachedUserState();
 
-  const user = await getCurrentUser();
+  const { user, unreachable } = await lookupUser();
+  if (unreachable) return getCachedUserState();
   if (!user) {
     await syncHistoryScopeWithAuth(null);
     const emptyState = emptyCachedUserState();
@@ -234,7 +262,13 @@ export async function refreshUserState(): Promise<CachedUserState> {
   }
 
   // Fetch profile — prefer auth email when profile email is still null (e.g. after anonymous upgrade)
-  const { data: profileRow } = await supabase.from('profiles').select('*').eq('id', user.id).single();
+  const { data: profileRow, error: profileError } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle();
+  // Without the profile we'd take a paying user for a free one. Keep what we knew.
+  if (profileError) return getCachedUserState();
   const mergedProfile = profileRow
     ? {
         ...(profileRow as Profile),
@@ -250,8 +284,8 @@ export async function refreshUserState(): Promise<CachedUserState> {
   }
 
   // Fetch current usage via RPC
-  const { data: usageRaw } = await supabase.rpc('get_current_usage');
-  const usageRecord = usageRaw as Record<string, unknown> | null;
+  const { data: usageRaw, error: usageError } = await supabase.rpc('get_current_usage');
+  const usageRecord = (usageError ? (await getCachedUserState()).usage : usageRaw) as Record<string, unknown> | null;
   const plan = normalizePlan(
     profile?.plan ?? (usageRecord?.plan as string | undefined) ?? 'free'
   );
@@ -300,10 +334,8 @@ export async function consumeScanQuota(): Promise<QuotaResult> {
     return { allowed: true, message: 'ok' };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return { allowed: false, message: 'Sign in to run scans. Open Settings → Account.' };
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to run scans. Open Settings → Account.');
+  if (refusal) return refusal;
 
   try {
     const { data, error } = await supabase.rpc('consume_scan_quota');
@@ -340,10 +372,8 @@ export async function checkDeepScanQuota(count: number): Promise<DeepScanQuotaCh
     return result(true, 'ok', Math.max(0, count), 0);
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return result(false, 'Sign in to run deep scans. Open Settings → Account.', 0, count);
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to run deep scans. Open Settings → Account.');
+  if (refusal) return result(false, refusal.message, 0, count);
 
   let cached = await getCachedUserState();
   if (!cached.usage || Date.now() - Date.parse(cached.cachedAt ?? '') > 60_000) {
@@ -393,10 +423,8 @@ export async function checkQuickScanQuota(): Promise<QuotaResult> {
     return { allowed: true, message: 'ok' };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return { allowed: false, message: 'Sign in to run quick scans. Open Settings → Account.' };
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to run quick scans. Open Settings → Account.');
+  if (refusal) return refusal;
 
   let cached = await getCachedUserState();
   if (!cached.usage || Date.now() - Date.parse(cached.cachedAt ?? '') > 60_000) {
@@ -437,10 +465,8 @@ export async function consumeQuickScanQuota(): Promise<QuotaResult> {
     return { allowed: true, message: 'ok' };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return { allowed: false, message: 'Sign in to run quick scans.' };
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to run quick scans.');
+  if (refusal) return refusal;
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -471,10 +497,8 @@ export async function consumeDeepScanQuota(count: number): Promise<QuotaResult> 
     return { allowed: true, message: 'ok' };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return { allowed: false, message: 'Sign in to run deep scans.' };
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to run deep scans.');
+  if (refusal) return refusal;
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -505,10 +529,8 @@ export async function consumeAuditQuota(): Promise<QuotaResult> {
     return { allowed: true, message: 'ok' };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return { allowed: false, message: 'Sign in to run GBP audits.' };
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to run GBP audits.');
+  if (refusal) return refusal;
 
   try {
     const { data, error } = await supabase.rpc('consume_audit_quota');
@@ -538,10 +560,8 @@ export async function consumeEnrichmentScanQuota(): Promise<QuotaResult> {
     return { allowed: true, message: 'ok' };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return { allowed: false, message: 'Sign in to run enrichment.' };
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to run enrichment.');
+  if (refusal) return refusal;
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -572,10 +592,8 @@ export async function consumeCsvExportQuota(): Promise<QuotaResult> {
     return { allowed: true, message: 'ok' };
   }
 
-  const user = await getCurrentUser();
-  if (!user) {
-    return { allowed: false, message: 'Sign in to export CSV.' };
-  }
+  const refusal = await refuseUnlessSignedIn('Sign in to export CSV.');
+  if (refusal) return refusal;
 
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

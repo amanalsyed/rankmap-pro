@@ -16,9 +16,7 @@ export default function LicenseKeyInput({ onSuccess, onActivated, onCancel }: Li
   const [licenseKey, setLicenseKey] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
-  const { validateAndActivate, isValidating, isActivating } = useLicenseKey();
-
-  const isLoading = isValidating || isActivating;
+  const { activate, isActivating: isLoading } = useLicenseKey();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,14 +30,17 @@ export default function LicenseKeyInput({ onSuccess, onActivated, onCancel }: Li
     // Clean up the key (remove spaces, dashes, convert to uppercase)
     const cleanKey = licenseKey.trim().replace(/[\s-]/g, '').toUpperCase();
 
-    const result = await validateAndActivate(cleanKey);
+    const result = await activate(cleanKey);
 
     if (result.success) {
-      setMessage({ type: 'success', text: '✅ License activated successfully! Signing you in...' });
+      setMessage({
+        type: 'success',
+        text: result.warning ?? '✅ License activated successfully! Signing you in...',
+      });
       setTimeout(() => {
         onSuccess?.();
         onActivated?.();
-      }, 1500);
+      }, result.warning ? 8000 : 1500);
     } else {
       setMessage({ type: 'error', text: result.error || 'Activation failed' });
     }

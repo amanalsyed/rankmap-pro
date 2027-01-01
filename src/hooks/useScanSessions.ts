@@ -66,7 +66,8 @@ export function useScanSessions() {
   }, [refreshSessions, applyStore]);
 
   const loadSession = useCallback(async (sessionId: string) => {
-    await chrome.runtime.sendMessage({ type: 'LOAD_SCAN_SESSION', sessionId });
+    const res = await chrome.runtime.sendMessage({ type: 'LOAD_SCAN_SESSION', sessionId });
+    if (!res?.ok) window.alert(res?.error ?? 'Could not open that scan.');
   }, []);
 
   const deleteSession = useCallback(
