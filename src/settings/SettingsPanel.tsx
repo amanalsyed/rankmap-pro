@@ -241,7 +241,7 @@ export default function SettingsPanel() {
         <h2>During scan</h2>
         {plan === 'free' ? (
           <p className="settings-hint">
-            Free plan includes contact enrichment on <strong>one</strong> of your 3 monthly lead scans.
+            Free plan includes contact enrichment on <strong>one</strong> of your 2 monthly lead scans.
             When enrichment is enabled, all no-website leads in that scan are enriched. Your other scans
             this month will not enrich.
           </p>

@@ -97,7 +97,12 @@ function mergePlacePageSnapshot(
 
   return {
     ...panelSnapshot,
-    ...placeSnapshot,
+    // A field the place page didn't have must not blank out what the panel showed.
+    ...Object.fromEntries(
+      Object.entries(placeSnapshot).filter(
+        ([, value]) => value != null && value !== '' && !(Array.isArray(value) && value.length === 0)
+      )
+    ),
     name: placeSnapshot.name || panelSnapshot.name,
     address: placeSnapshot.address || panelSnapshot.address,
     phone: placeSnapshot.phone || panelSnapshot.phone,

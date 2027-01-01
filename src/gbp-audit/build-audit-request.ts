@@ -8,7 +8,6 @@ import {
   getPlaceLink,
   resolveListingPlaceId,
 } from '../content/dom-utils';
-import { extractMapsIdentifiersAsync } from '../content/maps-identifiers';
 import {
   fetchIdentifierByKgMid,
   fetchIdentifiersForListing,
@@ -194,11 +193,9 @@ export async function buildAuditRequestFromListingCardAsync(
   }
 
   const hints = collectMapsHintsFromCard(card);
-  const ids = await extractMapsIdentifiersAsync(card);
-
-  const hexFid = hints.hexFid ?? ids.hexFid;
-  const chij = ids.placeId?.startsWith('ChIJ') ? ids.placeId : hints.placeId;
-  const decimalCid = hints.decimalCid ?? ids.cid;
+  const { hexFid, placeId: chij, decimalCid } = hints;
+  // Ids from elsewhere on the page belong to other businesses, so use only the card's own.
+  if (!hexFid && !chij && !decimalCid) return null;
 
   const enriched = await fetchIdentifiersForListing(hexFid, chij, {
     decimalCid,

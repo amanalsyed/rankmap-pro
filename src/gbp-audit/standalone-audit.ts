@@ -1,6 +1,6 @@
 import { buildGbpAudit, mergeLeadIntoSnapshot } from '../audit/scoring';
 
-import { emptyGbpAudit } from '../audit/types';
+import { emptyGbpAudit, failedGbpAudit, snapshotHasCoreData } from '../audit/types';
 
 import type { GbpProfileSnapshot } from '../audit/types';
 
@@ -105,32 +105,6 @@ function notifyAuditDone(
   }
 
   chrome.runtime.sendMessage(payload).catch(() => {});
-
-}
-
-
-
-function snapshotHasCoreData(snapshot: Partial<GbpProfileSnapshot> | null | undefined): boolean {
-
-  if (!snapshot?.name) return false;
-
-  let signals = 0;
-
-  if (snapshot.hasWebsite && snapshot.website) signals++;
-
-  if (snapshot.address && snapshot.address.length > 12) signals++;
-
-  if (snapshot.hours) signals++;
-
-  if (snapshot.phone) signals++;
-
-  if (snapshot.plusCode) signals++;
-
-  if ((snapshot.attributes?.length ?? 0) > 0) signals++;
-
-  if (snapshot.primaryCategory) signals++;
-
-  return signals >= 1;
 
 }
 
@@ -309,14 +283,8 @@ async function runStandaloneGbpAudit(
 
     snapshotPartial = result.snapshot;
 
-    errorMessage = result.errorMessage;
-
-
-
     if (!snapshotHasCoreData(snapshotPartial)) {
-
-      errorMessage = errorMessage || 'Could not scrape GBP panel from Maps.';
-
+      errorMessage = result.errorMessage || 'Could not read this business on Google Maps.';
     }
 
   } else {
@@ -326,7 +294,7 @@ async function runStandaloneGbpAudit(
   }
 
   // Maps carries neither services nor service areas; only Search's place viewer does.
-  {
+  if (!errorMessage) {
     const fields = await harvestSearchProfileFields(
       snapshotPartial?.name || request.name,
       snapshotPartial?.address || request.address || '',
@@ -353,15 +321,7 @@ async function runStandaloneGbpAudit(
 
   });
 
-  const audit = buildGbpAudit(snapshot, lead);
-
-  if (errorMessage && !snapshotHasCoreData(snapshotPartial)) {
-
-    audit.status = 'done';
-
-    audit.errorMessage = errorMessage;
-
-  }
+  const audit = errorMessage ? failedGbpAudit(snapshot, errorMessage) : buildGbpAudit(snapshot, lead);
 
 
 

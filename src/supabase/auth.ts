@@ -548,7 +548,7 @@ export async function consumeAuditQuota(): Promise<QuotaResult> {
 }
 
 /**
- * Reserve one lead scan this month that may run contact enrichment (Free: 1 of 3 scans).
+ * Reserve one lead scan this month that may run contact enrichment (Free: 1 of 2 scans).
  */
 export async function consumeEnrichmentScanQuota(): Promise<QuotaResult> {
   if (!isSupabaseConfigured()) {

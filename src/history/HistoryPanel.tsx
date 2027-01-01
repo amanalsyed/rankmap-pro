@@ -106,6 +106,7 @@ function LocalScanSection() {
         .then((res: { sessions?: LocalScanSession[] }) => {
           setSessions(res?.sessions ?? []);
         })
+        .catch(() => {}) // the worker is restarting; the next update loads the list
         .finally(() => setLoading(false));
     };
 

@@ -58,7 +58,35 @@ const panel = (b) => `
   <button data-item-id="phone:tel:${b.phone}" aria-label="Phone: ${b.phone}"><div class="Io6YTe">${b.phone}</div></button>
   <button class="DkEaL" jsaction="category">Plumber</button>
   <div class="F7nice"><span aria-hidden="true">4.5</span><span aria-label="4.5 stars"></span><span aria-label="120 reviews">(120)</span></div>
-  ${b.panelWebsite ? '<a data-item-id="authority" href="https://biz.example/" aria-label="Website: biz.example">biz.example</a>' : ''}`;
+  ${b.panelWebsite ? '<a data-item-id="authority" href="https://biz.example/" aria-label="Website: biz.example">biz.example</a>' : ''}${hours(b)}${tabs}`;
+
+/** What Google's page data says about a listing. Each has its own category and ids. */
+export const listingData = (hexFid) => {
+  const n = Number(BigInt(hexFid.split(':')[1])) - 0x2000;
+  return { category: `Category ${n % 1000}`, profileId: `1${String(n).padStart(17, '0')}`, mid: `/g/biz${n}` };
+};
+function placeData(hexFid) {
+  const { category, profileId, mid } = listingData(hexFid);
+  const inner = Array(230).fill(null);
+  inner[10] = hexFid;
+  inner[13] = [category, 'Contractor'];
+  inner[89] = mid;
+  inner[227] = [[null, null, null, mid, null, profileId]];
+  return [[null, inner]];
+}
+const tabs = `<button role="tab" aria-selected="true" aria-label="Overview">Overview</button>
+  <button role="tab" aria-selected="false" aria-label="About">About</button>
+  <div role="region" aria-label="About this business"><div class="iP2t7d"><h2 class="iL3Qke">Payments</h2><ul class="ZQ6we">
+  <li class="hpLkke"><span aria-label="Accepts Visa">Visa</span></li><li class="hpLkke"><span aria-label="Accepts Cash">Cash</span></li>
+  <li class="hpLkke"><span aria-label="Accepts Checks">Checks</span></li></ul></div></div>`;
+const tabScript = `document.addEventListener('click', (e) => {
+  const tab = e.target.closest('[role=tab]');
+  if (tab) for (const t of document.querySelectorAll('[role=tab]')) t.setAttribute('aria-selected', String(t === tab));
+});`;
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const hours = (b) => `<div class="OqCZI" style="height:20px">${days
+  .map((d) => `<button jsaction="openhours.copy" data-value="${d}, ${(b.i % 9) + 1} AM–5 PM">${d}</button>`)
+  .join('')}</div>`;
 
 function mapsSearchPage(query, count) {
   const city = query.split(/ in | near /i)[1] ?? query;
@@ -78,13 +106,16 @@ function mapsSearchPage(query, count) {
     <div role="main"><div role="feed" aria-label="Results for ${query}" style="height:600px;overflow:auto">${cards}</div></div>
     <div role="main" id="detail"></div>
     <script>
+      window.APP_INITIALIZATION_STATE = ${JSON.stringify(list.map((b) => placeData(placeHref(city, b).match(/0x\w+:0x\w+/)[0])))};
       const panels = ${JSON.stringify(Object.fromEntries(list.map((b) => [b.i, panel(b)])))};
       document.addEventListener('click', (e) => {
         const card = e.target.closest('.Nv2PK');
         if (!card) return;
         e.preventDefault();
         document.getElementById('detail').innerHTML = panels[card.dataset.i];
+        history.pushState({}, '', card.querySelector('a.hfpxzc').href); // as Maps does
       });
+      ${tabScript}
     </script>`);
 }
 
@@ -98,16 +129,24 @@ export async function launch({ extensionDir, listings = 8 }) {
     const url = new URL(req.url, 'https://www.google.com');
     google.requests.push(url.href);
     if (google.delayMs) await new Promise((r) => setTimeout(r, google.delayMs));
-    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     if (url.pathname.startsWith('/maps/search/')) {
       const query = decodeURIComponent(url.pathname.split('/')[3].replace(/\+/g, ' '));
       const empty = [...google.empty].some((city) => query.includes(city));
       return res.end(mapsSearchPage(query, empty ? 0 : google.listings));
     }
     if (url.pathname.startsWith('/maps/place/')) {
+      if (google.brokenPlaces) return res.end(html('<div role="main">Nothing here</div>'));
       const name = decodeURIComponent(url.pathname.split('/')[3]);
       const i = Number(name.match(/(\d+)$/)?.[1] ?? 1);
-      return res.end(html(`<div role="main">${panel({ ...business('Miami, Florida', i), name })}</div>`));
+      return res.end(html(`<div role="main">${panel({ ...business('Miami, Florida', i), name })}</div>
+        <a href="${placeHref('Elsewhere', business('Elsewhere', 77))}">People also search for</a><script>
+        window.APP_INITIALIZATION_STATE = ${JSON.stringify([decodeURIComponent(url.href), placeHref('Elsewhere', business('Elsewhere', 77))].map((h) => h.match(/0x\w+:0x\w+/)?.[0]).filter(Boolean).map(placeData))};
+        ${tabScript}</script>`));
+    }
+    if (url.pathname === '/maps/preview/place') {
+      const hexFid = url.href.match(/0x[0-9a-f]+(?::|%3A)0x[0-9a-f]+/i)?.[0].replace(/%3A/i, ':');
+      return res.end(`)]}'\n${JSON.stringify(hexFid ? placeData(hexFid) : [])}`);
     }
     if (url.pathname === '/search') {
       const q = url.searchParams.get('q') ?? '';
@@ -163,7 +202,7 @@ export async function launch({ extensionDir, listings = 8 }) {
     stack, google, context, page, extensionId, send, state, until,
     storage: (key = null) => page.evaluate((k) => chrome.storage.local.get(k), key),
     setStorage: (items) => page.evaluate((i) => chrome.storage.local.set(i), items),
-    mapsTabs: () => context.pages().filter((p) => p.url().includes('google.com/maps/search')),
+    mapsTabs: () => context.pages().filter((p) => p.url().includes('google.com/maps/')),
     /** Kill the service worker the way Chrome does when it has been idle. */
     async stopWorker() {
       const [target] = context.serviceWorkers();

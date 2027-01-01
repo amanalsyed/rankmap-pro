@@ -1,3 +1,4 @@
+import { checkGbpPanelReady, runGbpAudit } from './gbp-auditor';
 import type { BusinessLead, ScanParams } from '../types';
 import { emptyContactFields } from '../types';
 import {
@@ -310,7 +311,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'RUN_GBP_AUDIT') {
     void (async () => {
       try {
-        const { runGbpAudit } = await import('./gbp-auditor');
         const lead = message.lead as BusinessLead;
         const snapshot = await runGbpAudit(lead);
         sendResponse({ ok: true, snapshot });
@@ -327,7 +327,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'GBP_AUDIT_PANEL_READY') {
     void (async () => {
       try {
-        const { checkGbpPanelReady } = await import('./gbp-auditor');
         const lead = message.lead as BusinessLead;
         sendResponse({ ready: checkGbpPanelReady(lead.name) });
       } catch {

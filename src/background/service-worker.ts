@@ -11,7 +11,7 @@ import {
 } from '../types';
 import { parseCityList } from '../utils/parse-cities';
 import { buildGbpAudit, mergeLeadIntoSnapshot } from '../audit/scoring';
-import { emptyGbpAudit } from '../audit/types';
+import { emptyGbpAudit, failedGbpAudit, snapshotHasCoreData } from '../audit/types';
 import type { GbpProfileSnapshot } from '../audit/types';
 import {
   buildSearchQueries,
@@ -483,8 +483,8 @@ async function runGbpAuditForLead(leadId: string, openWhenDone: boolean): Promis
     const tabId = await auditTab.open(absoluteMapsUrl(lead.mapsUrl));
     if (tabId) {
       const result = await prepareAuditTabAndScrape(tabId, lead);
-      if (result.snapshot) snapshotPartial = result.snapshot;
-      else errorMessage = result.errorMessage;
+      if (snapshotHasCoreData(result.snapshot)) snapshotPartial = result.snapshot!;
+      else errorMessage = result.errorMessage || 'Could not read this business on Google Maps.';
     } else {
       errorMessage = 'Could not open Google Maps for audit.';
     }
@@ -493,11 +493,7 @@ async function runGbpAuditForLead(leadId: string, openWhenDone: boolean): Promis
   }
 
   const snapshot = mergeLeadIntoSnapshot(lead, { ...snapshotPartial, hasWebsite: snapshotPartial.hasWebsite ?? false });
-  const audit = buildGbpAudit(snapshot, lead);
-  if (errorMessage && audit.critical.length === 0 && !snapshot.address && !snapshot.phone) {
-    audit.status = 'done';
-    audit.errorMessage = errorMessage;
-  }
+  const audit = errorMessage ? failedGbpAudit(snapshot, errorMessage) : buildGbpAudit(snapshot, lead);
 
   await mutateState((s) => {
     mergeLeads(s, [{ ...lead, gbpAudit: audit }]);

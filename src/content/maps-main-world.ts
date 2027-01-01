@@ -606,8 +606,21 @@ function buildPreviewPlaceUrl(input: {
   return `https://www.google.com/maps/preview/place?authuser=0&hl=en&gl=us&pb=${pb}&q=${encodeURIComponent(querySafe)}`;
 }
 
+/** Found ids only, so a failed lookup is tried again. */
+const profileIdCache = new Map<string, string>();
+
 async function fetchProfileIdFromPreview(record: ExtractedIdentifiers): Promise<string | null> {
   if (!record.hexFid) return null;
+  const cached = profileIdCache.get(record.hexFid);
+  if (cached) return cached;
+  const found = await requestProfileId(record as ExtractedIdentifiers & { hexFid: string });
+  if (found) profileIdCache.set(record.hexFid, found);
+  return found;
+}
+
+async function requestProfileId(
+  record: ExtractedIdentifiers & { hexFid: string }
+): Promise<string | null> {
   try {
     const url = buildPreviewPlaceUrl({
       hexFid: record.hexFid,
@@ -638,9 +651,8 @@ async function readIdentifiers(
 ): Promise<ExtractedIdentifiers | null> {
   const w = window as unknown as { APP_INITIALIZATION_STATE?: unknown };
   const state = w.APP_INITIALIZATION_STATE;
-  if (!state) return null;
 
-  const records = collectBusinessRecords(state);
+  const records = state ? collectBusinessRecords(state) : [];
   let record = pickMatchingRecord(records, hexFid, placeId);
   if (!record && hexFid && CID_RE.test(hexFid)) {
     record = {

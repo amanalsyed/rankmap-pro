@@ -1314,7 +1314,7 @@ function startGbpAuditFeatures(): void {
       const name = message.name as string;
       const score = message.score as number | null;
       const scoreLabel = typeof score === 'number' ? ` Score: ${score}/100.` : '';
-      showToast(message.status === 'error' ? 'GBP audit failed' : 'GBP audit complete', ` ${name}.${scoreLabel}`, 8000, {
+      showToast(message.status !== 'done' ? 'GBP audit failed' : 'GBP audit complete', ` ${name}.${scoreLabel}`, 8000, {
         label: 'Open report',
         onClick: () => {
           void safeRuntimeSendMessage(
