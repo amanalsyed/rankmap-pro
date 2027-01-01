@@ -209,6 +209,23 @@ Local Falcon is the stronger pick for grid tracking at volume, and GMB Crush sui
 
 The two count credits differently, so compare what one scan of your usual grid costs on each, not the number of credits.
 
+## Local Falcon vs Semrush
+
+Local Falcon gives more grid for the money, while its rival suits people who already pay for the suite or want a free check every month. Both charge one credit per map pin.
+
+| | Local Falcon | Semrush Map Rank Tracker |
+|---|---|---|
+| Grid sizes | 3×3 up to 21×21 | 5×5 on the free plan |
+| Free option | 100 credits once, at sign-up | 50 credits every month, one keyword |
+| Entry paid plan | $24.99 a month for 7,500 credits | $30 a month for 4,000 credits |
+| Beyond Google Maps | Apple Maps and AI answers | Part of a wider SEO suite |
+
+Prices are from each vendor's own pages, as linked above, in late December 2026.
+
+## Looking for a Local Viking alternative?
+
+Local Viking pairs geo-grid tracking with scheduled Google Business Profile posts, so the closest swap here is GMB Crush, which also has grids, audits and post scheduling in one plan. If you only need the grids, Whitespark, GridBeacon and Local Falcon all schedule scans for less, and RankMap Pro covers quick pin checks inside Google Maps for $9 once. We couldn't read Local Viking's current prices when we checked, so compare on its own site before you switch.
+
 ## How to choose
 
 - **You want the lowest monthly bill for scheduled grids:** Whitespark or GridBeacon.
