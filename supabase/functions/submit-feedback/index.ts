@@ -1,24 +1,14 @@
-import { corsHeaders, jsonResponse } from '../_shared/polar.ts';
+import { clean, corsHeaders, json, readJsonObject } from '../_shared/http.ts';
 import { createAdminClient, getUserFromRequest } from '../_shared/supabase-admin.ts';
 
 type FeedbackCategory = 'bug' | 'feature' | 'general';
 
-interface FeedbackBody {
-  category?: FeedbackCategory;
-  message?: string;
-  email?: string;
-  extensionVersion?: string;
-  pageUrl?: string;
-}
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_MESSAGE = 10;
 const MAX_MESSAGE = 2000;
-
-function clean(value: unknown, maxLength: number): string {
-  if (typeof value !== 'string') return '';
-  return value.trim().slice(0, maxLength);
-}
+/** This endpoint is public, so cap what one sender can store and how many emails we send. */
+const MAX_PER_SENDER_PER_HOUR = 5;
+const MAX_EMAILS_PER_HOUR = 50;
 
 function isCategory(value: unknown): value is FeedbackCategory {
   return value === 'bug' || value === 'feature' || value === 'general';
@@ -76,29 +66,27 @@ async function notifyByEmail(
 }
 
 Deno.serve(async (req) => {
-  const origin = req.headers.get('Origin');
-
   if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   if (req.method !== 'POST') {
-    return jsonResponse({ error: 'Method not allowed' }, 405, corsHeaders(origin));
+    return json({ error: 'Method not allowed' }, 405);
   }
 
   try {
-    const body = (await req.json()) as FeedbackBody;
+    const body = await readJsonObject(req);
+    if (!body) return json({ error: 'Invalid request.' }, 400);
 
     if (!isCategory(body.category)) {
-      return jsonResponse({ error: 'Please choose a feedback type.' }, 400, corsHeaders(origin));
+      return json({ error: 'Please choose a feedback type.' }, 400);
     }
 
     const message = clean(body.message, MAX_MESSAGE);
     if (message.length < MIN_MESSAGE) {
-      return jsonResponse(
+      return json(
         { error: `Message must be at least ${MIN_MESSAGE} characters.` },
-        400,
-        corsHeaders(origin)
+        400
       );
     }
 
@@ -106,8 +94,8 @@ Deno.serve(async (req) => {
     let email = clean(body.email, 200);
     let plan: string | null = null;
 
+    const admin = createAdminClient();
     if (user) {
-      const admin = createAdminClient();
       const { data: profile } = await admin
         .from('profiles')
         .select('email, plan')
@@ -121,13 +109,28 @@ Deno.serve(async (req) => {
     }
 
     if (!email || !EMAIL_PATTERN.test(email)) {
-      return jsonResponse({ error: 'Please enter a valid email address.' }, 400, corsHeaders(origin));
+      return json({ error: 'Please enter a valid email address.' }, 400);
     }
 
     const extensionVersion = clean(body.extensionVersion, 40) || null;
     const pageUrl = clean(body.pageUrl, 500) || null;
 
-    const admin = createAdminClient();
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    const recentFeedback = () =>
+      admin
+        .from('feedback')
+        .select('id', { count: 'exact', head: true })
+        .gte('created_at', hourAgo);
+    const { count: fromSender } = await (user
+      ? recentFeedback().eq('user_id', user.id)
+      : recentFeedback().eq('email', email));
+    if ((fromSender ?? 0) >= MAX_PER_SENDER_PER_HOUR) {
+      return json(
+        { error: 'You have sent several messages already. Please try again in an hour.' },
+        429
+      );
+    }
+
     const { error: insertError } = await admin.from('feedback').insert({
       user_id: user?.id ?? null,
       email,
@@ -140,11 +143,12 @@ Deno.serve(async (req) => {
 
     if (insertError) {
       console.error('[submit-feedback] insert failed:', insertError.message);
-      return jsonResponse({ error: 'Could not save feedback. Please try again.' }, 500, corsHeaders(origin));
+      return json({ error: 'Could not save feedback. Please try again.' }, 500);
     }
 
     const notifyTo = Deno.env.get('FEEDBACK_NOTIFY_EMAIL') ?? Deno.env.get('CONTACT_TO_EMAIL');
-    if (notifyTo) {
+    const { count: inLastHour } = await recentFeedback();
+    if (notifyTo && (inLastHour ?? 0) <= MAX_EMAILS_PER_HOUR) {
       try {
         await notifyByEmail(notifyTo, body.category, message, email, plan, extensionVersion);
       } catch (err) {
@@ -152,9 +156,9 @@ Deno.serve(async (req) => {
       }
     }
 
-    return jsonResponse({ ok: true }, 200, corsHeaders(origin));
+    return json({ ok: true }, 200);
   } catch (err) {
     console.error('[submit-feedback]', err);
-    return jsonResponse({ error: 'Unexpected error. Please try again.' }, 500, corsHeaders(origin));
+    return json({ error: 'Unexpected error. Please try again.' }, 500);
   }
 });

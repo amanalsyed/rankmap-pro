@@ -1,20 +1,10 @@
 [project]
 id = "ydficltfmssvqbrqpchn"
 
-[functions.create-checkout]
+# Creem signs its requests with CREEM_WEBHOOK_SECRET and sends no Supabase JWT.
+[functions.creem-webhook]
 verify_jwt = false
 
-[functions.customer-portal]
-verify_jwt = false
-
-[functions.polar-webhook]
-verify_jwt = false
-
-[functions.billing-return]
-verify_jwt = false
-
-[functions.sync-billing]
-verify_jwt = false
-
+# Public form: also used by people who aren't signed in.
 [functions.submit-feedback]
 verify_jwt = false
