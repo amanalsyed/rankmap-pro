@@ -3,13 +3,13 @@ title: Businesses Without Websites: How to Find Them and Who to Pitch
 seoTitle: Businesses Without Websites: How to Find Them Near You
 description: How to find businesses without websites near you on Google Maps, for free or in bulk, and how to tell which ones are worth pitching first.
 date: 2026-12-23
-updated: 2026-12-25
+updated: 2027-01-01
 keyword: businesses without websites
 ---
 
 Businesses without websites are easy to find once you know where to look: search Google Maps for a service and a town, open each result, and note every profile with no Website button. You can do that by hand for free, speed it up with a Chrome extension, or pull large lists with a scraper.
 
-Finding them is only half the job, though. Plenty of these businesses are closed, too small to pay, or happy without a site. This guide shows you how to find local businesses without websites near you, how to check which ones are worth your time, and what to say when you reach out.
+Finding them is only half the job, though. Plenty of these businesses are closed, too small to pay, or happy without a site. This guide shows you how to find local businesses without websites near you, how to check which ones are worth your time, and what to say when you reach out. If you mainly want to compare tools, see [our tool comparison](/blog/tools-to-find-businesses-without-websites).
 
 ## Why so many businesses still don't have a website
 
@@ -30,7 +30,7 @@ Each of these is an objection you can answer in your pitch, so it helps to know 
 
 ### Can a business survive without a website?
 
-Many do. In the same Clutch survey, businesses without a website said their best source of leads was referrals (39%), followed by online marketplaces (12%) and organic social media (11%). That's worth knowing before you pitch: telling a busy owner they'll "go out of business" without a site isn't true, and they know it. A better pitch is about the customers they're losing quietly, such as people who search, compare and pick a competitor whose prices and past work they can see.
+Many do. In the same Clutch survey, owners without a site said their best source of leads was referrals (39%), followed by online marketplaces (12%) and organic social media (11%). That's worth knowing before you pitch: telling a busy owner they'll "go out of business" without a site isn't true, and they know it. A better pitch is about the customers they're losing quietly, such as people who search, compare and pick a competitor whose prices and past work they can see.
 
 ### What do businesses use instead of a website?
 
@@ -148,7 +148,7 @@ You get raw rows, though. Deciding which leads are open, active and worth contac
 
 ### 5. Buy a list of businesses without websites, or outsource it
 
-You can buy a ready-made list of businesses without websites from data sellers, or hire a freelancer on a marketplace to build one for your niche and area. Either saves time, but lists go stale fast: businesses close, change numbers or add a site. Ask for a sample of 10 rows first and check each one on Google Maps before you pay for more.
+You can buy a ready-made list from data sellers, or hire a freelancer on a marketplace to build one for your niche and area. Either saves time, but lists go stale fast: businesses close, change numbers or add a site. Ask for a sample of 10 rows first and check each one on Google Maps before you pay for more.
 
 ### Which method should you use?
 
@@ -183,7 +183,7 @@ A missing website doesn't make a business a good lead. Before you reach out, che
 4. **A phone number or email.** No way to reach them usually means no reply.
 5. **A complete profile.** Photos, opening hours and replies to reviews mean someone is paying attention.
 
-RankMap Pro rolls these checks into one Opportunity Score from 0 to 100, with Hot, Warm and Cool tiers, so you can start with the Hot leads.
+RankMap Pro rolls these checks into one Opportunity Score from 0 to 100, with Hot, Warm and Cool tiers, so you can start with the Hot leads. To look at a promising profile in more depth, [run a quick GBP audit](/blog/google-business-profile-audit).
 
 ## How to find their contact details
 
@@ -234,7 +234,7 @@ Most replies come after the second or third message, not the first. Follow up on
 
 Keep a simple spreadsheet with the business name, niche, town, how you contacted them, the date, what you noticed about their profile, and the result. After each batch, count how many you found, how many you contacted, how many replied and how many became calls or clients. That tells you which niches and which kinds of message work, so you can do more of what does.
 
-## Common mistakes when prospecting businesses without websites
+## Common mistakes when prospecting no-website leads
 
 - **Searching too broadly,** such as "businesses near me", instead of one niche in one town.
 - **Treating every missing Website button as a hot lead,** without checking that the business is open and busy.
@@ -252,10 +252,6 @@ Business contact details on Google Maps are public so customers can reach the bu
 
 Search Google Maps for a service with "near me", or move the map to your area and search the service. Open each result and note the ones with no Website button. This is also how to find local businesses without a website in any town, not just your own: move the map there first. A Chrome extension like RankMap Pro can check every profile in an area for you.
 
-### How do I find businesses without websites for free?
-
-Search Google Maps by hand, check Yelp and Facebook listings, or use RankMap Pro's free plan, which includes two lead scans a month.
-
 ### Is there a list of businesses without websites?
 
 There's no official list. Data sellers and freelancers sell lists, but they go out of date quickly, so check a sample on Google Maps before you rely on one. Building your own list for one niche and town gives you fresher leads.
@@ -263,10 +259,6 @@ There's no official list. Data sellers and freelancers sell lists, but they go o
 ### Can a business show up on Google without a website?
 
 Yes. A free Google Business Profile lets a business appear on Google Search and Google Maps without a website. Google describes the profile as [a way to keep an online presence even if you don't have a website](https://support.google.com/google-ads/answer/143059?hl=en). That's why Google Maps is the best place to find businesses without websites.
-
-### Can you filter Google Maps for businesses with no website?
-
-No. Google Maps has no filter for missing websites. You either check each profile by hand or use an extension or scraper that reads the profiles and flags the ones without a site.
 
 ### Why would a business not have a website?
 
@@ -304,10 +296,6 @@ Open the website link on each Google profile and look for sites that are slow, h
 
 For trades, calling first usually works better, because owners are on jobs and rarely check email. For shops and salons, a visit or a short email with a mockup can work well. Test both and track which gets more replies.
 
-### Can AI find businesses without websites?
-
-Some tools use AI to score leads or draft messages, but the finding still comes from Google Maps data. Whatever tool you use, check each lead yourself before you contact it.
-
 ## Start with one niche and one town
 
-Pick a trade, pick a town, and find your first 20 businesses without websites today. Check each one against the five signs above, and send your first three messages before the end of the week. [Install RankMap Pro free on Chrome](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc) to do the searching in a few minutes.
+Pick a trade, pick a town, and find your first 20 no-website leads today. Check each one against the five signs above, and send your first three messages before the end of the week. [Install RankMap Pro free on Chrome](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc) to do the searching in a few minutes.

@@ -1,20 +1,23 @@
 ---
-title: Google 3-Pack: What It Is and How to Rank in It
-seoTitle: Google 3-Pack: What It Is and How to Get In (2026 Guide)
-description: What the Google 3-Pack is, how Google picks the three businesses, what the ads above it mean, and a step-by-step plan to get in and track it.
+title: Google Local 3-Pack: What It Is and How to Rank in It
+seoTitle: Google Local 3-Pack: What It Is, 3-Pack Ads & How to Rank
+description: The Google 3-pack is the map box of three local businesses. See how Google picks them, how Google local pack ads work, and how to get in.
 date: 2026-12-25
+updated: 2027-01-01
 keyword: google 3 pack
 ---
 
-The Google 3-Pack is the box of three local businesses, with a map, that Google shows near the top of the results when someone searches for something nearby, such as "plumber near me" or "dentist in Austin". Getting into it is mostly about three things Google names itself: how well your Business Profile matches the search, how close you are to the searcher, and how well known your business is.
+> **Quick answer:** The Google local 3-pack is the map and three business listings Google shows for searches like "plumber near me." Google picks the three by relevance, distance and prominence, and sponsored ads can sit above or inside it.
 
-This guide explains what the Google 3-Pack is, how it differs from Google Maps, what the ads and AI answers around it mean, and how Google decides which three businesses to show. Then it walks through how to get in the Google 3-Pack step by step, why a business can be missing from it, and how to track your 3-pack ranking from the places your customers actually search.
+That box, with its small map, appears near the top of the results when someone searches for something nearby, such as "plumber near me" or "dentist in Austin". Getting into it is mostly about three things Google names itself: how well your Business Profile matches the search, how close you are to the searcher, and how well known your business is.
+
+This guide explains what the pack is, how it differs from Google Maps, what the ads and AI answers around it mean, and how Google decides which three businesses to show. Then it walks through how to get in step by step, why a business can be missing, and how to track your position from the places your customers actually search.
 
 ## What is the Google 3-Pack?
 
-The Google 3-Pack, also called the Google local 3-pack, the Google map 3-pack, the map pack or the local pack, is the local results block on a Google Search results page. It shows a small map with pins and the three businesses Google thinks best answer a local search. You'll also hear it called the "Google My Business 3-pack", from the time when Google Business Profile was still called Google My Business. They all mean the same thing.
+Also called the Google map 3-pack, the map pack, the local pack or the snack pack, it's the local results block on a Google Search results page. It shows a small map with pins and the three businesses Google thinks best answer a local search. Older guides call it the Google My Business pack, from the time when Google Business Profile was still called Google My Business. They all mean the same thing.
 
-Each of the three Google 3-pack listings usually shows:
+Each of the three listings usually shows:
 
 - The business name and its star rating with the number of reviews
 - The primary category, such as "Plumber" or "Italian restaurant"
@@ -25,66 +28,70 @@ Each of the three Google 3-pack listings usually shows:
 
 Below the three listings there's a link to see more places. That opens the longer list, often called the Local Finder, where everyone past the top three lives.
 
-All of this comes from each business's Google Business Profile. A business with no profile can't appear in the Google 3-Pack at all, which is why every ranking plan starts there.
+All of this comes from each business's Google Business Profile. A business with no profile can't appear in the pack at all, which is why every ranking plan starts there.
 
 ### Why is it called the 3-pack?
 
-Google used to show up to seven businesses in its local results. In 2015 it cut the block to three on desktop and mobile alike, and the name "3-pack" stuck. Some people call it the "snack pack" for the same reason. The number can still change. Newer AI-powered local results often show fewer businesses, as we'll cover below.
+Google used to show up to seven businesses in its local results. In 2015 it cut the block to three on desktop and mobile alike, and the name stuck. Some people call it the "snack pack" for the same reason. The number can still change. Newer AI-powered local results often show fewer businesses, as we'll cover below.
 
-### The 3-pack, Google Maps and the Local Finder
+### Local pack vs Google Maps vs the Local Finder
 
-The 3-pack, the Local Finder and Google Maps draw on the same business data, but they're not the same list.
+The pack, the Local Finder and Google Maps draw on the same business data, but they're not the same list.
 
 | Where | What it shows | Who sees it |
 |---|---|---|
-| Google 3-Pack | The top three businesses with a small map, on the Search results page | Anyone whose Google search has local intent |
+| Local pack | The top three businesses with a small map, on the Search results page | Anyone whose Google search has local intent |
 | Local Finder | The longer list you get after clicking "More places" under the pack | Searchers who want more choices |
 | Google Maps | A full map with a scrolling list of businesses | People searching inside the Maps app or site |
 
-The top three on Google Maps and the three in the Search 3-pack usually match for the same search from the same spot, but not always. Maps leans harder on where the map is centred and how far the searcher has zoomed. If you want the detail on checking Maps positions, our guide on [how to check Google Maps ranking](/blog/check-google-maps-ranking) covers it.
+The top three on Google Maps and the three in the Search pack usually match for the same search from the same spot, but not always. Maps leans harder on where the map is centred and how far the searcher has zoomed. If you want the detail on checking Maps positions, our guide on [how to check Google Maps ranking](/blog/check-google-maps-ranking) covers it.
 
-### How the 3-pack differs from organic results
+### How the local pack differs from organic results
 
-The ten blue links under the 3-pack are ranked mostly on the strength of each website. The 3-pack is ranked mostly on the strength of each Business Profile and on where the searcher is. That's why a business with a weak website can still sit in the 3-pack, and why a national brand with a huge site can be missing from it.
+The ten blue links under the pack are ranked mostly on the strength of each website. The pack is ranked mostly on the strength of each Business Profile and on where the searcher is. That's why a business with a weak website can still sit in the top three, and why a national brand with a huge site can be missing from it.
 
 The two systems do overlap. Google looks at your website when it judges relevance and prominence, and businesses that rank well organically for a city's searches tend to do better in that city's pack. But you can rank first organically and nowhere in the pack, or the other way round.
 
 ## Why the Google 3-Pack matters
 
-For local searches, the 3-pack is often the first thing people see, and it takes a large share of the clicks.
+For local searches, these three listings are often the first thing people see, and they take a large share of the clicks.
 
 - In a Backlinko study of 259 US searchers doing 1,801 search sessions, [42% of searchers clicked on results inside the Google Maps pack](https://backlinko.com/google-user-behavior) for local queries.
 - BrightLocal had more than 5,500 people choose where they'd click on local service searches. On a towing search, the [local pack took 32.3% of clicks](https://www.brightlocal.com/research/local-services-ads-click-study/) when no Local Services Ads were shown, and 28.8% when they were.
 
-Both studies are a few years old and use test tasks rather than live clicks, so treat the numbers as a rough guide, not a promise. What they agree on is the pattern that matters: when a 3-pack is on the page, a big share of people pick one of those three businesses without scrolling. Being fourth means being on the next screen.
+Both studies are a few years old and use test tasks rather than live clicks, so treat the numbers as a rough guide, not a promise. What they agree on is the pattern that matters: when the pack is on the page, a big share of people pick one of those three businesses without scrolling. Being fourth means being on the next screen.
 
-The 3-pack also sends more than clicks to your site. Calls, direction requests and bookings often happen straight from the listing, which is why the Performance report in Google Business Profile matters as much as your website analytics.
+The pack also sends more than clicks to your site. Calls, direction requests and bookings often happen straight from the listing, which is why the Performance report in Google Business Profile matters as much as your website analytics.
 
-## What shows up above and inside the 3-pack
+## What shows up above and inside the local pack
 
-The 3-pack doesn't always sit at the very top. On many local searches, especially for trades and professional services, several kinds of paid and AI results come first. Understanding them helps you set the right goal.
+The pack doesn't always sit at the very top. On many local searches, especially for trades and professional services, several kinds of paid and AI results come first. Understanding them helps you set the right goal.
 
 ### Local Services Ads
 
 Local Services Ads are the boxes with a "Google Verified" badge that show at the top for searches like "electrician near me" or "family lawyer". Google says the unit is [shown prominently in Google Search results](https://support.google.com/localservices/answer/6224841/getting-started-with-local-services-ads-united-states) and that you pay only for leads, not clicks. They're ranked in their own auction, based on your bid, how likely you are to get a lead, and [profile quality such as your rating, number of reviews and response time](https://support.google.com/localservices/answer/7527305?hl=en).
 
-Local Services Ads are a separate product from the 3-pack. Buying them doesn't move your organic 3-pack position, and you can be in one without the other. They're only available for certain service categories and countries.
-
-### Google 3-pack ads: sponsored listings in the pack
-
-Google 3-pack ads are local search ads from Google Ads that can appear inside the local results, marked as sponsored. Google says local ads [can appear on the first results page as standalone units or within organic modules](https://support.google.com/google-ads/answer/3246303?hl=en-GB), and on Google Maps as promoted pins. To run them, you link your Business Profile to Google Ads through location assets.
-
-These ads have become far more common. Tracking by Places Scout across 1,200 mobile ranking reports found [local pack ads on 21.99% of tracked keywords in January 2026](https://ppc.land/google-increases-local-pack-ads-by-733-in-three-months/), up from under 3% in early November 2025.
-
-A sponsored listing can push the organic three down by one spot or squeeze one of them out of view on a phone. That's worth knowing before you promise a client "top three". The organic 3-pack still counts, but on some searches only the first two organic spots get seen without a scroll.
+Local Services Ads are a separate product from the local pack. Buying them doesn't move your organic position, and you can be in one without the other. They're only available for certain service categories and countries.
 
 ### AI Overviews and AI local packs
 
 Google is also testing AI-written local results. Sterling Sky research reported by Whitespark found mobile AI local packs on [about 8% of the keywords it tracks](https://whitespark.ca/blog/20-local-developments-you-need-to-know-about-from-q1-2026/). They replaced the normal pack rather than sitting next to it, usually showed two businesses instead of three, and often ranked different businesses than the classic pack did.
 
-The good news is that the inputs look much the same. AI local results still draw on Business Profiles, reviews and websites. A business that's strong in the 3-pack is usually in a good position for these too.
+The good news is that the inputs look much the same. AI local results still draw on Business Profiles, reviews and websites. A business that's strong in the classic pack is usually in a good position for these too.
 
-## How Google picks the three businesses
+## Google 3-pack ads: what they are and how you pay
+
+Google 3-pack ads are sponsored listings that show in local results and as promoted pins on Google Maps. You run them through a Google Ads Search or Performance Max campaign with your Business Profile linked as a location asset, and you pay per click ([Google Ads Help](https://support.google.com/google-ads/answer/3246303?hl=en-GB)).
+
+These ads have become far more common. Tracking by Places Scout across 1,200 mobile ranking reports found [local pack ads on 21.99% of tracked keywords in January 2026](https://ppc.land/google-increases-local-pack-ads-by-733-in-three-months/), up from under 3% in early November 2025.
+
+A sponsored listing can push the organic three down by one spot or squeeze one of them out of view on a phone. That's worth knowing before you promise a client "top three". The organic spots still count, but on some searches only the first two get seen without a scroll.
+
+### Can you pay to get into the Google 3-Pack?
+
+Not into the organic three. Google says there's no way to request or pay for a better local ranking. What you can pay for is placement around and inside the pack: Local Services Ads above it, regular search ads, and sponsored local listings marked as ads. They can be worth it for high-value services, especially while you're still building reviews, but they stop the moment you stop paying, and they don't lift your organic position.
+
+## How Google ranks local results in the 3-pack
 
 Google explains local ranking in plain terms on its own help page. It says [local results are mainly based on relevance, distance and popularity](https://support.google.com/business/answer/7091?hl=en), with the third factor described under the heading "prominence". It also says there's no way to request or pay for a better local ranking.
 
@@ -125,21 +132,21 @@ BrightLocal's summary of the same survey puts the grouped weights for the local 
 
 Here's the order we'd work in. Earlier steps tell you whether later ones are worth the effort, so it's worth not skipping ahead.
 
-### 1. Pick searches that actually show a 3-pack
+### 1. Pick searches that actually show a local pack
 
-Not every search gets a 3-pack. Google shows one when it thinks the searcher wants something nearby: "plumber", "plumber near me", "plumber Denver" and "24 hour plumber" usually do, while "how to fix a leaking tap" usually doesn't.
+Not every search gets one. Google shows the pack when it thinks the searcher wants something nearby: "plumber", "plumber near me", "plumber Denver" and "24 hour plumber" usually do, while "how to fix a leaking tap" usually doesn't.
 
 Search your main services the way a customer would and note which ones bring up a pack. Also look at the queries in your profile's Performance report, which shows the searches people used to find you. Choose a handful of money keywords that show a pack, not dozens.
 
 ### 2. Check where you rank now, from more than one place
 
-Because distance is a top factor, there's no single "3-pack ranking". You might be first from the next street and invisible two miles away. Checking from your own desk tells you almost nothing, because Google knows you're right next to the business.
+Because distance is a top factor, there's no single ranking to check. You might be first from the next street and invisible two miles away. Checking from your own desk tells you almost nothing, because Google knows you're right next to the business.
 
-Check each keyword from several points across the area you serve: your address, the edges of your town, and the neighbourhoods where your best customers live. That gives you a picture of where you're in the top three, where you're close, and where you're missing. We cover free and paid ways to do it in our guide to [checking Google Maps rankings](/blog/check-google-maps-ranking).
+Check each keyword from several points across the area you serve: your address, the edges of your town, and the neighbourhoods where your best customers live. That gives you a picture of where you're in the top three, where you're close, and where you're missing. You can do it by hand for free, or with a [Google Maps rank checker](/blog/check-google-maps-ranking).
 
 ### 3. Study the three businesses already in the pack
 
-The businesses in the 3-pack today are the best evidence of what Google wants for that search. For each one, write down:
+The businesses in the pack today are the best evidence of what Google wants for that search. For each one, write down:
 
 - Primary and secondary categories
 - Star rating, number of reviews and how recent the latest ones are
@@ -173,7 +180,7 @@ On the free plan you get three Quick Scans and three Deep Scan profiles a month.
 
 You need a verified Google Business Profile to appear, and Google's guidelines say there [should only be one profile per business](https://support.google.com/business/answer/3038177?hl=en) and not more than one page for each location. Search for your business name, phone number and old addresses on Maps and merge or remove duplicates, because duplicates split reviews and can get filtered out.
 
-If you have more than one location, each real location with staff and signage gets its own profile, its own landing page and its own reviews. That's how multi-location businesses rank in several 3-packs at once.
+If you have more than one location, each real location with staff and signage gets its own profile, its own landing page and its own reviews. That's how multi-location businesses rank in several local packs at once.
 
 ### 5. Choose the right primary category
 
@@ -193,7 +200,7 @@ For a storefront, make sure the address is exact and the map pin sits on your bu
 
 If you visit customers, such as a cleaner, roofer or mobile mechanic, Google says service-area businesses [should hide their business address](https://support.google.com/business/answer/3038177?hl=en) and list the areas they serve instead. Google still ranks you from your real, verified base, so a service area doesn't make you rank across a whole region. It tells customers where you work. Google adds that a service area generally shouldn't extend farther than about two hours of driving from your base.
 
-Don't use a virtual office or mailbox to get an address in a city where you don't operate. Google's guidelines say a rented mailing address you don't work from isn't eligible, and those profiles are a top target for suspension. The honest way into a new city's 3-pack is a real location there.
+Don't use a virtual office or mailbox to get an address in a city where you don't operate. Google's guidelines say a rented mailing address you don't work from isn't eligible, and those profiles are a top target for suspension. The honest way into a new city's pack is a real location there.
 
 ### 8. Keep your hours accurate, including holidays
 
@@ -230,7 +237,7 @@ List the business on the main platforms and the directories that matter in your 
 
 ### 12. Earn local links and mentions
 
-Google names links as part of prominence. For local businesses, the most useful links are local and real: a sponsorship of a youth sports team, a feature in the local paper, a listing on a supplier's "where to buy" page, a membership page from a trade association, or a guide you wrote with another local business. A handful of these from your area usually helps more in the 3-pack than dozens of generic links.
+Google names links as part of prominence. For local businesses, the most useful links are local and real: a sponsorship of a youth sports team, a feature in the local paper, a listing on a supplier's "where to buy" page, a membership page from a trade association, or a guide you wrote with another local business. A handful of these from your area usually helps more in local results than dozens of generic links.
 
 ### 13. Fill in everything else on the profile
 
@@ -238,13 +245,13 @@ Complete profiles help relevance and help customers choose you. Add services and
 
 If you're not sure which of these gaps matter most for a given profile, run a [Google Business Profile audit](/blog/google-business-profile-audit) first. It scores the profile against Google's rules and its competitors and puts the fixes in order.
 
-### 14. Track your 3-pack ranking and repeat
+### 14. Track your ranking and repeat
 
 Re-check the same keywords from the same points every two to four weeks. Profile changes, new reviews and new competitors all move rankings, and changes often show in some neighbourhoods before others. Note what you changed and when, so you can tell what worked.
 
 ## How to optimize for the Google local 3-pack as a service-area business
 
-Service-area businesses often find the 3-pack hardest, because Google ranks them from their base and an address shown on the profile scores higher in the expert survey than a hidden one. A few things help:
+Service-area businesses often find the pack hardest, because Google ranks them from their base and an address shown on the profile scores higher in the expert survey than a hidden one. A few things help:
 
 - **Win your home area first.** You'll rank most easily near your verified base, so make sure you're top three there before chasing outer towns.
 - **Build relevance for the towns you serve.** Useful town pages, reviews that mention the area ("fixed our boiler in Westfield") and local links from those towns all help.
@@ -264,28 +271,24 @@ If you've done the basics and still don't show up, work through these common cau
 - **Competitors are breaking the rules.** Fake listings and stuffed names do win spots. You can suggest an edit on their listing in Maps, or report a pattern of spam through Google's Business Redressal Complaint Form. Stick to facts, and keep evidence such as screenshots.
 - **Your reviews are far behind.** If the three in the pack have five times your reviews and a higher rating, that gap usually has to close first.
 
-## Can you pay to get into the Google 3-Pack?
-
-Not into the organic three. Google says there's no way to request or pay for a better local ranking. What you can pay for is placement around and inside the pack: Local Services Ads above it, regular search ads, and sponsored local listings marked as ads. They can be worth it for high-value services, especially while you're still building reviews, but they stop the moment you stop paying, and they don't lift your organic position.
-
 ## How to track your Google 3-pack ranking by location
 
-Tracking the 3-pack means checking which three businesses Google shows for your keyword from the spots that matter, and how often you're one of them. Three numbers are worth watching:
+Tracking your position means checking which three businesses Google shows for your keyword from the spots that matter, and how often you're one of them. Three numbers are worth watching:
 
-- **Top-three coverage:** the share of checked points where you're in the top three. This is the closest thing to a "3-pack score".
+- **Top-three coverage:** the share of checked points where you're in the top three. This is the closest thing to a single "pack score".
 - **Average rank:** your average position across all points, which shows progress before you reach the top three.
 - **Who beats you, and where:** the competitors ranking above you at each point, so you know who to study.
 
-You can check by hand by searching from different areas with Chrome's location settings or a location added to the search, as our [Google Maps ranking guide](/blog/check-google-maps-ranking) shows. It works for a keyword or two, but it gets slow fast.
+You can check by hand by searching from different areas with Chrome's location settings or a location added to the search, as our [Google Maps ranking guide](/blog/check-google-maps-ranking) shows. It works for a keyword or two, but it gets slow fast, which is where a [geogrid rank tracker](/blog/geogrid-rank-tracker) helps.
 
-### Tracking the 3-pack with RankMap Pro
+### Tracking local pack rankings with RankMap Pro
 
 [RankMap Pro](/) is a Chrome extension that does these checks right inside Google Maps, which is where we built it to be used:
 
-- **Rank pins:** open any business in Maps, enter a keyword such as "emergency plumber", and drop pins where customers search from. Each pin shows your rank, colour-coded green for the top three, yellow for 4 to 10 and red for 11 and below, so you can see your 3-pack coverage at a glance.
+- **Rank pins:** open any business in Maps, enter a keyword such as "emergency plumber", and drop pins where customers search from. Each pin shows your rank, colour-coded green for the top three, yellow for 4 to 10 and red for 11 and below, so you can see your top-three coverage at a glance.
 - **One-click 3×3 grid:** build a nine-point grid around the business with 2 km spacing to see where you hold the top three and where you drop off.
 - **Competitors at every pin:** see which businesses rank above you at each point, with their rating, reviews and address.
-- **Search 3-pack tab:** in a Local Scan report, the Search 3-pack tab pulls the three businesses Google Search shows in its local pack for your keyword, with their category, rating and review count, and flags whether each one also appeared in your Maps scan. It's a quick way to see whether the Search pack and the Maps results agree. The search runs from your own browser, so the pack you see is the one for your current location.
+- **Search 3-pack tab:** in a Local Scan report, this tab pulls the three businesses Google Search shows in its local pack for your keyword, with their category, rating and review count, and flags whether each one also appeared in your Maps scan. It's a quick way to see whether the Search pack and the Maps results agree. The search runs from your own browser, so the pack you see is the one for your current location.
 - **GMB audit:** click GMB Audit on any listing, yours or a competitor's, for a 0 to 100 score and a list of what to fix, from categories and hours to photos, reviews and posts. You can export it as a PDF for a client.
 
 The free plan includes one rank-check pin, and the Lifetime plan gives up to 99 pins.
@@ -294,7 +297,7 @@ The free plan includes one rank-check pin, and the Lifetime plan gives up to 99 
 
 Use this list on every profile you're trying to get into the pack:
 
-- The keywords you're targeting actually show a 3-pack
+- The keywords you're targeting actually show a local pack
 - Rankings checked from several points across the service area
 - The three pack winners' categories, reviews and landing pages noted
 - One verified profile per real location, duplicates removed
@@ -310,23 +313,27 @@ Use this list on every profile you're trying to get into the pack:
 - Services, products, description, attributes and photos filled in
 - Rankings re-checked from the same points every two to four weeks
 
-## Do you need a Google 3-pack course or an agency?
+## Do you need a local SEO course or an agency?
 
-Most of the steps above are things a business owner can do in a few hours, plus ongoing work on reviews. Google 3-pack courses can help if you want to learn local SEO properly, but check whether they teach within Google's guidelines, because some still push keyword-stuffed names and virtual offices that put profiles at risk.
+Most of the steps above are things a business owner can do in a few hours, plus ongoing work on reviews. Local SEO courses can help if you want to learn it properly, but check whether they teach within Google's guidelines, because some still push keyword-stuffed names and virtual offices that put profiles at risk.
 
-An agency or consultant earns its fee when you have several locations, a competitive city, a suspended profile, or spam competitors to deal with. Ask any provider how they'll measure 3-pack coverage across your area, not just "rank" from one spot, and what they'll do that you couldn't.
+An agency or consultant earns its fee when you have several locations, a competitive city, a suspended profile, or spam competitors to deal with. Ask any provider how they'll measure top-three coverage across your area, not just "rank" from one spot, and what they'll do that you couldn't.
 
 ## Frequently asked questions
 
 ### What is the Google 3-Pack?
 
-The Google 3-Pack is the block of three local businesses, with a map, that Google Search shows for searches with local intent, such as "electrician near me". The listings come from Google Business Profiles and show each business's rating, category, address or area, and hours.
+It's the block of three local businesses, with a map, that Google Search shows for searches with local intent, such as "electrician near me". The listings come from Google Business Profiles and show each business's rating, category, address or area, and hours.
 
-### What's the difference between the local 3-pack and the map pack?
+### Is the 3-pack the same as the local pack, map pack or snack pack?
 
-There isn't one. Google local 3-pack, Google map 3-pack, Google maps 3-pack, map pack and local pack are all names for the same results block on Google Search. Google Maps itself is a separate product with a longer list, though its top three often match the 3-pack.
+Yes. All four names mean the same box of three listings on Google Search.
 
-### How many businesses show in the Google 3-Pack?
+### What is the 3-pack on Google Maps?
+
+The 3-pack lives on Google Search. Google Maps shows a longer list instead, but its top three usually match the pack.
+
+### How many businesses show in the local pack?
 
 Usually three, which is where the name comes from. A sponsored listing can take a place in the block. Newer AI local results on mobile have often shown two businesses.
 
@@ -334,35 +341,43 @@ Usually three, which is where the name comes from. A sponsored listing can take 
 
 Verify your Google Business Profile, choose the most accurate primary category, keep your name, address and hours correct, earn a steady flow of reviews, and link the profile to a page about your service and town. Then check your ranking from several points in your area and close the gaps with the businesses already in the pack.
 
-### How long does it take to rank in the Google 3-Pack?
+### What is Google 3-pack SEO?
+
+It's local SEO aimed at getting into those three spots: the right primary category, steady reviews, consistent citations and a matching landing page.
+
+### How do I know if my business is in the 3-pack?
+
+Search your main keyword from a few spots around your area, because the pack changes by location. A [Google Maps rank checker](/blog/check-google-maps-ranking) does this in one go.
+
+### How long does it take to rank in the local pack?
 
 It depends on your competition and how far you are from the top. Fixing a wrong category or a misplaced pin can show results within weeks. Closing a big review gap or building local links in a competitive city usually takes several months of steady work.
 
-### Can you pay to be in the Google 3-Pack?
+### Can you pay to be in the local pack?
 
 You can't buy an organic spot. Google says there's no way to request or pay for a better local ranking. You can pay for Local Services Ads, which appear above the pack, and for local search ads that can appear inside it marked as sponsored.
 
 ### What are Google 3-pack ads?
 
-Google 3-pack ads are local search ads that show inside or next to the local results, labelled as sponsored. They come from Google Ads campaigns linked to your Business Profile through location assets. They've become much more common since late 2025.
+They're local search ads that show inside or next to the local results, labelled as sponsored. They come from Google Ads campaigns linked to your Business Profile through location assets. They've become much more common since late 2025.
 
-### Can I get in the 3-pack without a physical address?
+### Can I get into the pack without a physical address?
 
-Yes. Service-area businesses that hide their address can appear in the 3-pack. Google still ranks them from their verified base, so they tend to show most near that base. A virtual office or rented mailbox isn't allowed and puts the profile at risk.
+Yes. Service-area businesses that hide their address can appear there. Google still ranks them from their verified base, so they tend to show most near that base. A virtual office or rented mailbox isn't allowed and puts the profile at risk.
 
-### Why is my competitor in the 3-pack and not me?
+### Why is my competitor in the top three and not me?
 
 Usually because they're closer to the searcher, use a better-matching primary category, have more or better reviews, or have a stronger website. Compare their profile with yours point by point. If they're breaking Google's rules, for example with a keyword-stuffed name, you can suggest an edit in Maps.
 
-### What star rating do you need to be in the 3-pack?
+### What star rating do you need to rank in the pack?
 
 Google doesn't set a minimum. In practice, most pack winners in competitive searches have ratings above 4 stars, and a high rating is in the top ten factors of the expert survey. How you compare with the businesses around you matters more than any fixed number.
 
-### Does the Google 3-Pack change by location?
+### Does the local pack change by location?
 
-Yes, a lot. Distance from the searcher is one of Google's three main factors, so the three businesses can change from one street or neighbourhood to the next. That's why it's worth checking your 3-pack ranking from several points rather than one.
+Yes, a lot. Distance from the searcher is one of Google's three main factors, so the three businesses can change from one street or neighbourhood to the next. That's why it's worth checking your ranking from several points rather than one.
 
-### Do keywords in my business name help me rank in the 3-pack?
+### Do keywords in my business name help me rank locally?
 
 They can, which is why experts rank them highly, but adding keywords that aren't part of your real name breaks Google's guidelines and can lead to edits or a suspension. Only use the name your customers see on your signage and paperwork.
 
@@ -370,10 +385,10 @@ They can, which is why experts rank them highly, but adding keywords that aren't
 
 Studies vary. In a Backlinko study, 42% of searchers clicked a result in the Maps pack for local queries. In BrightLocal's click study on a towing search, the local pack took about 29% to 32% of clicks, depending on whether Local Services Ads were shown. The first listing in the pack usually gets the most clicks.
 
-### Can a business with several locations rank in several 3-packs?
+### Can a business with several locations rank in several local packs?
 
-Yes. Each real location with its own verified profile can rank in the 3-pack for searches near it. Give each location its own landing page and collect reviews for each one, rather than linking every profile to the homepage.
+Yes. Each real location with its own verified profile can rank in local results near it. Give each location its own landing page and collect reviews for each one, rather than linking every profile to the homepage.
 
-## See where you stand in the 3-pack
+## See where you stand in the local pack
 
 Before you change anything, find out where you're already in the top three and where you're not. [Install RankMap Pro](/) and drop a few rank pins around your business for your main keyword. In a couple of minutes you'll know which areas need work and which businesses you need to beat.

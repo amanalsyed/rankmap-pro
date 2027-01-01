@@ -1,13 +1,15 @@
 ---
 title: Google Business Profile Audit: A Step-by-Step Checklist
-seoTitle: Google Business Profile Audit: Step-by-Step Checklist
-description: How to run a Google Business Profile audit in 13 steps, with a free checklist, suspension red flags and what to put in a client report.
+seoTitle: Google Business Profile Audit: Free Google My Business Audit
+description: Run a GBP audit in 16 steps with a free GMB audit checklist, suspension red flags, and what to put in a client report.
 date: 2026-12-23
-updated: 2026-12-25
+updated: 2027-01-01
 keyword: google business profile audit
 ---
 
-A Google Business Profile audit is a check of everything on a business's Google listing, from its name and categories to its photos, reviews and rankings, to find what's holding it back in Google Maps and local search. You can do one by hand in about 20 minutes with the checklist below, or in a few seconds with a tool.
+A Google Business Profile audit, still often called a Google My Business audit or GMB audit, checks everything on a business's Google listing, from its name and categories to its photos, reviews and rankings. You can do one by hand in about 20 minutes with the checklist below, or in a few seconds with a tool.
+
+Jump to the [checklist](#google-business-profile-audit-checklist), or to the [suspension audit](#google-business-profile-audit-for-suspension-6-red-flags).
 
 This guide walks you through how to audit a Google Business Profile step by step, what good looks like at each step, the red flags that can get a profile suspended, and how to turn your findings into a report a client will act on.
 
@@ -116,11 +118,11 @@ Attributes are details like "wheelchair accessible", "free Wi-Fi" or "online app
 
 ### Step 11: Compare with the top three competitors
 
-Put the profile side by side with the three businesses that rank above it for its main search. Compare categories, review count and rating, photo count, the date of the last post, and whether they have a website. The gaps you find here are usually the most persuasive part of an audit, because the owner can see exactly what the competition does better.
+Put the profile side by side with the three businesses that rank above it in the [Google 3-pack](/blog/google-3-pack) for its main search. Compare categories, review count and rating, photo count, the date of the last post, and whether they have a website. The gaps you find here are usually the most persuasive part of an audit, because the owner can see exactly what the competition does better.
 
 ### Step 12: Check where it ranks across the area
 
-A profile can rank first for a searcher standing outside the shop and not at all two miles away. Check its position from several points around the service area, not only from your own location. A rank grid, which checks the same search from a grid of map points, shows where the profile is strong and where it disappears.
+A profile can rank first for a searcher standing outside the shop and not at all two miles away. Check its position from several points around the service area, not only from your own location. A rank grid, which checks the same search from a grid of map points, shows where the profile is strong and where it disappears. Here's how to [check Google Maps ranking by area](/blog/check-google-maps-ranking).
 
 ### Step 13: Check name, address and phone consistency elsewhere
 
@@ -162,7 +164,7 @@ Use this Google Business Profile audit checklist on every profile you review.
 | Customer questions | Profile and website answer the common ones | Services and attributes too thin |
 | Performance | Views, calls and clicks steady or growing | Sudden drop after an edit |
 
-## How to audit a profile for suspension risk
+## Google Business Profile audit for suspension: 6 red flags
 
 Google says it [may suspend or disable profiles that don't follow its guidelines](https://support.google.com/business/answer/4569145?hl=en). If you're auditing because a profile was suspended, or you want to avoid it, check these parts of the [guidelines](https://support.google.com/business/answer/3038177?hl=en) first:
 
@@ -204,7 +206,11 @@ Check the menu link, photos of real dishes, and attributes like dine-in, takeawa
 
 For restoration and emergency services, check that "open 24 hours" is accurate and that the phone is answered at night, because these searches are urgent and reviews mention it when no one picks up.
 
-## Free and paid Google Business Profile audit tools
+## Google My Business audit tools: free and paid
+
+### What does a Google My Business audit tool check?
+
+It reads the profile's name, categories, hours, photos, reviews and posts, then flags gaps against the top competitors. RankMap Pro scores a profile from 0 to 100 inside Google Maps, with 3 free audits a month.
 
 You can run a full audit for free by hand with the steps above. It takes about 20 minutes per profile, which is fine for one client and slow if you're auditing prospects every day.
 
@@ -212,7 +218,7 @@ Audit tools speed this up by reading the profile for you and scoring it. If you'
 
 RankMap Pro takes a different approach: it's a Chrome extension that runs the audit inside Google Maps, on the listing you're already looking at. The free plan includes three GBP audits a month, and the Lifetime plan, $9 once, makes them unlimited.
 
-## How to run a Google Business Profile audit with RankMap Pro
+## How to use RankMap Pro as a Google My Business audit tool
 
 RankMap Pro adds a GMB Audit button to every business on Google Maps, so you can audit a profile in a few clicks without leaving the map.
 
@@ -319,6 +325,14 @@ Owners and managers of the profile. Only owners can add or remove users, and new
 ### What's the difference between a Google Business Profile SEO audit and a local SEO audit?
 
 A Google Business Profile SEO audit looks only at the profile and how it ranks. A full local SEO audit also covers the website, citations, links and local content. Start with the profile, because it's usually where the quickest wins are.
+
+### What is a Google visibility audit?
+
+It checks how easily a business shows up across Google: its Business Profile, its Maps rankings by area, organic results and AI answers. A GBP audit is the profile part of it. To see the Maps part, use a [Google Maps rank checker](/blog/check-google-maps-ranking).
+
+### Can a GBP audit tell me why my profile was suspended?
+
+It can show the usual causes, such as keywords in the name, a virtual office address or duplicate profiles. Only Google can confirm the reason, through the reinstatement form.
 
 ## Start with one profile today
 

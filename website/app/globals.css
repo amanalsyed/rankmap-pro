@@ -489,6 +489,24 @@ h4 {
   margin-bottom: 32px;
 }
 
+.rank-checker-lead {
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+  line-height: var(--leading-relaxed);
+  margin-bottom: 20px;
+}
+
+.rank-checker-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.blog-cta .rank-checker-ctas {
+  margin-bottom: 0;
+}
+
 .blog-related {
   margin-top: 48px;
   padding-top: 32px;

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   description: SEO.description,
   keywords: [
-    'Google Maps rank checker',
+    'local SEO Chrome extension',
     'GMB audit tool',
     'local SEO',
     'Google Maps',
