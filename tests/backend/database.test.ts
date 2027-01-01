@@ -156,3 +156,18 @@ describe('migration', () => {
     await db.query(readFileSync(`supabase/migrations/${HARDENING}`, 'utf8'));
   });
 });
+
+it('the security migration can be rolled back and applied again', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sql = (file: string) => readFileSync(new URL(`../../supabase/${file}`, import.meta.url), 'utf8');
+  const fresh = await startDatabase();
+  try {
+    const id = await fresh.addUser({ email: 'kept@example.test', plan: 'lifetime' });
+    await fresh.query(sql('rollback/20270101000000_security_hardening.down.sql'));
+    await fresh.query(sql('migrations/20270101000000_security_hardening.sql'));
+    expect(await fresh.query('SELECT email, plan FROM profiles WHERE id = $1', [id])).toEqual([{ email: 'kept@example.test', plan: 'lifetime' }]);
+    await expect(fresh.as(id, `UPDATE profiles SET is_super_admin = true WHERE id = $1`, [id])).rejects.toThrow(/permission denied/);
+  } finally {
+    await fresh.stop();
+  }
+});

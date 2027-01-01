@@ -668,7 +668,7 @@ export async function ensureAnonymousUser(): Promise<boolean> {
     const { data: { session } } = await supabase.auth.getSession();
     
     if (session?.user) {
-      console.log('[Anonymous Auth] User already has session:', session.user.id);
+      console.log('[Anonymous Auth] User already has a session');
       return false;
     }
 
@@ -682,7 +682,7 @@ export async function ensureAnonymousUser(): Promise<boolean> {
     }
 
     if (data.user) {
-      console.log('[Anonymous Auth] Anonymous user created:', data.user.id);
+      console.log('[Anonymous Auth] Anonymous user created');
       
       // Profile will be auto-created by database trigger or RLS policy
       // Refresh user state to populate cache and trigger profile creation

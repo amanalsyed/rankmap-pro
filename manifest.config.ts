@@ -24,7 +24,8 @@ export default defineManifest({
   name: STORE_NAME,
   version: packageJson.version,
   description: PRODUCT_DESCRIPTION,
-  permissions: ['storage', 'tabs', 'downloads', 'notifications', 'identity'],
+  // 30 saved scans of up to 999 leads don't fit in the default 10 MB. Adds no install warning.
+  permissions: ['storage', 'unlimitedStorage', 'tabs', 'downloads', 'notifications', 'identity'],
   host_permissions: [
     'https://www.google.com/*',
     'https://google.com/*',
