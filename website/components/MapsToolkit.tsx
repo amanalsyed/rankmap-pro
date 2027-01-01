@@ -18,7 +18,8 @@ const RANK_RESULTS = [
 ];
 
 const RANK_GUIDES = [
-  { href: '/blog/check-google-maps-ranking', label: 'Google Maps rank checker guide' },
+  { href: '/google-maps-rank-checker', label: 'Google Maps rank checker' },
+  { href: '/blog/check-google-maps-ranking', label: 'How to check Google Maps ranking' },
   { href: '/blog/google-3-pack', label: 'What the Google 3-pack is' },
   { href: '/blog/geogrid-rank-tracker', label: 'How a geogrid rank tracker works' },
 ];
