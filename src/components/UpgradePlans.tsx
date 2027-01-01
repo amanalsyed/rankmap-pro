@@ -5,6 +5,7 @@ import LicenseKeyInput from './LicenseKeyInput';
 interface UpgradePlansProps {
   currentPlan: Plan;
   onLicenseActivated?: () => void;
+  onWarning?: (warning: string) => void;
 }
 
 const CREEM_CHECKOUT_URL = 'https://www.creem.io/payment/prod_3Jo8Eof8Rme7XdxHktib8h';
@@ -33,7 +34,7 @@ const LIFETIME_FEATURES = [
   'White-label audit PDFs',
 ];
 
-export default function UpgradePlans({ currentPlan, onLicenseActivated }: UpgradePlansProps) {
+export default function UpgradePlans({ currentPlan, onLicenseActivated, onWarning }: UpgradePlansProps) {
   const [showLicenseInput, setShowLicenseInput] = useState(false);
 
   const handlePurchase = () => {
@@ -49,7 +50,7 @@ export default function UpgradePlans({ currentPlan, onLicenseActivated }: Upgrad
   if (showLicenseInput) {
     return (
       <div className="account-upgrade" id="upgrade">
-        <LicenseKeyInput
+        <LicenseKeyInput onWarning={onWarning}
           onSuccess={handleLicenseSuccess}
           onCancel={() => setShowLicenseInput(false)}
         />

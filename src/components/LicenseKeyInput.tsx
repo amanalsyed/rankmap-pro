@@ -10,9 +10,11 @@ interface LicenseKeyInputProps {
   onSuccess?: () => void;
   onActivated?: () => void;
   onCancel?: () => void;
+  /** This form is often gone by the time activation finishes, so the parent shows warnings. */
+  onWarning?: (warning: string) => void;
 }
 
-export default function LicenseKeyInput({ onSuccess, onActivated, onCancel }: LicenseKeyInputProps) {
+export default function LicenseKeyInput({ onSuccess, onActivated, onCancel, onWarning }: LicenseKeyInputProps) {
   const [licenseKey, setLicenseKey] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
@@ -33,14 +35,15 @@ export default function LicenseKeyInput({ onSuccess, onActivated, onCancel }: Li
     const result = await activate(cleanKey);
 
     if (result.success) {
+      if (result.warning) onWarning?.(result.warning);
       setMessage({
         type: 'success',
-        text: result.warning ?? '✅ License activated successfully! Signing you in...',
+        text: '✅ License activated successfully! Signing you in...',
       });
       setTimeout(() => {
         onSuccess?.();
         onActivated?.();
-      }, result.warning ? 8000 : 1500);
+      }, 1500);
     } else {
       setMessage({ type: 'error', text: result.error || 'Activation failed' });
     }

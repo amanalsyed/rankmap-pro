@@ -7,6 +7,7 @@ export default defineConfig({
     projects: [
       { extends: true, test: { name: 'unit', include: ['tests/unit/**/*.test.ts'] } },
       { extends: true, test: { name: 'backend', include: ['tests/backend/**/*.test.ts'], testTimeout: 30_000 } },
+      { extends: true, test: { name: 'website', include: ['tests/website/**/*.test.ts'], testTimeout: 60_000 } },
       {
         extends: true,
         test: {

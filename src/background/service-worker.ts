@@ -2055,29 +2055,19 @@ chrome.runtime.onStartup.addListener(() => {
   void clearTemporaryHistory().catch((err) => console.error('[Cleanup] Error clearing temp data:', err));
 });
 
-// Create anonymous user on extension install for free tier usage tracking
-chrome.runtime.onInstalled.addListener(async (details) => {
-  if (details.reason === 'install') {
-    console.log('[Install] Extension installed, creating anonymous user...');
-    const created = await ensureAnonymousUser();
-    if (created) {
-      console.log('[Install] Anonymous user created successfully');
-    } else {
-      console.log('[Install] Anonymous user creation skipped or failed');
-    }
-  } else if (details.reason === 'update') {
-    console.log('[Install] Extension updated from', details.previousVersion);
-    // On update, check if user needs anonymous account
-    try {
-      const user = await getCurrentUser();
-      if (!user) {
-        console.log('[Install] No user found after update, creating anonymous account');
-        await ensureAnonymousUser();
-      }
-    } catch (err) {
-      console.error('[Install] Error checking user on update:', err);
-    }
+const ACCOUNT_CREATED_KEY = 'freeAccountCreated';
+
+/**
+ * Free usage is counted per anonymous account, created once per install. It is retried on later
+ * starts because the first attempt fails when the browser is offline. Signing out doesn't make a
+ * new one: that would reset the monthly limits.
+ */
+async function createFreeAccountOnce(): Promise<void> {
+  if ((await chrome.storage.local.get(ACCOUNT_CREATED_KEY))[ACCOUNT_CREATED_KEY]) return;
+  if ((await getCurrentUser()) || (await ensureAnonymousUser())) {
+    await chrome.storage.local.set({ [ACCOUNT_CREATED_KEY]: true });
   }
-});
+}
+void createFreeAccountOnce().catch((err) => console.error('[NWF] Could not create the free account:', err));
 
 export {};

@@ -329,6 +329,7 @@ export async function startStack({ tls } = {}) {
         CREEM_WEBHOOK_SECRET: WEBHOOK_SECRET,
         CREEM_API_KEY: 'creem_test_local',
         CREEM_API_BASE_URL: `http://127.0.0.1:${creemServer.address().port}`,
+        DENO_NO_UPDATE_CHECK: '1',
         NO_PROXY: '127.0.0.1,localhost',
         no_proxy: '127.0.0.1,localhost',
       },
