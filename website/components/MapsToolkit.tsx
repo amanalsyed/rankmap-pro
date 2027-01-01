@@ -17,6 +17,12 @@ const RANK_RESULTS = [
   '1 rank-check pin on the free plan, up to 99 pins on Lifetime',
 ];
 
+const RANK_GUIDES = [
+  { href: '/blog/check-google-maps-ranking', label: 'Google Maps rank checker guide' },
+  { href: '/blog/google-3-pack', label: 'What the Google 3-pack is' },
+  { href: '/blog/geogrid-rank-tracker', label: 'How a geogrid rank tracker works' },
+];
+
 const TOOLS = [
   {
     title: 'GMB audit tool',
@@ -45,6 +51,18 @@ export default function MapsToolkit() {
             title="Check Google Maps rankings from any spot on the map"
             subtitle="Google Maps rankings change from street to street, so a ranking check from one place shows you very little. RankMap Pro checks the same search from as many points as you need, right inside Google Maps."
           />
+        </Reveal>
+
+        <Reveal>
+          <ul className={styles.guides} aria-label="Rank checking guides">
+            {RANK_GUIDES.map((guide) => (
+              <li key={guide.href}>
+                <Link href={guide.href} className={styles.toolLink}>
+                  {guide.label} →
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Reveal>
 
         <div className={styles.columns}>

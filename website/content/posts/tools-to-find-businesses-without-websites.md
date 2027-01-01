@@ -1,9 +1,9 @@
 ---
-title: 7 Best Tools to Find Businesses Without Websites in 2027
+title: 7 Best Tools to Find Local Businesses With No Website (2027)
 seoTitle: 7 Best Tools to Find Businesses Without Websites (2027)
 description: Compare seven ways to find local businesses with no website, from free Chrome extensions to Google Maps scrapers, with real prices.
 date: 2026-12-23
-updated: 2026-12-24
+updated: 2027-01-01
 keyword: best tools to find businesses without websites
 ---
 
@@ -23,7 +23,7 @@ Here are seven options, from free to paid, with prices checked on each tool's ow
 | Grape Leads | No-website lead finder (web app) | No | No, filters only | 20 free credits, then packs from $28 |
 | A freelancer or assistant | Service | Not applicable | Varies | Per job |
 
-## Types of tools for finding businesses without websites
+## Types of no-website lead tools
 
 The tools fall into four groups, and knowing which kind you need saves you from paying for the wrong one:
 
@@ -34,9 +34,24 @@ The tools fall into four groups, and knowing which kind you need saves you from 
 
 General B2B contact databases are less useful here. They're built from company websites and professional profiles, so the small, offline businesses you're looking for are often missing from them.
 
+## How to find small businesses without a website
+
+Search Google Maps for a service and a town, open each listing and look for a missing Website button. Then check the business on Google and social media to be sure it has no site, and keep the ones with recent reviews and a phone number.
+
+1. **Search Google Maps** for a service and a town, such as "roofer Leeds", or a service with "near me".
+2. **Open each listing** and look for the Website button. No button means no site on the Google profile.
+3. **Check it really has no site.** Search the business name and town on Google, and look for a link on its Facebook or Instagram page.
+4. **Keep the good leads.** Recent reviews, a solid rating and a phone number mean the business is open and likely to reply.
+
+Doing this by hand is fine for a handful of leads. The tools below speed up one or more of these steps, from scanning a whole town to scoring each lead.
+
+### Finding businesses near me with no website
+
+Search the service with "near me" on Google Maps, or move the map over your own area and search the service. Open each listing and note the ones with no Website button. To cover your whole town at once, RankMap Pro's Lead Finder takes a niche and a city and lists the profiles with no website.
+
 ## 1. RankMap Pro: best for finding and qualifying leads in one place
 
-RankMap Pro is a Chrome extension that runs inside Google Maps. You choose a niche and a city, and its Lead Finder pulls every business without a website on its Google Business Profile.
+RankMap Pro is a Chrome extension that runs inside Google Maps. You choose a niche and a city, and its Lead Finder pulls every business without a website on its Google Business Profile. For the wider workflow, see our guide to [Google Maps lead generation](/blog/google-maps-lead-generation).
 
 What makes it different is what happens after the scan. Each lead gets an Opportunity Score from 0 to 100, based on how it ranks, gaps in its Google profile, the contact details available and its reviews. Hot leads are the active, well-reviewed businesses that are most likely to buy.
 
@@ -75,7 +90,7 @@ Outscraper pulls Google Maps listings into a spreadsheet, which you can filter f
 
 ## 4. Apify scrapers: best for people comfortable with data tools
 
-Apify hosts community-built scrapers, and several are made just for finding businesses without websites. You run them in the cloud and pay per result.
+Apify hosts community-built scrapers, and several are made just for finding no-website leads. You run them in the cloud and pay per result.
 
 **Pricing:** each scraper sets its own price, usually per result or per thousand results. Apify's [free plan includes $5 of usage a month](https://apify.com/pricing), which is enough to test a scraper. Paid plans start at $19 a month.
 
@@ -85,7 +100,7 @@ Apify hosts community-built scrapers, and several are made just for finding busi
 
 ## 5. Google Maps by hand: best free option for a handful of leads
 
-Search a service and a town, click each result and note any business with no Website button. It costs nothing and you see every profile properly. Our guide on [how to find businesses without websites](/blog/how-to-find-businesses-without-websites) walks through it step by step.
+Search a service and a town, click each result and note any business with no Website button. It costs nothing and you see every profile properly. The steps are in [how to find small businesses without a website](#how-to-find-small-businesses-without-a-website) above.
 
 **Best for:** trying the idea before paying for anything.
 
@@ -93,7 +108,7 @@ Search a service and a town, click each result and note any business with no Web
 
 ## 6. Grape Leads: best for buying small batches of no-website leads
 
-Grape Leads is a web app built for finding businesses without websites. You search a niche and a place, turn on the no-website filter and pay only for the leads it returns.
+Grape Leads is a web app built for finding no-website leads. You search a niche and a place, turn on the no-website filter and pay only for the leads it returns.
 
 **Pricing:** one-time credit packs with no subscription: [50 credits for $28, 100 for $55 or 250 for $127](https://grapeleads.com/buy-credits/). New accounts get 20 free credits. A search costs one credit, plus one credit for each lead it returns.
 
@@ -111,7 +126,7 @@ You can hire someone on a freelance marketplace to build the list for you. Sever
 
 ## What each tool costs for 1,000 leads
 
-Prices only make sense when you compare the same job. Here's roughly what it costs to end up with 1,000 businesses without websites, based on each tool's published pricing on December 24, 2026:
+Prices only make sense when you compare the same job. Here's roughly what it costs to end up with 1,000 no-website leads, based on each tool's published pricing on December 24, 2026:
 
 | Tool | Rough cost for 1,000 no-website leads | Notes |
 |---|---|---|
@@ -127,7 +142,7 @@ Scrapers charge for every business they pull, including the ones with websites, 
 
 ## How to check a lead really has no website
 
-Whichever tool you use, a blank website field isn't proof. Some owners have a site and never added it to their Google profile. Before you pitch, search the business name and town on Google, check their Facebook and Instagram pages for a link, and try the obvious domain name. Our guide on [how to find businesses without websites](/blog/how-to-find-businesses-without-websites) covers this check and what to say in your first message.
+Whichever tool you use, a blank website field isn't proof. Some owners have a site and never added it to their Google profile. Before you pitch, search the business name and town on Google, check their Facebook and Instagram pages for a link, and try the obvious domain name. Our guide to [businesses without websites and who to pitch](/blog/how-to-find-businesses-without-websites) covers which leads to contact first and what to say in your first message.
 
 ## How to choose
 

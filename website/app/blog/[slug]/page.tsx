@@ -11,6 +11,18 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
+/**
+ * Per-post overrides for the "More from the blog" box: on these posts, the card
+ * for `from` is replaced with `to`, so the rank checker guide gets internal links.
+ */
+const RANK_CHECKER_SWAP = { from: 'gbp-audit-chrome-extension', to: 'check-google-maps-ranking' };
+const RELATED_SWAPS: Record<string, { from: string; to: string }> = {
+  'google-3-pack': RANK_CHECKER_SWAP,
+  'google-business-profile-audit': RANK_CHECKER_SWAP,
+  'how-to-find-businesses-without-websites': RANK_CHECKER_SWAP,
+  'tools-to-find-businesses-without-websites': RANK_CHECKER_SWAP,
+};
+
 export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
 }
@@ -50,9 +62,15 @@ export default async function BlogPostPage({ params }: Props) {
 
   const url = `${SITE.url}/blog/${post.slug}`;
   const faq = extractFaq(post.body);
-  const related = getAllPosts()
-    .filter((other) => other.slug !== post.slug)
-    .slice(0, 4);
+  const allPosts = getAllPosts();
+  let related = allPosts.filter((other) => other.slug !== post.slug).slice(0, 4);
+  const swap = RELATED_SWAPS[post.slug];
+  if (swap) {
+    const replacement = allPosts.find((other) => other.slug === swap.to);
+    if (replacement && !related.some((other) => other.slug === swap.to)) {
+      related = related.map((other) => (other.slug === swap.from ? replacement : other));
+    }
+  }
   const schema: Record<string, unknown>[] = [
     {
       '@type': 'BlogPosting',

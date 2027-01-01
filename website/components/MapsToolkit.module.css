@@ -42,6 +42,16 @@
   list-style: disc;
 }
 
+.guides {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  list-style: none;
+  padding: 0;
+  margin: -8px 0 32px;
+}
+
 .toolsHeader {
   margin-top: var(--section-space-y);
 }
