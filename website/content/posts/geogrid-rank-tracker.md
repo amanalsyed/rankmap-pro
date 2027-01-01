@@ -3,7 +3,7 @@ title: Geogrid Rank Tracker: How It Works and How to Read a Grid
 seoTitle: Geogrid Rank Tracker: How It Works and How to Read a Grid
 description: What a geogrid rank tracker is, how a scan works, how to read its colors, numbers and scores, and how the best geogrid rank trackers compare.
 date: 2026-12-25
-updated: 2026-12-25
+updated: 2027-01-01
 keyword: geogrid rank tracker
 ---
 
@@ -156,6 +156,10 @@ A grid is only useful if the next one can be compared with it. These settings ma
 ### How often to run a geogrid
 
 For most single-location businesses, a scan every week or two of the same few keywords is plenty. Run an extra one after a big change, such as a new primary category or a move. Agencies reporting to clients often scan weekly so they have a trend line to show. Scanning daily mostly shows normal day-to-day movement and costs more on credit-based tools.
+
+### Is daily rank tracking worth it?
+
+Usually not. Daily rank tracking mostly picks up normal day-to-day movement, and on a credit-based tracker it costs about seven times as much as a weekly scan. It can help for a short spell after a big profile change, or in a very competitive market.
 
 ## What a geogrid can't tell you
 

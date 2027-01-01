@@ -21,6 +21,7 @@ export default function Footer() {
             <a href="/#how-it-works">How it works</a>
             <a href="/#who-its-for">Who it&apos;s for</a>
             <a href="/#pricing">Pricing</a>
+            <Link href="/google-maps-rank-checker">Google Maps rank checker</Link>
             <Link href="/blog">Blog</Link>
             <TrackedOutboundLink
               href={CHROME_STORE_URL}

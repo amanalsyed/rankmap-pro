@@ -9,7 +9,7 @@ keyword: check google maps ranking
 
 A Google Maps rank checker shows where a business ranks on Google Maps for a keyword, from the spot a customer searches. Your own search is skewed by where you are, so a checker drops pins across the area and reads the position at each one.
 
-RankMap Pro is a free Google Maps rank checker that runs inside Google Maps as a Chrome extension. Open a business, type a keyword, drop pins, and see its rank at every pin with the competitors above it.
+RankMap Pro is a free [Google Maps rank checker](/google-maps-rank-checker) that runs inside Google Maps as a Chrome extension. Open a business, type a keyword, drop pins, and see its rank at every pin with the competitors above it.
 
 **[Install RankMap Pro free on Chrome](https://chromewebstore.google.com/detail/ndljgncgegebcbaphdocfhcffedcadmc)**
 
@@ -231,7 +231,7 @@ A rank checker gives you a snapshot: where a business ranks right now, from the 
 
 Many online tools charge credits per pin. Semrush's map rank tracker, for example, [uses one credit per pin](https://www.semrush.com/kb/1399-map-rank-tracker), so a single 5×5 check of one keyword uses 25 credits. Check three keywords on a 7×7 grid every week and you're past 500 credits a month. That's fine for an agency billing clients, but expensive for an owner who just wants to know where they stand.
 
-When you compare options, look at how many points you can check at once, whether it shows who outranks you at each point, and the real cost per check. Many tools advertise a free Google Maps ranking checker that only allows a handful of searches, so read the limits of any Google map ranking checker free plan before you rely on it. RankMap Pro's free plan checks one pin at a time, from any spot you pick. If you need a grid of pins, the Lifetime plan is a one-time $9 rather than a monthly bill. See the [RankMap Pro Google Maps rank checker](/) for the full feature list.
+When you compare options, look at how many points you can check at once, whether it shows who outranks you at each point, and the real cost per check. Many tools advertise a free Google Maps ranking checker that only allows a handful of searches, so read the limits of any Google map ranking checker free plan before you rely on it. RankMap Pro's free plan checks one pin at a time, from any spot you pick. If you need a grid of pins, the Lifetime plan is a one-time $9 rather than a monthly bill. See the [RankMap Pro Google Maps rank checker](/google-maps-rank-checker) for what it checks and what each plan includes.
 
 ## How to improve your Google Maps ranking where it's weak
 
