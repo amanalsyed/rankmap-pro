@@ -85,8 +85,9 @@ BEGIN
     SELECT p.oid::regprocedure AS signature
     FROM pg_proc p
     WHERE p.pronamespace = 'public'::regnamespace AND p.prosecdef
+      AND pg_has_role(p.proowner, 'USAGE') -- skip functions we may not change, such as an extension's
   LOOP
-    EXECUTE format('ALTER FUNCTION %s SET search_path = public, pg_temp', f.signature);
+    EXECUTE format('ALTER FUNCTION %s SET search_path = public, extensions, pg_temp', f.signature);
   END LOOP;
 END $$;
 
