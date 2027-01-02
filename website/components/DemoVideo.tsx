@@ -5,8 +5,8 @@ import Reveal from './Reveal';
 import SectionHeader from './SectionHeader';
 import styles from './DemoVideo.module.css';
 
-const YOUTUBE_VIDEO_ID = 'deLzE40EG0A';
-const VIDEO_TITLE = 'RankMap Pro extension demo';
+const YOUTUBE_VIDEO_ID = 'VKg4Frv4Buk';
+const VIDEO_TITLE = 'RankMap Pro step-by-step tutorial';
 
 /**
  * Click-to-play video. The page shows only the thumbnail; YouTube's player
@@ -22,7 +22,7 @@ export default function DemoVideo() {
           <SectionHeader
             label="Demo"
             title="See RankMap Pro in action"
-            subtitle="Watch a quick walkthrough of lead scans, GBP audits, rank checks, and Local Scan on Google Maps."
+            subtitle="A two-minute, step-by-step tutorial: find leads, audit a profile, compare competitors, and check local rankings."
           />
         </Reveal>
 
@@ -44,10 +44,10 @@ export default function DemoVideo() {
                   aria-label={`Play video: ${VIDEO_TITLE}`}
                 >
                   <img
-                    src={`https://i.ytimg.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`}
-                    alt="RankMap Pro running on Google Maps"
-                    width={480}
-                    height={360}
+                    src="/demo-poster.webp"
+                    alt="Find clients on Google Maps: the RankMap Pro popup listing leads"
+                    width={1280}
+                    height={720}
                     loading="lazy"
                     decoding="async"
                   />

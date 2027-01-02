@@ -54,8 +54,9 @@
   height: 50px;
   transform: translate(-50%, -50%);
   border-radius: 14px;
-  background: rgba(15, 23, 42, 0.82);
-  transition: background 0.2s ease;
+  background: var(--brand);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9), 0 10px 28px rgba(15, 23, 42, 0.45);
+  transition: transform 0.2s ease;
 }
 
 .playIcon::after {
@@ -71,11 +72,17 @@
 
 .poster:hover .playIcon,
 .poster:focus-visible .playIcon {
-  background: var(--brand);
+  transform: translate(-50%, -50%) scale(1.08);
 }
 
 @media (max-width: 768px) {
   .player {
     border-radius: var(--radius);
+  }
+
+  .playIcon {
+    width: 54px;
+    height: 38px;
+    border-radius: 11px;
   }
 }
