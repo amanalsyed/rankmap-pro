@@ -1,8 +1,10 @@
 import type { useProcessedLeads } from '../hooks/useProcessedLeads';
 import type { BusinessLead } from '../types';
 import { downloadCsv } from '../utils/csv-export';
-import { computeOpportunityScore, formatOpportunityTier, type LeadSortKey } from '../utils/opportunity-score';
-import Icon from './Icon';
+import { computeOpportunityScore, formatOpportunityTier } from '../utils/opportunity-score';
+import Icon from '../components/Icon';
+import { rankText, rowId } from '../components/lead-text';
+import LeadTools from '../components/LeadTools';
 
 interface LeadListProps {
   list: ReturnType<typeof useProcessedLeads>;
@@ -12,25 +14,13 @@ interface LeadListProps {
   onOpen: (id: string) => void;
 }
 
-const CHIPS = [
-  ['hasEmail', 'Email'],
-  ['hasOwner', 'Owner'],
-  ['top10Rank', 'Top 10'],
-] as const;
-
-export const rowId = (id: string) => `lead-${id}`;
-
-export function rankText(lead: BusinessLead): string {
-  return lead.mapsRank ? `#${lead.mapsRank} on Maps` : 'Maps rank unknown';
-}
-
 function reputationText(lead: BusinessLead): string {
   if (!lead.rating) return 'no reviews yet';
   return lead.reviews ? `${lead.rating} stars from ${lead.reviews} reviews` : `${lead.rating} stars`;
 }
 
 export default function LeadList({ list, sessionName, active, openId, onOpen }: LeadListProps) {
-  const { filters, setFilters, filteredCount, totalCount } = list;
+  const { filteredCount, totalCount } = list;
   const severalCities = new Set(list.processed.map((lead) => lead.scanCity)).size > 1;
 
   const openInTab = async () => {
@@ -73,49 +63,7 @@ export default function LeadList({ list, sessionName, active, openId, onOpen }: 
       </header>
 
       {totalCount > 0 ? (
-        <div className="lead-tools">
-          {CHIPS.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className="chip"
-              aria-pressed={filters[key]}
-              onClick={() => setFilters({ ...filters, [key]: !filters[key] })}
-            >
-              {label}
-            </button>
-          ))}
-          {list.activeFilterCount > 0 ? (
-            <button type="button" className="clear-filters" onClick={list.resetFilters}>
-              Clear
-            </button>
-          ) : null}
-          <select
-            aria-label="Google profile audit score"
-            value={filters.maxGbpScore ?? ''}
-            onChange={(e) =>
-              setFilters({ ...filters, maxGbpScore: e.target.value ? Number(e.target.value) : null })
-            }
-          >
-            <option value="">Any audit</option>
-            {[40, 50, 60, 70].map((score) => (
-              <option key={score} value={score}>
-                Audit below {score}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Sort leads"
-            value={list.sortKey}
-            onChange={(e) => list.setSortKey(e.target.value as LeadSortKey)}
-          >
-            <option value="opportunity">Best opportunity</option>
-            <option value="mapsRank">Maps rank</option>
-            <option value="gbpScore">Weakest audit</option>
-            <option value="reviews">Most reviews</option>
-            <option value="name">Name</option>
-          </select>
-        </div>
+        <LeadTools list={list} />
       ) : null}
 
       <div className={`lead-scroll${openId ? ' has-sheet' : ''}`}>

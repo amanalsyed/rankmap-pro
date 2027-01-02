@@ -1,227 +1,142 @@
-import { downloadCsv } from '../utils/csv-export';
+import { useEffect, useState } from 'react';
+import AuditQueueBar from '../components/AuditQueueBar';
+import { openUpgrade } from '../components/FreePlanNotice';
+import Icon from '../components/Icon';
+import { rowId } from '../components/lead-text';
+import LeadSheet from '../components/LeadSheet';
+import LeadTools from '../components/LeadTools';
+import ScanStatus from '../components/ScanStatus';
+import Shell, { PageHeader } from '../components/Shell';
+import { useAuditQueue } from '../hooks/useAuditQueue';
 import { useGbpAudit } from '../hooks/useGbpAudit';
+import { usePlanCapabilities } from '../hooks/usePlanCapabilities';
 import { useProcessedLeads } from '../hooks/useProcessedLeads';
 import { useScanState } from '../hooks/useScanState';
-import { usePlanCapabilities } from '../hooks/usePlanCapabilities';
-import ResultsLeadList from '../components/ResultsLeadList';
-import AuditQueueBar from '../components/AuditQueueBar';
-import BrandMark from '../components/BrandMark';
-import { PRODUCT_NAME, PRODUCT_SUBTITLE } from '../brand';
-import { computeScanSummaryStats } from '../scan/scan-summary';
+import { downloadCsv } from '../utils/csv-export';
+import LeadTable from './LeadTable';
 
 export default function App() {
-  const { plan } = usePlanCapabilities();
-  const { state } = useScanState();
-  const { auditingId, auditError, handleAuditGbp, handleRefreshAudit, handleViewAudit } = useGbpAudit();
-  const { progress, results = [], params, sessionName, viewingArchived, batchScan } = state;
-  const isScanning = progress.status === 'scanning';
-  const isPaused = progress.status === 'paused';
-  const isEnriching = progress.status === 'enriching';
+  const { plan, loading: planLoading } = usePlanCapabilities();
+  const { state, loaded } = useScanState();
+  const { auditingId, auditError, handleAuditGbp, handleViewAudit } = useGbpAudit();
+  const { queue } = useAuditQueue();
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const leadList = useProcessedLeads(results);
-  const summary = computeScanSummaryStats(progress, results.length);
-  const showCompletionBanner =
-    !viewingArchived &&
-    Boolean(progress.message) &&
-    (progress.status === 'complete' || progress.status === 'enriching' || progress.status === 'error');
+  const { progress, params, sessionName, viewingArchived, batchScan } = state;
+  const { status } = progress;
+  const active = status === 'scanning' || status === 'paused' || status === 'enriching';
+  const list = useProcessedLeads(state.results);
+  const { filteredCount, totalCount } = list;
+  const freePlan = !planLoading && plan === 'free';
+  const openLead = state.results.find((lead) => lead.id === openId);
+  const queueStatus = (id: string) =>
+    queue.items.find((item) => item.kind === 'scan' && item.key === id)?.status;
 
-  const handleExport = async () => {
-    const result = await downloadCsv(leadList.processed);
-    if (!result.ok && result.error) {
-      window.alert(result.error);
-    }
+  useEffect(() => setOpenId(null), [state.sessionId]);
+
+  const closeLead = () => {
+    if (openId) document.getElementById(rowId(openId))?.focus({ preventScroll: true });
+    setOpenId(null);
   };
 
+  const exportCsv = async () => {
+    const result = await downloadCsv(list.processed);
+    if (!result.ok && result.error) window.alert(result.error);
+  };
+
+  const place = params ? `${params.niche} in ${batchScan ? `${batchScan.cities.length} cities` : params.location}` : '';
+  const subtitle = [sessionName, place].filter(Boolean).join(', ');
+
   return (
-    <div className="results-page">
-      <header className="results-page-header">
-        <div className="header">
-          <BrandMark />
-          <div>
-            <h1>{PRODUCT_NAME}</h1>
-            <p className="subtitle">
-              {sessionName
-                ? sessionName
-                : params
-                  ? `${params.niche} in ${params.location}`
-                  : PRODUCT_SUBTITLE}
-            </p>
-            {params && sessionName ? (
-              <p className="subtitle">{params.niche} in {params.location}</p>
-            ) : null}
-          </div>
-          {plan !== 'free' ? (
+    <Shell
+      active="results"
+      fixed
+      side={loaded && status !== 'idle' ? <ScanStatus state={state} queue={queue} /> : null}
+    >
+      <div className="results-top">
+        <PageHeader
+          title={
+            totalCount === 0
+              ? 'Leads'
+              : `${filteredCount === totalCount ? totalCount : `${filteredCount} of ${totalCount}`} ${totalCount === 1 ? 'lead' : 'leads'}`
+          }
+          subtitle={subtitle}
+          actions={
             <button
               type="button"
-              className="btn-secondary settings-link-btn"
-              title="Local Scan reports"
-              onClick={() => {
-                void chrome.runtime.sendMessage({ type: 'OPEN_LOCAL_SCAN_LATEST' });
-              }}
+              className="button is-primary"
+              onClick={() => void exportCsv()}
+              disabled={filteredCount === 0}
             >
-              Local Scan
+              <Icon name="download" size={15} />
+              Export CSV
             </button>
-          ) : null}
-          <button
-            type="button"
-            className="btn-secondary settings-link-btn"
-            title="Dashboard"
-            onClick={() => {
-              void chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD' });
-            }}
-          >
-            Dashboard
-          </button>
-        </div>
-        <button
-          className="btn-primary export-btn"
-          onClick={handleExport}
-          disabled={leadList.filteredCount === 0}
-        >
-          Export leads CSV ({leadList.filteredCount})
-        </button>
-      </header>
-
-      {viewingArchived ? (
-        <div className="archived-banner">
-          Viewing a saved scan from history. Results, enrichment, and audits are read-only snapshots unless
-          you run a new scan from the popup.
-        </div>
-      ) : null}
-
-      {plan === 'free' && !viewingArchived ? (
-        <div className="archived-banner" style={{ background: '#fff3cd', borderColor: '#ffc107', color: '#856404' }}>
-          ⚠️ <strong>Temporary Results</strong> — This scan won't be saved to history. 
-          Export your CSV before closing. <a href="#upgrade" onClick={(e) => {
-            e.preventDefault();
-            chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS', tab: 'account' }).catch(() => {});
-          }} style={{ color: '#856404', textDecoration: 'underline' }}>Upgrade to Lifetime</a> for unlimited scans & persistent history.
-        </div>
-      ) : null}
-
-      <AuditQueueBar />
-
-      {showCompletionBanner ? (
-        <div
-          className={
-            progress.status === 'complete'
-              ? 'scan-complete-banner'
-              : progress.status === 'error'
-                ? 'scan-error-banner'
-                : 'scan-enriching-banner'
           }
-        >
-          <strong>
-            {progress.status === 'complete'
-              ? 'Scan finished'
-              : progress.status === 'error'
-                ? 'Scan issue'
-                : 'Listing scan finished'}
-          </strong>
-          <span>{progress.message}</span>
-        </div>
-      ) : null}
-
-      <section className={`progress ${isPaused ? 'progress-paused' : ''}`}>
-        <p className="progress-title">
-          {batchScan?.active && progress.batchCityIndex && progress.batchCityTotal ? (
-            <>
-              City {progress.batchCityIndex} of {progress.batchCityTotal}
-              {progress.batchCity ? ` — ${progress.batchCity}` : ''}
-              {isScanning && ' · Scanning…'}
-              {isEnriching && ' · Enriching…'}
-              {isPaused && ' · Paused'}
-            </>
-          ) : (
-            <>
-              {isScanning && 'Scanning Google Maps…'}
-              {isPaused && 'Scan paused'}
-              {isEnriching && 'Enriching business records…'}
-              {progress.status === 'complete' && (progress.message ?? 'Scan complete')}
-              {progress.status === 'idle' && 'No scan running'}
-              {progress.status === 'error' && (progress.message ?? 'Scan failed')}
-            </>
-          )}
-        </p>
-        <div className="progress-stats">
-          <div className="stat">
-            <span>Checked</span>
-            <strong>{progress.checked}</strong>
-          </div>
-          <div className="stat">
-            <span>No website</span>
-            <strong>{progress.withoutWebsite}</strong>
-          </div>
-          <div className="stat">
-            <span>In table</span>
-            <strong>{results.length}</strong>
-          </div>
-          {(progress.status === 'complete' ||
-            progress.status === 'enriching' ||
-            progress.status === 'error') && (
-            <>
-              <div className="stat">
-                <span>Skipped</span>
-                <strong>{summary.skipped}</strong>
-              </div>
-              {summary.notScanned > 0 ? (
-                <div className="stat">
-                  <span>Not scanned</span>
-                  <strong>{summary.notScanned}</strong>
-                </div>
-              ) : null}
-            </>
-          )}
-          {batchScan?.active || progress.batchCityTotal ? (
-            <div className="stat">
-              <span>Batch</span>
-              <strong>
-                {progress.batchCityIndex ?? 0}/{progress.batchCityTotal ?? batchScan?.cities.length ?? 0}
-              </strong>
-            </div>
-          ) : null}
-          {(isEnriching || (progress.enriching ?? 0) > 0) && (
-            <div className="stat">
-              <span>Enriching</span>
-              <strong>{progress.enriching ?? 0}</strong>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="results">
-        <div className="results-header">
-          <h2>
-            Results ({leadList.filteredCount}
-            {leadList.filteredCount !== leadList.totalCount ? ` of ${leadList.totalCount}` : ''})
-          </h2>
-          <button
-            className="btn-secondary"
-            onClick={handleExport}
-            disabled={leadList.filteredCount === 0}
-          >
-            Export leads CSV
-          </button>
-        </div>
-        <ResultsLeadList
-          leads={results}
-          processed={leadList.processed}
-          filters={leadList.filters}
-          sortKey={leadList.sortKey}
-          totalCount={leadList.totalCount}
-          filteredCount={leadList.filteredCount}
-          activeFilterCount={leadList.activeFilterCount}
-          onFiltersChange={leadList.setFilters}
-          onSortChange={leadList.setSortKey}
-          onResetFilters={leadList.resetFilters}
-          auditingId={auditingId}
-          auditError={auditError}
-          plan={plan}
-          onAuditGbp={handleAuditGbp}
-          onRefreshAudit={handleRefreshAudit}
-          onViewAudit={handleViewAudit}
         />
-      </section>
-    </div>
+
+        {viewingArchived ? (
+          <p className="notice is-info">
+            This is a saved scan. Its results stay as they were unless you run a new scan from the popup.
+          </p>
+        ) : freePlan && totalCount > 0 ? (
+          <p className="notice">
+            <span>This scan is not saved to history on the free plan. Export the CSV before you close the browser.</span>
+            <button type="button" className="btn-link" onClick={openUpgrade}>
+              Upgrade to Lifetime
+            </button>
+          </p>
+        ) : null}
+        {auditError && auditingId !== openId ? (
+          <p className="notice is-error" role="alert">
+            {auditError}
+          </p>
+        ) : null}
+        <AuditQueueBar />
+        {totalCount > 0 ? <LeadTools list={list} /> : null}
+      </div>
+
+      <div className="results-body">
+        {!loaded ? null : totalCount === 0 ? (
+          <p className="leads-empty">
+            {active
+              ? 'No leads yet. They appear here as soon as they are found.'
+              : status === 'idle'
+                ? 'No scan yet. Open RankMap Pro from the Chrome toolbar to start one, or reopen a saved scan from History.'
+                : 'No businesses without a website were found. Try another city or business type.'}
+          </p>
+        ) : filteredCount === 0 ? (
+          <p className="leads-empty">
+            No leads match these filters.{' '}
+            <button type="button" className="clear-filters" onClick={list.resetFilters}>
+              Clear filters
+            </button>
+          </p>
+        ) : (
+          <LeadTable
+            leads={list.processed}
+            openId={openLead?.id ?? null}
+            scanActive={active}
+            auditStatus={(id) => (auditingId === id && !auditError ? 'running' : queueStatus(id))}
+            onOpen={setOpenId}
+            onAudit={(id, openWhenDone) => void handleAuditGbp(id, openWhenDone)}
+            onViewAudit={(id) => void handleViewAudit(id)}
+          />
+        )}
+        {openLead ? (
+          <LeadSheet
+            key={openLead.id}
+            lead={openLead}
+            freePlan={freePlan}
+            scanActive={active}
+            auditing={auditingId === openLead.id || queueStatus(openLead.id) === 'running'}
+            waiting={queueStatus(openLead.id) === 'queued'}
+            auditError={auditingId === openLead.id ? auditError : null}
+            onAudit={(id, openWhenDone) => void handleAuditGbp(id, openWhenDone)}
+            onViewAudit={(id) => void handleViewAudit(id)}
+            onClose={closeLead}
+          />
+        ) : null}
+      </div>
+    </Shell>
   );
 }

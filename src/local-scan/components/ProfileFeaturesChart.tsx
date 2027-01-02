@@ -67,7 +67,7 @@ export function ProfileFeaturesChart({ points }: ProfileFeaturesChartProps) {
   return (
     <div className="local-scan-profile-chart">
       <h3 className="local-scan-subheading">Business Rank vs Profile Features</h3>
-      <div className="local-scan-profile-chart-wrap">
+      <div className="local-scan-chart-wrap">
         <ResponsiveContainer width="100%" height={340}>
           <AreaChart data={points} margin={{ top: 16, right: 20, left: 8, bottom: 28 }}>
             <defs>
@@ -112,6 +112,7 @@ export function ProfileFeaturesChart({ points }: ProfileFeaturesChartProps) {
               cursor={{ stroke: 'var(--brand)', strokeWidth: 1, strokeDasharray: '4 4' }}
             />
             <Area
+              isAnimationActive={false}
               type="stepAfter"
               dataKey="score"
               stroke="var(--brand)"

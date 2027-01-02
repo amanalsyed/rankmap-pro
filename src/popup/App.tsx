@@ -6,11 +6,12 @@ import { useGbpAudit } from '../hooks/useGbpAudit';
 import { useProcessedLeads } from '../hooks/useProcessedLeads';
 import { useScanState } from '../hooks/useScanState';
 import { ADMIN_PANEL_URL } from '../supabase/config';
-import Icon from './Icon';
-import LeadList, { rowId } from './LeadList';
-import LeadSheet from './LeadSheet';
+import Icon from '../components/Icon';
+import { rowId } from '../components/lead-text';
+import LeadSheet from '../components/LeadSheet';
+import ScanStatus from '../components/ScanStatus';
+import LeadList from './LeadList';
 import ScanForm from './ScanForm';
-import ScanStatus from './ScanStatus';
 import Welcome from './Welcome';
 
 export default function App() {

@@ -64,8 +64,8 @@ export default function FeedbackModal({ onClose }: FeedbackModalProps) {
     <Modal title="Send feedback" onClose={onClose} closeDisabled={busy} titleId="feedback-title">
       {done ? (
         <div className="app-modal-body">
-          <p className="feedback-success">
-            Thanks — your feedback was sent. We read every message and use it to improve RankMap Pro.
+          <p>
+            Thanks, your feedback was sent. We read every message and use it to improve RankMap Pro.
           </p>
           <footer className="app-modal-footer">
             <button type="button" className="btn-primary" onClick={onClose}>
@@ -75,13 +75,13 @@ export default function FeedbackModal({ onClose }: FeedbackModalProps) {
         </div>
       ) : (
         <form className="app-modal-body" onSubmit={(event) => void handleSubmit(event)} noValidate>
-          <fieldset className="modal-pill-group">
+          <fieldset>
             <legend>Type</legend>
-            <div className="modal-pill-options">
+            <div>
               {CATEGORIES.map((item) => (
                 <label
                   key={item.id}
-                  className={`modal-pill-option${category === item.id ? ' active' : ''}`}
+                  className="chip"
                 >
                   <input
                     type="radio"
@@ -97,10 +97,9 @@ export default function FeedbackModal({ onClose }: FeedbackModalProps) {
             </div>
           </fieldset>
 
-          <label className="account-field">
+          <label className="field">
             <span>Message</span>
             <textarea
-              className="feedback-textarea"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               placeholder="Describe the bug, feature idea, or feedback…"
@@ -109,10 +108,10 @@ export default function FeedbackModal({ onClose }: FeedbackModalProps) {
               disabled={busy}
               required
             />
-            <small className="feedback-char-count">{message.trim().length} / 2000</small>
+            <small>{message.trim().length} / 2000</small>
           </label>
 
-          <label className="account-field">
+          <label className="field">
             <span>Email {signedIn ? '(optional — reply address)' : ''}</span>
             <input
               type="email"
@@ -125,7 +124,7 @@ export default function FeedbackModal({ onClose }: FeedbackModalProps) {
             />
           </label>
 
-          {error ? <p className="account-form-error">{error}</p> : null}
+          {error ? <p className="notice is-error" role="alert">{error}</p> : null}
 
           <footer className="app-modal-footer">
             <button type="button" className="btn-secondary" onClick={onClose} disabled={busy}>

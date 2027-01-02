@@ -6,9 +6,9 @@ import { CategoryDistributionChart, CategoryRankChart } from './CategoryCharts';
 
 function CategoryStatCard({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="local-scan-category-stat">
-      <div className="local-scan-category-stat-value">{value}</div>
-      <div className="local-scan-category-stat-label">{label}</div>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
@@ -19,7 +19,7 @@ function CopyButton({ label, text }: { label: string; text: string }) {
   return (
     <button
       type="button"
-      className="btn-secondary local-scan-category-copy-btn"
+      className="button"
       onClick={() => {
         void navigator.clipboard.writeText(text).then(() => {
           setCopied(true);
@@ -44,8 +44,8 @@ function CategoryList({
   copyText: string;
 }) {
   return (
-    <section className="local-scan-category-panel">
-      <div className="local-scan-category-panel-header">
+    <section className="local-scan-list-panel">
+      <div className="local-scan-list-header">
         <h3 className="local-scan-subheading">{title}</h3>
         <CopyButton label="Copy all" text={copyText} />
       </div>
@@ -86,7 +86,7 @@ export default function CategoriesTab({ businesses }: { businesses: LocalScanBus
 
   return (
     <>
-      <div className="local-scan-category-stats">
+      <dl className="stats local-scan-section-gap">
         <CategoryStatCard value={analytics.summary.totalBusinesses} label="Total Businesses" />
         <CategoryStatCard value={analytics.summary.uniqueCategories} label="Unique Categories" />
         <CategoryStatCard
@@ -96,15 +96,15 @@ export default function CategoriesTab({ businesses }: { businesses: LocalScanBus
         <CategoryStatCard value={analytics.summary.avgCategories} label="Avg Categories" />
         <CategoryStatCard value={analytics.summary.maxCategories} label="Max Categories" />
         <CategoryStatCard value={analytics.summary.minCategories} label="Min Categories" />
-      </div>
+      </dl>
 
-      <div className="local-scan-category-layout">
-        <div className="local-scan-category-charts-col">
+      <div className="local-scan-split">
+        <div className="local-scan-col">
           <CategoryRankChart data={analytics.rankPoints} />
           <CategoryDistributionChart data={analytics.countDistribution} />
         </div>
 
-        <div className="local-scan-category-lists-col">
+        <div className="local-scan-col">
           <CategoryList
             title="All Categories"
             items={analytics.allCategories}

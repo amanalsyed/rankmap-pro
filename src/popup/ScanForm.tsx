@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ScanState } from '../types';
 import { parseCityList } from '../utils/parse-cities';
-import Icon from './Icon';
+import Icon from '../components/Icon';
 
 const MAX_COUNT = 500;
 

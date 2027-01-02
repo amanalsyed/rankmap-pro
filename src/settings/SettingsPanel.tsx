@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { Section, Toggle } from './Section';
 import AccountPanel from '../components/AccountPanel';
 import FeedbackModal from '../components/FeedbackModal';
 import { useEnrichmentSettings } from '../hooks/useEnrichmentSettings';
@@ -30,7 +31,7 @@ const PLATFORM_LABELS: Record<keyof EnrichmentPlatformSettings, string> = {
 export default function SettingsPanel() {
   const enrichment = useEnrichmentSettings();
   const whiteLabel = useWhiteLabelSettings();
-  const { capabilities, plan } = usePlanCapabilities();
+  const { capabilities, plan, loading: planLoading } = usePlanCapabilities();
   const logoInputRef = useRef<HTMLInputElement>(null);
   const [logoError, setLogoError] = useState('');
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -86,101 +87,77 @@ export default function SettingsPanel() {
   );
 
   if (loading) {
-    return <p className="settings-loading">Loading settings…</p>;
+    return <p className="empty-note">Loading settings…</p>;
   }
+
+  const brandingField = (
+    key: 'agencyName' | 'tagline' | 'contactEmail' | 'contactPhone' | 'website',
+    label: string,
+    type: string,
+    placeholder: string
+  ) => (
+    <label className="field">
+      <span>{label}</span>
+      <input
+        type={type}
+        value={whiteLabel.settings[key]}
+        onChange={(e) => whiteLabel.updateSettings({ [key]: e.target.value })}
+        placeholder={placeholder}
+        disabled={!whiteLabelFieldsEnabled}
+      />
+    </label>
+  );
 
   return (
     <>
       <AccountPanel />
 
-      <section className="settings-section">
-        <h2>White-label branding</h2>
-        <p className="settings-hint">
-          Add your agency name, logo, and contact details to audit reports in the extension and on
-          exported PDFs — ideal when sending reports to prospects.
-        </p>
-        {whiteLabelLocked ? (
-          <p className="settings-plan-lock">{upgradeMessage('White-label audit PDFs')}</p>
-        ) : null}
+      <Section
+        title="Agency branding"
+        hint="Puts your name, logo and contact details on audit reports, so you can send them to prospects."
+      >
+        {whiteLabelLocked && !planLoading ? <p className="notice">{upgradeMessage('White-label audit PDFs')}</p> : null}
 
-        <label className="settings-toggle">
-          <input
-            type="checkbox"
-            checked={whiteLabel.settings.showOnAuditPage}
-            onChange={(e) => saveWhiteLabelPatch({ showOnAuditPage: e.target.checked })}
-            disabled={whiteLabelLocked}
-          />
-          <span>
-            <strong>Show agency branding on audit page</strong>
-            <small>
-              When enabled, your logo and contact info appear at the top of the audit report while
-              viewing it in the extension.
-            </small>
-          </span>
-        </label>
+        <Toggle
+          label="Show on the audit page"
+          hint="Your branding appears at the top of reports you open in the extension."
+          checked={whiteLabel.settings.showOnAuditPage}
+          onChange={(showOnAuditPage) => saveWhiteLabelPatch({ showOnAuditPage })}
+          disabled={whiteLabelLocked}
+        />
+        <Toggle
+          label="Show on audit PDFs"
+          hint="Your branding appears at the top of exported PDFs."
+          checked={whiteLabel.settings.enabled}
+          onChange={(enabled) => saveWhiteLabelPatch({ enabled })}
+          disabled={whiteLabelLocked}
+        />
 
-        <label className="settings-toggle">
-          <input
-            type="checkbox"
-            checked={whiteLabel.settings.enabled}
-            onChange={(e) => saveWhiteLabelPatch({ enabled: e.target.checked })}
-            disabled={whiteLabelLocked}
-          />
-          <span>
-            <strong>Show agency branding on audit PDFs</strong>
-            <small>When enabled, your logo and contact info appear at the top of exported audit PDFs.</small>
-          </span>
-        </label>
+        <div className="settings-fields">
+          {brandingField('agencyName', 'Agency name', 'text', 'Acme Digital Marketing')}
+          {brandingField('tagline', 'Tagline (optional)', 'text', 'Helping local businesses grow online')}
+          {brandingField('contactEmail', 'Contact email', 'email', 'hello@agency.com')}
+          {brandingField('contactPhone', 'Phone', 'tel', '(555) 123-4567')}
+          {brandingField('website', 'Website', 'url', 'https://agency.com')}
 
-        <label className="settings-field">
-          <span>Agency name</span>
-          <input
-            type="text"
-            className="settings-text-input"
-            value={whiteLabel.settings.agencyName}
-            onChange={(e) => whiteLabel.updateSettings({ agencyName: e.target.value })}
-            placeholder="Acme Digital Marketing"
-            disabled={!whiteLabelFieldsEnabled}
-          />
-        </label>
-
-        <label className="settings-field">
-          <span>Tagline (optional)</span>
-          <input
-            type="text"
-            className="settings-text-input"
-            value={whiteLabel.settings.tagline}
-            onChange={(e) => whiteLabel.updateSettings({ tagline: e.target.value })}
-            placeholder="Helping local businesses grow online"
-            disabled={!whiteLabelFieldsEnabled}
-          />
-        </label>
-
-        <div className="settings-field">
-          <span>Logo (optional)</span>
-          <div className="settings-logo-row">
-            {whiteLabel.settings.logoDataUrl ? (
-              <img
-                className="settings-logo-preview"
-                src={whiteLabel.settings.logoDataUrl}
-                alt="Agency logo preview"
-              />
-            ) : (
-              <div className="settings-logo-placeholder">No logo</div>
-            )}
-            <div className="settings-logo-actions">
+          <div className="field">
+            <span>Logo (optional)</span>
+            <div className="settings-logo">
+              {whiteLabel.settings.logoDataUrl ? (
+                <img src={whiteLabel.settings.logoDataUrl} alt="Agency logo preview" />
+              ) : null}
               <button
                 type="button"
-                className="btn-secondary"
+                className="button"
                 onClick={() => logoInputRef.current?.click()}
                 disabled={!whiteLabelFieldsEnabled}
               >
-                Upload logo
+                {whiteLabel.settings.logoDataUrl ? 'Replace' : 'Upload logo'}
               </button>
               {whiteLabel.settings.logoDataUrl ? (
                 <button
                   type="button"
-                  className="btn-secondary"
+                  className="button"
                   onClick={() => whiteLabel.updateSettings({ logoDataUrl: '' })}
                   disabled={!whiteLabelFieldsEnabled}
                 >
@@ -188,128 +165,77 @@ export default function SettingsPanel() {
                 </button>
               ) : null}
             </div>
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              aria-label="Agency logo"
+              hidden
+              onChange={handleLogoChange}
+            />
+            <small>PNG, JPEG, or WebP. Max {Math.round(MAX_LOGO_BYTES / 1024)} KB.</small>
+            {logoError ? (
+              <p className="notice is-error" role="alert">
+                {logoError}
+              </p>
+            ) : null}
           </div>
-          <input
-            ref={logoInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="settings-file-input"
-            onChange={handleLogoChange}
-          />
-          <small>PNG, JPEG, or WebP. Max {Math.round(MAX_LOGO_BYTES / 1024)} KB.</small>
-          {logoError ? <small className="settings-error">{logoError}</small> : null}
         </div>
+      </Section>
 
-        <label className="settings-field">
-          <span>Contact email</span>
-          <input
-            type="email"
-            className="settings-text-input"
-            value={whiteLabel.settings.contactEmail}
-            onChange={(e) => whiteLabel.updateSettings({ contactEmail: e.target.value })}
-            placeholder="hello@agency.com"
-            disabled={!whiteLabelFieldsEnabled}
-          />
-        </label>
-
-        <label className="settings-field">
-          <span>Phone</span>
-          <input
-            type="tel"
-            className="settings-text-input"
-            value={whiteLabel.settings.contactPhone}
-            onChange={(e) => whiteLabel.updateSettings({ contactPhone: e.target.value })}
-            placeholder="(555) 123-4567"
-            disabled={!whiteLabelFieldsEnabled}
-          />
-        </label>
-
-        <label className="settings-field">
-          <span>Website</span>
-          <input
-            type="url"
-            className="settings-text-input"
-            value={whiteLabel.settings.website}
-            onChange={(e) => whiteLabel.updateSettings({ website: e.target.value })}
-            placeholder="https://agency.com"
-            disabled={!whiteLabelFieldsEnabled}
-          />
-        </label>
-      </section>
-
-      <section className="settings-section">
-        <h2>During scan</h2>
-        {plan === 'free' ? (
-          <p className="settings-hint">
-            Free plan includes contact enrichment on <strong>one</strong> of your 2 monthly lead scans.
-            When enrichment is enabled, all no-website leads in that scan are enriched. Your other scans
-            this month will not enrich.
+      <Section
+        title="Contact lookup"
+        hint="Searches Google for emails, social profiles and owner names."
+      >
+        {plan === 'free' && !planLoading ? (
+          <p className="notice is-info">
+            The free plan includes contact lookup on one of your 2 monthly lead scans. It covers every lead
+            without a website in that scan.
           </p>
         ) : null}
-        <label className="settings-toggle">
-          <input
-            type="checkbox"
-            checked={enrichment.settings.enrichDuringScan}
-            onChange={(e) => enrichment.updateSettings({ enrichDuringScan: e.target.checked })}
-          />
-          <span>
-            <strong>Enrich leads automatically</strong>
-            <small>
-              Search Google for emails, social profiles, and owner names after each no-website lead is found.
-            </small>
-          </span>
-        </label>
-      </section>
-
-      <section className="settings-section">
-        <h2>After GBP audit</h2>
+        <Toggle
+          label="Look up leads during a scan"
+          hint="Runs as soon as a business without a website is found."
+          checked={enrichment.settings.enrichDuringScan}
+          onChange={(enrichDuringScan) => enrichment.updateSettings({ enrichDuringScan })}
+        />
         {auditEnrichmentLocked ? (
-          <p className="settings-plan-lock">{upgradeMessage('Contact enrichment after GBP audit')}</p>
+          <p className="notice">{upgradeMessage('Contact enrichment after GBP audit')}</p>
         ) : null}
-        <label className="settings-toggle">
-          <input
-            type="checkbox"
-            checked={enrichment.settings.enrichAfterGbpAudit}
-            onChange={(e) => enrichment.updateSettings({ enrichAfterGbpAudit: e.target.checked })}
-            disabled={auditEnrichmentLocked}
-          />
-          <span>
-            <strong>Find contacts after GBP audit</strong>
-            <small>
-              After auditing any business on Google Maps (including those with websites), search Google
-              for social profiles, emails, and owner names. Results appear on the audit report.
-            </small>
-          </span>
-        </label>
-      </section>
+        <Toggle
+          label="Look up contacts after an audit"
+          hint="Works for any business on Google Maps, including those with a website. The results appear on the audit report."
+          checked={enrichment.settings.enrichAfterGbpAudit}
+          onChange={(enrichAfterGbpAudit) => enrichment.updateSettings({ enrichAfterGbpAudit })}
+          disabled={auditEnrichmentLocked}
+        />
+      </Section>
 
-      <section className="settings-section">
-        <h2>Platforms to search</h2>
-        <p className="settings-hint">
-          Only enabled platforms are queried on Google Search. Fewer platforms = faster scans and lower
-          rate-limit risk. Applies to both scan enrichment and post-audit contact lookup.
-        </p>
-        <div className="settings-platform-grid">
+      <Section
+        title="Where to search"
+        hint="Fewer platforms make scans faster and lower the risk of Google asking for a captcha. Used during scans and after audits."
+      >
+        <div className="settings-platforms">
           {(Object.keys(PLATFORM_LABELS) as (keyof EnrichmentPlatformSettings)[]).map((key) => (
-            <label key={key} className="settings-check">
+            <label key={key}>
               <input
                 type="checkbox"
                 checked={enrichment.settings.platforms[key]}
                 onChange={() => enrichment.togglePlatform(key)}
                 disabled={!searchEnrichmentOn}
               />
-              <span>{PLATFORM_LABELS[key]}</span>
+              {PLATFORM_LABELS[key]}
             </label>
           ))}
         </div>
-      </section>
+      </Section>
 
-      <section className="settings-section">
-        <h2>Rate limits</h2>
-
-        <label className="settings-field">
-          <span>Delay between searches</span>
-          <div className="settings-range-row">
+      <Section title="Search speed" hint="Slower is safer when Google shows captchas or limits results.">
+        <div className="settings-fields">
+          <label className="field">
+            <span>
+              Wait between searches: <output>{enrichment.settings.searchDelayMs / 1000} seconds</output>
+            </span>
             <input
               type="range"
               min={400}
@@ -319,39 +245,33 @@ export default function SettingsPanel() {
               onChange={(e) => enrichment.updateSettings({ searchDelayMs: Number(e.target.value) })}
               disabled={!searchEnrichmentOn}
             />
-            <strong>{enrichment.settings.searchDelayMs} ms</strong>
-          </div>
-          <small>Higher delay is safer when Google shows captchas or throttles results.</small>
-        </label>
+          </label>
 
-        <label className="settings-field">
-          <span>Concurrent search tabs</span>
-          <select
-            value={enrichment.settings.maxConcurrentSearches}
-            onChange={(e) => enrichment.updateSettings({ maxConcurrentSearches: Number(e.target.value) })}
-            disabled={!searchEnrichmentOn}
-          >
-            <option value={1}>1 — sequential (recommended)</option>
-            <option value={2}>2 — moderate</option>
-            <option value={3}>3 — faster, higher risk</option>
-          </select>
-          <small>How many Google Search tabs run in parallel per lead.</small>
-        </label>
-      </section>
+          <label className="field">
+            <span>Searches at the same time, for each lead</span>
+            <select
+              value={enrichment.settings.maxConcurrentSearches}
+              onChange={(e) => enrichment.updateSettings({ maxConcurrentSearches: Number(e.target.value) })}
+              disabled={!searchEnrichmentOn}
+            >
+              <option value={1}>1, one by one (recommended)</option>
+              <option value={2}>2, moderate</option>
+              <option value={3}>3, faster but higher risk</option>
+            </select>
+          </label>
+        </div>
+      </Section>
 
-      <section className="settings-section">
-        <h2>Feedback</h2>
-        <p className="settings-hint">
-          Report a bug, request a feature, or share general feedback. We read every message.
-        </p>
-        <button type="button" className="btn-secondary" onClick={() => setFeedbackOpen(true)}>
+      <Section title="Feedback" hint="Report a bug or ask for a feature. We read every message.">
+        <button type="button" className="button" onClick={() => setFeedbackOpen(true)}>
           Send feedback
         </button>
-      </section>
+      </Section>
 
       <footer className="settings-footer">
-        <button type="button" className="btn-primary" onClick={handleSaveAll} disabled={saving}>
-          {saving ? 'Saving…' : saved ? 'Saved' : 'Save settings'}
+        <span role="status">{saved && !saving ? 'Your settings are saved.' : ''}</span>
+        <button type="button" className="button is-primary" onClick={handleSaveAll} disabled={saving}>
+          {saving ? 'Saving…' : 'Save settings'}
         </button>
       </footer>
 

@@ -1,27 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import AuditExportMenu from '../components/AuditExportMenu';
 import { formatEmailConfidence } from '../enrichment/email-validation';
 import type { BusinessLead } from '../types';
 import { formatAuditAge, isAuditStale } from '../utils/audit-freshness';
 import { computeOpportunityScore, formatOpportunityTier } from '../utils/opportunity-score';
-import Icon from './Icon';
-import { rankText } from './LeadList';
-
-const PROFILES = [
-  ['facebook', 'Facebook'],
-  ['instagram', 'Instagram'],
-  ['linkedin', 'LinkedIn'],
-  ['twitter', 'Twitter'],
-  ['tiktok', 'TikTok'],
-  ['yelp', 'Yelp'],
-  ['yellowpages', 'Yellow Pages'],
-  ['bbb', 'BBB'],
-  ['angi', 'Angi'],
-  ['thumbtack', 'Thumbtack'],
-  ['manta', 'Manta'],
-  ['foursquare', 'Foursquare'],
-  ['mapquest', 'MapQuest'],
-] as const;
+import AuditExportMenu from './AuditExportMenu';
+import Icon, { type IconName } from './Icon';
+import { profilesOf, rankText } from './lead-text';
 
 interface LeadSheetProps {
   lead: BusinessLead;
@@ -39,7 +23,7 @@ export default function LeadSheet(props: LeadSheetProps) {
   const { lead, freePlan, scanActive, onClose } = props;
   const closeRef = useRef<HTMLButtonElement>(null);
   const { total, tier, summary } = computeOpportunityScore(lead);
-  const profiles = PROFILES.filter(([key]) => lead[key]);
+  const profiles = profilesOf(lead);
   const emails = lead.emails ?? [];
   // Contact lookup can be off, or the scan stopped before it got to this lead.
   const missing =
@@ -198,7 +182,7 @@ function Fact({
   wide = false,
   children,
 }: {
-  icon: Parameters<typeof Icon>[0]['name'];
+  icon: IconName;
   label: string;
   wide?: boolean;
   children: ReactNode;

@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import FreePlanNotice from '../components/FreePlanNotice';
+import Icon from '../components/Icon';
 import { compareSessions } from '../scan-sessions/compare';
 import { formatSessionDate } from '../scan-sessions/naming';
 import type { ScanSession } from '../scan-sessions/types';
-import { localScanPageUrl } from '../local-scan/open-local-scan';
+import { localScanHistoryUrl, localScanPageUrl } from '../local-scan/open-local-scan';
 import type { LocalScanSession } from '../local-scan/types';
 import { useScanSessions } from '../hooks/useScanSessions';
 import { useGbpAuditHistory } from '../hooks/useGbpAuditHistory';
 import { historyAuditPageUrl } from '../gbp-audit/open-audit';
-import type { GbpAuditHistoryEntry } from '../gbp-audit/types';
 import { usePlanCapabilities } from '../hooks/usePlanCapabilities';
 
 function formatAuditDate(iso: string): string {
@@ -24,78 +25,40 @@ function formatAuditDate(iso: string): string {
   }
 }
 
-function GbpAuditHistorySection() {
+function AuditsSection() {
   const { history, loading, deleteAudit } = useGbpAuditHistory();
 
-  return (
-    <section className="history-section">
-      <h2>GBP Audits ({history.length})</h2>
-      <p className="history-hint">
-        Saved Google Business Profile audit reports from Maps and from lead scans. Re-auditing the same
-        business creates a new history entry (up to 50 saved).
+  if (loading) return <p className="empty-note">Loading audits…</p>;
+  if (history.length === 0) {
+    return (
+      <p className="empty-note">
+        No audits saved yet. Run one from a Google Maps listing or from your leads. The last 50 are kept.
       </p>
-      {loading ? (
-        <p className="history-empty">Loading GBP audits…</p>
-      ) : history.length === 0 ? (
-        <p className="history-empty">
-          No GBP audits saved yet. Run an audit from a Google Maps listing or from the results table.
-        </p>
-      ) : (
-        <div className="session-list">
-          {history.map((entry) => (
-            <GbpAuditHistoryCard key={entry.id} entry={entry} onDelete={() => void deleteAudit(entry.id)} />
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
-function GbpAuditHistoryCard({
-  entry,
-  onDelete,
-}: {
-  entry: GbpAuditHistoryEntry;
-  onDelete: () => void;
-}) {
-  const score = entry.audit.score;
-  const category = entry.audit.snapshot.primaryCategory || '';
-
+    );
+  }
   return (
-    <div className="session-card">
-      <div className="session-card-main">
-        <div className="session-card-title">{entry.name}</div>
-        <div className="session-card-meta">
-          {score != null ? `Score ${score}/100` : 'No score'}
-          {category ? ` · ${category}` : ''}
-          <br />
-          {entry.source === 'scan' ? 'From lead scan' : 'From Maps'} · {formatAuditDate(entry.auditedAt)}
-        </div>
-        {score != null ? (
-          <span className="session-status status-complete">{score}/100</span>
-        ) : null}
-      </div>
-      <div className="session-card-actions">
-        <a className="btn-primary" href={historyAuditPageUrl(entry.id)}>
-          Open
-        </a>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => {
-            if (window.confirm(`Delete audit for "${entry.name}"? This cannot be undone.`)) {
-              onDelete();
-            }
-          }}
-        >
-          Delete
-        </button>
-      </div>
+    <div className="rows">
+      {history.map((entry) => (
+        <Row
+          key={entry.id}
+          tile={entry.audit.score ?? '–'}
+          title={entry.name}
+          details={[
+            entry.audit.score != null ? `Audit ${entry.audit.score}/100` : 'No score',
+            entry.audit.snapshot.primaryCategory,
+            entry.source === 'scan' ? 'from a lead scan' : 'from Maps',
+            formatAuditDate(entry.auditedAt),
+          ]}
+          href={historyAuditPageUrl(entry.id)}
+          deleteQuestion={`Delete audit for "${entry.name}"? This cannot be undone.`}
+          onDelete={() => void deleteAudit(entry.id)}
+        />
+      ))}
     </div>
   );
 }
 
-function LocalScanSection() {
+function LocalScansSection() {
   const [sessions, setSessions] = useState<LocalScanSession[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -122,105 +85,96 @@ function LocalScanSection() {
     return () => chrome.runtime.onMessage.removeListener(onMessage);
   }, []);
 
-  return (
-    <section className="history-section">
-      <div className="history-section-header">
-        <h2>Local Scan ({sessions.length})</h2>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => {
-            void chrome.runtime.sendMessage({ type: 'OPEN_LOCAL_SCAN_HISTORY' });
-          }}
-        >
-          Open Local Scan history
-        </button>
-      </div>
-      <p className="history-hint">
-        Competitive analysis from Google Maps search results — categories, reviews, hours, and more.
-        Run Quick Scan or Deep Scan from any Maps search page.
+  if (loading) return <p className="empty-note">Loading Local Scans…</p>;
+  if (sessions.length === 0) {
+    return (
+      <p className="empty-note">
+        No Local Scans saved yet. Search on Google Maps and use Quick Scan or Deep Scan above the results.
       </p>
-      {loading ? (
-        <p className="history-empty">Loading Local Scans…</p>
-      ) : sessions.length === 0 ? (
-        <p className="history-empty">
-          No Local Scans saved yet. Open a Maps search and use the Local Scan bar at the top of the results feed.
-        </p>
-      ) : (
-        <div className="session-list">
-          {sessions.slice(0, 5).map((session) => (
-            <div key={session.id} className="session-card">
-              <div className="session-card-main">
-                <div className="session-card-title">{session.context.keyword}</div>
-                <div className="session-card-meta">
-                  {session.mode === 'deep' ? 'Deep scan' : 'Quick scan'} · {session.businesses.length} businesses
-                  {session.fromCache ? ' · cached' : ''}
-                  <br />
-                  {formatSessionDate(session.createdAt)}
-                </div>
-              </div>
-              <div className="session-card-actions">
-                <a className="btn-primary" href={localScanPageUrl(session.id)}>
-                  Open
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
+    );
+  }
+  return (
+    <>
+      <div className="rows">
+        {sessions.slice(0, 5).map((session) => (
+          <Row
+            key={session.id}
+            tile={session.businesses.length}
+            title={session.context.keyword}
+            details={[
+              session.mode === 'deep' ? 'Deep scan' : 'Quick scan',
+              `${session.businesses.length} businesses`,
+              session.fromCache ? 'cached' : null,
+              formatSessionDate(session.createdAt),
+            ]}
+            href={localScanPageUrl(session.id)}
+          />
+        ))}
+      </div>
+      <p className="history-more">
+        <a className="button" href={localScanHistoryUrl()}>
+          {sessions.length > 5 ? `All ${sessions.length} Local Scans` : 'Compare Local Scans'}
+        </a>
+      </p>
+    </>
   );
 }
 
-function statusLabel(status: ScanSession['status']): string {
-  if (status === 'complete') return 'Complete';
-  if (status === 'running') return 'Running';
-  if (status === 'stopped') return 'Stopped';
-  return 'Error';
+interface RowProps {
+  tile: ReactNode;
+  title: string;
+  details: (string | null | undefined)[];
+  tag?: ReactNode;
+  current?: boolean;
+  href?: string;
+  onOpen?: () => void;
+  deleteQuestion?: string;
+  onDelete?: () => void;
 }
 
-function SessionCard({
-  session,
-  isActive,
-  onOpen,
-  onDelete,
-}: {
-  session: ScanSession;
-  isActive: boolean;
-  onOpen: () => void;
-  onDelete: () => void;
-}) {
+function Row({ tile, title, details, tag, current, href, onOpen, deleteQuestion, onDelete }: RowProps) {
   return (
-    <div className={`session-card${isActive ? ' is-active' : ''}`}>
-      <div className="session-card-main">
-        <div className="session-card-title">{session.name}</div>
-        <div className="session-card-meta">
-          {session.params.niche} in {session.params.location}
-          <br />
-          {session.results.length} leads · checked {session.progress.checked} ·{' '}
-          {formatSessionDate(session.completedAt ?? session.startedAt)}
-        </div>
-        <span className={`session-status status-${session.status}`}>{statusLabel(session.status)}</span>
+    <div className={`row${current ? ' is-current' : ''}`}>
+      <span className="count-tile" aria-hidden="true">
+        {tile}
+      </span>
+      <div className="row-text">
+        <strong title={title}>{title}</strong>
+        <small>{details.filter(Boolean).join(', ')}</small>
       </div>
-      <div className="session-card-actions">
-        <button type="button" className="btn-primary" onClick={onOpen}>
+      {tag}
+      {href ? (
+        <a className="button" href={href}>
+          Open
+        </a>
+      ) : (
+        <button type="button" className="button" onClick={onOpen}>
           Open
         </button>
+      )}
+      {onDelete ? (
         <button
           type="button"
-          className="btn-secondary"
+          className="icon-button"
+          aria-label={`Delete ${title}`}
+          title="Delete"
           onClick={() => {
-            if (window.confirm(`Delete "${session.name}"? This cannot be undone.`)) {
-              onDelete();
-            }
+            if (window.confirm(deleteQuestion)) onDelete();
           }}
         >
-          Delete
+          <Icon name="trash" />
         </button>
-      </div>
+      ) : null}
     </div>
   );
 }
+
+const STATUS: Record<ScanSession['status'], [label: string, className: string]> = {
+  complete: ['Finished', 'is-good'],
+  running: ['Running', ''],
+  stopped: ['Stopped', 'is-quiet'],
+  error: ['Error', 'is-danger'],
+};
 
 function ComparePanel({ sessions }: { sessions: ScanSession[] }) {
   const [idA, setIdA] = useState(sessions[0]?.id ?? '');
@@ -234,164 +188,148 @@ function ComparePanel({ sessions }: { sessions: ScanSession[] }) {
   }, [sessions, idA, idB]);
 
   if (sessions.length < 2) {
-    return <p className="history-hint">Run at least two scans to compare results over time.</p>;
+    return <p className="empty-note">Run at least two scans to compare results over time.</p>;
   }
+
+  const rows: [string, number, number][] = comparison
+    ? [
+        ['Leads', comparison.statsA.leadCount, comparison.statsB.leadCount],
+        ['Average opportunity score', comparison.statsA.avgOpportunityScore, comparison.statsB.avgOpportunityScore],
+        ['With contact details', comparison.statsA.enrichedCount, comparison.statsB.enrichedCount],
+        ['Audited', comparison.statsA.auditedCount, comparison.statsB.auditedCount],
+        ['In the Maps top 10', comparison.statsA.topRankCount, comparison.statsB.topRankCount],
+      ]
+    : [];
 
   return (
     <>
-      <p className="history-hint">
-        Pick two saved scans to see how lead counts and opportunity scores changed between runs.
-      </p>
       <div className="compare-picker">
-        <label>
-          First scan
-          <select value={idA} onChange={(e) => setIdA(e.target.value)}>
-            {sessions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Second scan
-          <select value={idB} onChange={(e) => setIdB(e.target.value)}>
-            {sessions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SessionSelect label="First scan" sessions={sessions} value={idA} onChange={setIdA} />
+        <SessionSelect label="Second scan" sessions={sessions} value={idB} onChange={setIdB} />
       </div>
 
       {comparison ? (
         <>
-          <div className="compare-stats">
-            <div className="compare-stat-card">
-              <h3>{comparison.sessionA.name}</h3>
-              <div className="compare-stat-row">
-                <span>Leads</span>
-                <strong>{comparison.statsA.leadCount}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>Avg opportunity</span>
-                <strong>{comparison.statsA.avgOpportunityScore}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>Enriched</span>
-                <strong>{comparison.statsA.enrichedCount}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>GBP audited</span>
-                <strong>{comparison.statsA.auditedCount}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>Top 10 rank</span>
-                <strong>{comparison.statsA.topRankCount}</strong>
-              </div>
-            </div>
-            <div className="compare-stat-card">
-              <h3>{comparison.sessionB.name}</h3>
-              <div className="compare-stat-row">
-                <span>Leads</span>
-                <strong>{comparison.statsB.leadCount}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>Avg opportunity</span>
-                <strong>{comparison.statsB.avgOpportunityScore}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>Enriched</span>
-                <strong>{comparison.statsB.enrichedCount}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>GBP audited</span>
-                <strong>{comparison.statsB.auditedCount}</strong>
-              </div>
-              <div className="compare-stat-row">
-                <span>Top 10 rank</span>
-                <strong>{comparison.statsB.topRankCount}</strong>
-              </div>
-            </div>
-          </div>
-          <div className="compare-overlap">
-            <strong>{comparison.sharedLeadIds.length}</strong> businesses appear in both scans.{' '}
-            <strong>{comparison.onlyInA}</strong> only in the first,{' '}
-            <strong>{comparison.onlyInB}</strong> only in the second.
-          </div>
+          <table className="data-table compare-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th title={comparison.sessionA.name}>First scan</th>
+                <th title={comparison.sessionB.name}>Second scan</th>
+                <th>Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([label, a, b]) => (
+                <tr key={label}>
+                  <td>{label}</td>
+                  <td>{a}</td>
+                  <td>{b}</td>
+                  <td>{a === b ? 'Same' : `${b > a ? '+' : '−'}${Math.abs(Math.round((b - a) * 10) / 10)}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="section-hint">
+            <strong>{comparison.sharedLeadIds.length}</strong> businesses appear in both scans,{' '}
+            <strong>{comparison.onlyInA}</strong> only in the first and <strong>{comparison.onlyInB}</strong>{' '}
+            only in the second.
+          </p>
         </>
       ) : (
-        <p className="history-hint">Select two different scans to compare.</p>
+        <p className="empty-note">Pick two different scans to compare.</p>
       )}
     </>
   );
 }
 
-export default function HistoryPanel() {
-  const { plan } = usePlanCapabilities();
-  const { sessions, activeSessionId, loading, loadSession, deleteSession } = useScanSessions();
+function SessionSelect({
+  label,
+  sessions,
+  value,
+  onChange,
+}: {
+  label: string;
+  sessions: ScanSession[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {sessions.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
-  // Free users don't get persistent history
-  if (plan === 'free') {
-    return (
-      <div className="history-empty" style={{ padding: '2rem', textAlign: 'center' }}>
-        <h2 style={{ marginBottom: '1rem' }}>📚 History Not Available on Free Plan</h2>
-        <p style={{ marginBottom: '1rem', color: '#666' }}>
-          Scan history is temporary on the free plan and cleared when you close your browser.
-          Upgrade to Lifetime for persistent history across all your devices.
-        </p>
-        <a 
-          href="#upgrade" 
-          className="btn btn-primary"
-          onClick={(e) => {
-            e.preventDefault();
-            // Open settings/account panel
-            chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS', tab: 'account' }).catch(() => {});
-          }}
-        >
-          Upgrade to Lifetime
-        </a>
-      </div>
-    );
+const VIEWS = ['Lead scans', 'Local Scans', 'Audits', 'Compare'] as const;
+
+export default function HistoryPanel() {
+  const { plan, loading: planLoading } = usePlanCapabilities();
+  const { sessions, activeSessionId, loading, loadSession, deleteSession } = useScanSessions();
+  const [view, setView] = useState<(typeof VIEWS)[number]>('Lead scans');
+
+  if (!planLoading && plan === 'free') {
+    return <FreePlanNotice title="History is not saved on the free plan" />;
   }
 
   if (loading) {
-    return <p className="history-empty">Loading scan history…</p>;
+    return <p className="empty-note">Loading scan history…</p>;
   }
 
   return (
     <>
-      <section className="history-section">
-        <h2>Compare runs</h2>
-        <ComparePanel sessions={sessions} />
-      </section>
+      <div className="view-switch" role="group" aria-label="What to show">
+        {VIEWS.map((name) => (
+          <button key={name} type="button" aria-pressed={name === view} onClick={() => setView(name)}>
+            {name}
+          </button>
+        ))}
+      </div>
 
-      <LocalScanSection />
-
-      <GbpAuditHistorySection />
-
-      <section className="history-section">
-        <h2>Saved sessions ({sessions.length})</h2>
-        {sessions.length === 0 ? (
-          <p className="history-empty">
-            No saved scans yet. Each new scan is saved automatically with a name like{' '}
-            <em>Miami plumbers – Mar 2026</em>. Starting a new scan archives the previous one here.
-          </p>
-        ) : (
-          <div className="session-list">
-            {sessions.map((session) => (
-              <SessionCard
+      {view === 'Local Scans' ? <LocalScansSection /> : null}
+      {view === 'Audits' ? <AuditsSection /> : null}
+      {view === 'Compare' ? <ComparePanel sessions={sessions} /> : null}
+      {view !== 'Lead scans' ? null : sessions.length === 0 ? (
+        <p className="empty-note">
+          No saved scans yet. Each new scan is saved here automatically, with a name like “Miami plumbers –
+          Mar 2026”.
+        </p>
+      ) : (
+        <div className="rows">
+          {sessions.map((session) => {
+            const [label, className] = STATUS[session.status];
+            return (
+              <Row
                 key={session.id}
-                session={session}
-                isActive={session.id === activeSessionId}
+                tile={session.results.length}
+                title={session.name}
+                details={[
+                  `${session.params.niche} in ${session.params.location}`,
+                  `${session.results.length} ${session.results.length === 1 ? 'lead' : 'leads'} from ${session.progress.checked} checked`,
+                  formatSessionDate(session.completedAt ?? session.startedAt),
+                ]}
+                tag={
+                  <>
+                    {session.id === activeSessionId ? <span className="tag">Open now</span> : null}
+                    <span className={`tag ${className}`}>{label}</span>
+                  </>
+                }
+                current={session.id === activeSessionId}
                 onOpen={() => void loadSession(session.id)}
+                deleteQuestion={`Delete "${session.name}"? This cannot be undone.`}
                 onDelete={() => void deleteSession(session.id)}
               />
-            ))}
-          </div>
-        )}
-      </section>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

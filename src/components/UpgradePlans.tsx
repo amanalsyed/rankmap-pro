@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Plan } from '../supabase/types';
-import LicenseKeyInput from './LicenseKeyInput';
+import Icon from './Icon';
+import LicenseKeyInput, { CREEM_CHECKOUT_URL } from './LicenseKeyInput';
 
 interface UpgradePlansProps {
   currentPlan: Plan;
@@ -8,11 +9,10 @@ interface UpgradePlansProps {
   onWarning?: (warning: string) => void;
 }
 
-const CREEM_CHECKOUT_URL = 'https://www.creem.io/payment/prod_3Jo8Eof8Rme7XdxHktib8h';
 const LIFETIME_PRICE = '$9';
 const LIFETIME_COMPARE_AT = '$19';
 const LIFETIME_DISCOUNT = '50% off';
-const MONEY_BACK_GUARANTEE = '14-day money-back guarantee — no questions asked.';
+const MONEY_BACK_GUARANTEE = '14-day money-back guarantee, no questions asked.';
 
 const FREE_FEATURES = [
   '2 lead scans / month',
@@ -49,7 +49,7 @@ export default function UpgradePlans({ currentPlan, onLicenseActivated, onWarnin
 
   if (showLicenseInput) {
     return (
-      <div className="account-upgrade" id="upgrade">
+      <div id="upgrade">
         <LicenseKeyInput onWarning={onWarning}
           onSuccess={handleLicenseSuccess}
           onCancel={() => setShowLicenseInput(false)}
@@ -59,72 +59,56 @@ export default function UpgradePlans({ currentPlan, onLicenseActivated, onWarnin
   }
 
   return (
-    <div className="account-upgrade" id="upgrade">
-      <h3>Plans</h3>
-      <p className="settings-hint">
-        {LIFETIME_DISCOUNT} launch price — one-time payment, lifetime access. Payments processed by Creem.io.
-      </p>
+    <div className="plans" id="upgrade">
+      <article>
+        <header>
+          <h3>Free</h3>
+          <strong>$0</strong>
+        </header>
+        <FeatureList items={FREE_FEATURES} />
+        {currentPlan === 'free' ? <span className="tag is-quiet">Current plan</span> : null}
+      </article>
 
-      <div className="plan-cards">
-        <article className={`plan-card${currentPlan === 'free' ? ' is-current' : ''}`}>
-          <div className="plan-card-head">
-            <strong>Free</strong>
-            <span className="plan-price">$0</span>
-          </div>
-          <ul className="plan-feature-list">
-            {FREE_FEATURES.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          {currentPlan === 'free' ? <span className="plan-current-label">Current plan</span> : null}
-        </article>
-
-        <article
-          className={`plan-card plan-card-lifetime${currentPlan === 'lifetime' ? ' is-current' : ''}`}
-        >
-          <span className="plan-limited-badge">{LIFETIME_DISCOUNT}</span>
-          <div className="plan-card-head">
-            <strong>Lifetime Pro</strong>
-            <span className="plan-price">
-              {LIFETIME_PRICE}{' '}
-              <s className="plan-price-compare">{LIFETIME_COMPARE_AT}</s>
-            </span>
-          </div>
-          <p className="plan-lifetime-note">Launch offer · regular {LIFETIME_COMPARE_AT} · all features unlimited</p>
-          <ul className="plan-feature-list">
-            {LIFETIME_FEATURES.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          {currentPlan === 'lifetime' ? (
-            <span className="plan-current-label">✅ Activated</span>
-          ) : (
-            <div className="plan-card-actions">
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={handlePurchase}
-              >
-                Purchase — {LIFETIME_PRICE}
+      <article className="is-featured">
+        <header>
+          <h3>
+            Lifetime Pro <span className="tag">{LIFETIME_DISCOUNT}</span>
+          </h3>
+          <strong>
+            {LIFETIME_PRICE} <s>{LIFETIME_COMPARE_AT}</s>
+          </strong>
+          <p>One payment, no subscription.</p>
+        </header>
+        <FeatureList items={LIFETIME_FEATURES} />
+        {currentPlan === 'lifetime' ? (
+          <span className="tag is-good">Activated</span>
+        ) : (
+          <>
+            <div className="plan-actions">
+              <button type="button" className="button is-primary" onClick={handlePurchase}>
+                Buy for {LIFETIME_PRICE}
               </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setShowLicenseInput(true)}
-              >
+              <button type="button" className="button" onClick={() => setShowLicenseInput(true)}>
                 I have a license key
               </button>
-              <p className="plan-guarantee">{MONEY_BACK_GUARANTEE}</p>
             </div>
-          )}
-        </article>
-      </div>
-
-      {currentPlan === 'lifetime' ? (
-        <p className="settings-hint account-lifetime-note">
-          ✨ You have Lifetime access — enjoy unlimited features!
-        </p>
-      ) : null}
+            <small>{MONEY_BACK_GUARANTEE} Payments processed by Creem.io.</small>
+          </>
+        )}
+      </article>
     </div>
+  );
+}
+
+function FeatureList({ items }: { items: string[] }) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item}>
+          <Icon name="check" size={15} />
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 }

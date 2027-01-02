@@ -1,5 +1,5 @@
 import { useScanSessions } from '../hooks/useScanSessions';
-import Icon from './Icon';
+import Icon from '../components/Icon';
 
 function shortDate(iso: string): string {
   const date = new Date(iso);

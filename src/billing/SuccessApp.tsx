@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { refreshUserState } from '../supabase/auth';
-import '../settings/settings.css';
+import Icon from '../components/Icon';
 
 export default function BillingSuccessApp() {
   useEffect(() => {
@@ -21,27 +21,22 @@ export default function BillingSuccessApp() {
   };
 
   return (
-    <div className="billing-page">
-      <div className="billing-card billing-card-success">
-        <h1>✅ License Activated!</h1>
-        <p>Your RankMap Pro Lifetime plan is now active. Enjoy unlimited features!</p>
+    <main className="billing-page">
+      <div className="billing-card">
+        <span className="billing-icon is-good">
+          <Icon name="check" size={26} />
+        </span>
+        <h1>License activated</h1>
+        <p>Your RankMap Pro Lifetime plan is now active, with unlimited scans and audits.</p>
         <div className="billing-actions">
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={openSettings}
-          >
-            Open Settings
+          <button type="button" className="button is-primary" onClick={openSettings}>
+            Open settings
           </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => window.close()}
-          >
+          <button type="button" className="button" onClick={() => window.close()}>
             Close tab
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

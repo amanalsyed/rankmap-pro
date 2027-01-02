@@ -1,20 +1,11 @@
+import Shell, { PageHeader } from '../components/Shell';
 import SettingsPanel from './SettingsPanel';
-import BrandMark from '../components/BrandMark';
 
 export default function App() {
   return (
-    <div className="settings-page">
-      <header className="settings-header">
-        <div className="header">
-          <BrandMark />
-          <div>
-            <h1>Settings</h1>
-            <p className="subtitle">Enrichment, exports, and agency branding for audit reports.</p>
-          </div>
-        </div>
-      </header>
-
+    <Shell active="settings">
+      <PageHeader title="Settings" subtitle="Your plan, agency branding and contact lookup." />
       <SettingsPanel />
-    </div>
+    </Shell>
   );
 }

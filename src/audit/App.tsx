@@ -1,8 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { snapshotToRows } from '../audit/links';
 import type { AuditFinding, GbpAudit } from '../audit/types';
 import { AuditWhiteLabelBranding } from '../components/AuditWhiteLabelBranding';
 import AuditExportMenu from '../components/AuditExportMenu';
+import Icon, { type IconName } from '../components/Icon';
+import { profilesOf } from '../components/lead-text';
+import Ring from '../components/Ring';
+import Shell, { PageHeader, PageMessage } from '../components/Shell';
+import type { GbpAuditHistoryEntry, StandaloneGbpAuditEntry } from '../gbp-audit/types';
 import { useGbpAuditStore } from '../hooks/useGbpAuditStore';
 import { useScanState } from '../hooks/useScanState';
 import { useWhiteLabelSettings } from '../hooks/useWhiteLabelSettings';
@@ -22,7 +27,7 @@ function getUrlParams(): { leadId: string; placeId: string; auditId: string; mod
   };
 }
 
-function historyEntryToLead(entry: import('../gbp-audit/types').GbpAuditHistoryEntry): BusinessLead {
+function entryToLead(entry: StandaloneGbpAuditEntry): BusinessLead {
   const snap = entry.audit.snapshot;
   return normalizeBusinessLead({
     id: entry.placeId,
@@ -73,20 +78,68 @@ function historyEntryToLead(entry: import('../gbp-audit/types').GbpAuditHistoryE
   });
 }
 
-function FindingsList({ title, items, className }: { title: string; items: AuditFinding[]; className: string }) {
+const FINDINGS = [
+  ['critical', 'Critical issues', 'alert', 'is-danger'],
+  ['needsImprovement', 'Needs improvement', 'alert', 'is-warning'],
+  ['good', 'Good', 'check', 'is-good'],
+] as const;
+
+function FindingsList({
+  title,
+  icon,
+  tone,
+  items,
+}: {
+  title: string;
+  icon: IconName;
+  tone: string;
+  items: AuditFinding[];
+}) {
   if (items.length === 0) return null;
   return (
-    <div className={`findings-group ${className}`}>
-      <h3>{title}</h3>
+    <div className="findings">
+      <h3>
+        <span className={`tag ${tone}`}>{items.length}</span> {title}
+      </h3>
       <ul>
         {items.map((item) => (
           <li key={item.id}>
-            <strong>{item.label}:</strong> {item.message}
+            <span className={`finding-icon ${tone}`}>
+              <Icon name={icon} size={17} />
+            </span>
+            <div>
+              <strong>{item.label}</strong>
+              <p>{item.message}</p>
+            </div>
           </li>
         ))}
       </ul>
     </div>
   );
+}
+
+/** Contact details found for the business, as label and content. */
+function contactRows(lead: BusinessLead): [label: string, value: ReactNode][] {
+  const rows: [string, ReactNode][] = [];
+  const emails = lead.emails ?? [];
+  if (emails.length > 0) {
+    rows.push([
+      'Emails',
+      emails.map((entry) => `${entry.address} (${formatEmailConfidence(entry.confidence)})`).join(', '),
+    ]);
+  }
+  if (lead.ownerName) {
+    rows.push(['Owner or decision maker', lead.ownerTitle ? `${lead.ownerName} (${lead.ownerTitle})` : lead.ownerName]);
+  }
+  for (const [key, label] of profilesOf(lead)) {
+    rows.push([
+      label,
+      <a href={lead[key]} target="_blank" rel="noopener noreferrer">
+        View profile
+      </a>,
+    ]);
+  }
+  return rows;
 }
 
 function AuditReportView({
@@ -119,291 +172,193 @@ function AuditReportView({
   const ageLabel = formatAuditAge(audit.auditedAt);
   const stale = isAuditStale(audit.auditedAt);
 
-  const handleBack = () => {
-    if (standalone) {
-      window.close();
-      return;
-    }
-    const resultsUrl = chrome.runtime.getURL('src/results/index.html');
-    void chrome.tabs.create({ url: resultsUrl });
-  };
+  const [refreshError, setRefreshError] = useState('');
 
   const handleRefreshAudit = useCallback(async () => {
     setRefreshing(true);
+    setRefreshError('');
     try {
-      if (standalone && placeId) {
-        await chrome.runtime.sendMessage({ type: 'REFRESH_STANDALONE_AUDIT', placeId });
-      } else {
-        await chrome.runtime.sendMessage({ type: 'AUDIT_GBP', leadId: lead.id, openWhenDone: false });
-      }
+      const reply = await chrome.runtime.sendMessage(
+        standalone && placeId
+          ? { type: 'REFRESH_STANDALONE_AUDIT', placeId }
+          : { type: 'AUDIT_GBP', leadId: lead.id, openWhenDone: false }
+      );
+      if (!reply?.ok) setRefreshError(reply?.error || 'The audit could not be started.');
+    } catch {
+      setRefreshError('The audit could not be started.');
     } finally {
       window.setTimeout(() => setRefreshing(false), 2000);
     }
   }, [standalone, placeId, lead.id]);
 
   const score = audit.score ?? 0;
+  const refreshNotice = refreshError ? (
+    <p className="notice is-error no-print" role="alert">
+      {refreshError}
+    </p>
+  ) : null;
 
   // Nothing was read, so a score or "no website" here would be a made-up finding.
   if (audit.status === 'error') {
     return (
-      <div className="audit-page">
-        <div className="audit-loading">
-          <h1>This audit didn't finish</h1>
+      <Shell active={standalone ? undefined : 'results'}>
+        <PageMessage title="This audit didn't finish">
           <p>
             {lead.name}: {audit.errorMessage ?? 'The business profile could not be read.'}
           </p>
-          <button className="btn-primary" onClick={() => void handleRefreshAudit()} disabled={refreshing}>
+          {refreshNotice}
+          <button className="button is-primary" onClick={() => void handleRefreshAudit()} disabled={refreshing}>
             {refreshing ? 'Starting…' : 'Try again'}
           </button>
-        </div>
-      </div>
+        </PageMessage>
+      </Shell>
     );
   }
 
+  const auditedAt = audit.auditedAt ? new Date(audit.auditedAt).toLocaleString() : 'Date unknown';
+  const contacts = contactRows(lead);
+
   return (
-    <div className="audit-page">
+    <Shell
+      active={standalone ? undefined : 'results'}
+      side={
+        <>
+          <h2>GBP Optimization Score</h2>
+          <Ring value={score} max={100} label="GBP optimization score" caption="out of 100" />
+          <dl className="audit-counts">
+            {FINDINGS.map(([key, title]) => (
+              <div key={key}>
+                <dt>{title}</dt>
+                <dd>{audit[key].length}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      }
+    >
       <AuditWhiteLabelBranding settings={whiteLabelSettings} />
 
-      <header className="audit-header">
-        <div>
-          <h1>GBP Audit</h1>
-          <p className="audit-subtitle">{lead.name}</p>
-          {lead.mapsRank ? <p className="audit-subtitle">{formatMapsRank(lead.mapsRank)}</p> : null}
-        </div>
-        <div className="audit-actions no-print">
-          <button className="btn-secondary" onClick={handleBack}>
-            {standalone ? 'Close' : 'Back to Results'}
-          </button>
-          <button
-            className="btn-secondary"
-            onClick={() => void handleRefreshAudit()}
-            disabled={refreshing}
-            title="Re-run the audit with current Google Business Profile data"
-          >
-            {refreshing ? 'Refreshing…' : 'Refresh audit'}
-          </button>
-          <AuditExportMenu lead={lead} audit={audit} standalone={standalone} />
-        </div>
-      </header>
+      <PageHeader
+        title={lead.name}
+        subtitle={
+          <>
+            Google Business Profile audit
+            {lead.mapsRank ? `, ${formatMapsRank(lead.mapsRank)}` : ''}
+            <br />
+            Audited {auditedAt}
+            {ageLabel ? ` (${ageLabel})` : ''}
+          </>
+        }
+        actions={
+          <>
+            {standalone ? (
+              <button type="button" className="button" onClick={() => window.close()}>
+                Close
+              </button>
+            ) : (
+              <a className="button" href={chrome.runtime.getURL('src/results/index.html')}>
+                Back to leads
+              </a>
+            )}
+            <button
+              type="button"
+              className="button"
+              onClick={() => void handleRefreshAudit()}
+              disabled={refreshing}
+              title="Run the audit again with the current Google Business Profile"
+            >
+              <Icon name="refresh" size={15} />
+              {refreshing ? 'Refreshing…' : 'Refresh audit'}
+            </button>
+            <AuditExportMenu lead={lead} audit={audit} standalone={standalone} />
+          </>
+        }
+      />
 
-      {stale ? (
-        <section className="audit-stale-banner no-print">
-          <strong>Data may be outdated</strong>
-          <span>
-            This audit is more than {STALE_AUDIT_DAYS} days old. Refresh to pull the latest profile data.
-          </span>
+      <p className="print-score print-only">
+        <strong>{score}/100</strong> GBP Optimization Score
+      </p>
+
+      <div className="audit-notices">
+        {refreshNotice}
+        {stale ? (
+          <p className="notice no-print">
+            This audit is more than {STALE_AUDIT_DAYS} days old. Refresh it to read the latest profile.
+          </p>
+        ) : null}
+        {audit.errorMessage ? (
+          <p className="notice">{audit.errorMessage} Only part of the profile is shown below.</p>
+        ) : null}
+        {!audit.snapshot.hasWebsite ? (
+          <div className="no-website">
+            <h2>No Website Found</h2>
+            <p>
+              The Google Business Profile lists no website.
+              {lead.mapsRank
+                ? ` The business ranks ${formatMapsRank(lead.mapsRank)}, but visitors have nowhere to go beyond Google.`
+                : ''}
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <section className="section" aria-label="Findings">
+        {FINDINGS.map(([key, title, icon, tone]) => (
+          <FindingsList key={key} title={title} icon={icon} tone={tone} items={audit[key]} />
+        ))}
+      </section>
+
+      {contacts.length > 0 ? (
+        <section className="section">
+          <h2>Contact details found</h2>
+          <dl className="facts">
+            {contacts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       ) : null}
 
-      <section className="audit-score-card">
-        <div>
-          <div className="score-value">{score}/100</div>
-          <div className="score-label">GBP Optimization Score</div>
-        </div>
-        <div>
-          <div className="score-label">Audited</div>
-          <div>{audit.auditedAt ? new Date(audit.auditedAt).toLocaleString() : '—'}</div>
-          {ageLabel ? <div className="audit-age-subtitle">{ageLabel}</div> : null}
-          {stale ? <span className="audit-stale-badge audit-stale-badge--light">May be outdated</span> : null}
-        </div>
-      </section>
-
-      {!audit.snapshot.hasWebsite && (
-        <section className="audit-opportunity">
-          <h2>🔴 No Website Found</h2>
-          <p>
-            This business currently does not appear to have a website listed on Google Business Profile.
-            {lead.mapsRank
-              ? ` They rank ${formatMapsRank(lead.mapsRank)} but lack a conversion path beyond Google.`
-              : ''}
-          </p>
-        </section>
-      )}
-
-      {audit.errorMessage && (
-        <section className="audit-section">
-          <p className="audit-subtitle">Note: {audit.errorMessage} Partial data shown below.</p>
-        </section>
-      )}
-
-      <section className="audit-section">
-        <h2>Profile Snapshot</h2>
-        <div className="snapshot-grid">
+      <section className="section">
+        <h2>Profile</h2>
+        <dl className="facts">
           {snapshotRows.map((row) => (
-            <div className="snapshot-item" key={row.label}>
-              <span className="label">{row.label}</span>
-              <span className="value">{row.value}</span>
+            <div key={row.label}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section className="audit-section">
-        <h2>Audit Findings</h2>
-        <FindingsList title="🔴 Critical Issues" items={audit.critical} className="critical" />
-        <FindingsList title="🟡 Needs Improvement" items={audit.needsImprovement} className="warning" />
-        <FindingsList title="🟢 Good" items={audit.good} className="good" />
+        </dl>
       </section>
 
       {audit.linkGroups.map((group) => (
-        <section className="audit-section" key={group.title}>
+        <section className="section" key={group.title}>
           <h2>{group.title}</h2>
-          <div className="link-grid">
+          <div className="audit-links">
             {group.links.map((link) => (
-              <a
-                key={link.label}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-card"
-              >
-                <strong>{link.label}</strong>
-                {link.description ? <span>{link.description}</span> : null}
+              <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer">
+                <span>
+                  <strong>{link.label}</strong>
+                  {link.description ? <small>{link.description}</small> : null}
+                </span>
+                <Icon name="open" size={15} />
               </a>
             ))}
           </div>
         </section>
       ))}
+    </Shell>
+  );
+}
 
-      {((lead.emails?.length ?? 0) > 0 ||
-        lead.facebook ||
-        lead.instagram ||
-        lead.linkedin ||
-        lead.ownerName ||
-        lead.yelp ||
-        lead.yellowpages ||
-        lead.bbb ||
-        lead.angi ||
-        lead.thumbtack ||
-        lead.manta ||
-        lead.foursquare ||
-        lead.mapquest) ? (
-        <section className="audit-section">
-          <h2>Enrichment Data</h2>
-          <div className="snapshot-grid">
-            {(lead.emails ?? []).length > 0 && (
-              <div className="snapshot-item">
-                <span className="label">Emails</span>
-                <span className="value">
-                  {(lead.emails ?? [])
-                    .map((entry) => `${entry.address} (${formatEmailConfidence(entry.confidence)})`)
-                    .join(', ')}
-                </span>
-              </div>
-            )}
-            {lead.ownerName && (
-              <div className="snapshot-item">
-                <span className="label">Owner / Decision Maker</span>
-                <span className="value">
-                  {lead.ownerName}
-                  {lead.ownerTitle ? ` (${lead.ownerTitle})` : ''}
-                </span>
-              </div>
-            )}
-            {lead.facebook && (
-              <div className="snapshot-item">
-                <span className="label">Facebook</span>
-                <span className="value">
-                  <a href={lead.facebook} target="_blank" rel="noopener noreferrer">
-                    View profile
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.instagram && (
-              <div className="snapshot-item">
-                <span className="label">Instagram</span>
-                <span className="value">
-                  <a href={lead.instagram} target="_blank" rel="noopener noreferrer">
-                    View profile
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.yelp && (
-              <div className="snapshot-item">
-                <span className="label">Yelp</span>
-                <span className="value">
-                  <a href={lead.yelp} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.yellowpages && (
-              <div className="snapshot-item">
-                <span className="label">Yellow Pages</span>
-                <span className="value">
-                  <a href={lead.yellowpages} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.bbb && (
-              <div className="snapshot-item">
-                <span className="label">BBB</span>
-                <span className="value">
-                  <a href={lead.bbb} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.angi && (
-              <div className="snapshot-item">
-                <span className="label">Angi</span>
-                <span className="value">
-                  <a href={lead.angi} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.thumbtack && (
-              <div className="snapshot-item">
-                <span className="label">Thumbtack</span>
-                <span className="value">
-                  <a href={lead.thumbtack} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.manta && (
-              <div className="snapshot-item">
-                <span className="label">Manta</span>
-                <span className="value">
-                  <a href={lead.manta} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.foursquare && (
-              <div className="snapshot-item">
-                <span className="label">Foursquare</span>
-                <span className="value">
-                  <a href={lead.foursquare} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-            {lead.mapquest && (
-              <div className="snapshot-item">
-                <span className="label">MapQuest</span>
-                <span className="value">
-                  <a href={lead.mapquest} target="_blank" rel="noopener noreferrer">
-                    View listing
-                  </a>
-                </span>
-              </div>
-            )}
-          </div>
-        </section>
-      ) : null}
-    </div>
+function AuditMessage({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <Shell>
+      <PageMessage title={title}>{children}</PageMessage>
+    </Shell>
   );
 }
 
@@ -421,21 +376,14 @@ function ScanLeadAuditApp({ leadId, autoPrint }: { leadId: string; autoPrint: bo
   }, [refreshState, leadId, audit?.status]);
 
   if (!lead) {
-    return (
-      <div className="audit-page">
-        <div className="audit-loading">Loading business audit…</div>
-      </div>
-    );
+    return <AuditMessage title="Loading business audit…" />;
   }
 
   if (!audit || audit.status === 'running' || audit.status === 'pending') {
     return (
-      <div className="audit-page">
-        <div className="audit-loading">
-          <h1>Auditing GBP…</h1>
-          <p>Analyzing {lead.name}. This may take a few seconds.</p>
-        </div>
-      </div>
+      <AuditMessage title="Auditing…">
+        <p>Reading the Google Business Profile of {lead.name}. This may take a few seconds.</p>
+      </AuditMessage>
     );
   }
 
@@ -454,74 +402,17 @@ function StandaloneAuditApp({ placeId, autoPrint }: { placeId: string; autoPrint
     }
   }, [refreshStore, placeId, entry?.audit.status]);
 
-  const lead = useMemo((): BusinessLead | null => {
-    if (!entry) return null;
-    const snap = entry.audit.snapshot;
-    return normalizeBusinessLead({
-      id: entry.placeId,
-      name: entry.name,
-      mapsUrl: entry.mapsUrl,
-      category: snap.primaryCategory ?? '',
-      address: snap.address ?? '',
-      phone: snap.phone ?? '',
-      rating: snap.rating != null ? String(snap.rating) : '',
-      reviews: snap.reviewCount != null ? String(snap.reviewCount) : '',
-      mapsRank: null,
-      hasWebsite: false,
-      emails: entry.emails,
-      facebook: entry.facebook,
-      instagram: entry.instagram,
-      linkedin: entry.linkedin,
-      twitter: entry.twitter,
-      youtube: entry.youtube,
-      tiktok: entry.tiktok,
-      yelp: entry.yelp,
-      yellowpages: entry.yellowpages,
-      bbb: entry.bbb,
-      angi: entry.angi,
-      thumbtack: entry.thumbtack,
-      manta: entry.manta,
-      foursquare: entry.foursquare,
-      mapquest: entry.mapquest,
-      otherSocial: entry.otherSocial,
-      ownerName: entry.ownerName,
-      ownerTitle: entry.ownerTitle,
-      ownerLinkedIn: entry.ownerLinkedIn,
-      ownerSource: entry.ownerSource,
-      facebookSource: entry.facebookSource,
-      instagramSource: entry.instagramSource,
-      linkedinSource: entry.linkedinSource,
-      twitterSource: entry.twitterSource,
-      tiktokSource: entry.tiktokSource,
-      yelpSource: entry.yelpSource,
-      yellowpagesSource: entry.yellowpagesSource,
-      bbbSource: entry.bbbSource,
-      angiSource: entry.angiSource,
-      thumbtackSource: entry.thumbtackSource,
-      mantaSource: entry.mantaSource,
-      foursquareSource: entry.foursquareSource,
-      mapquestSource: entry.mapquestSource,
-      emailSources: entry.emailSources,
-      enrichmentStatus: entry.enrichmentStatus,
-    });
-  }, [entry]);
+  const lead = useMemo(() => (entry ? entryToLead(entry) : null), [entry]);
 
   if (!entry || !lead) {
-    return (
-      <div className="audit-page">
-        <div className="audit-loading">Loading GBP audit…</div>
-      </div>
-    );
+    return <AuditMessage title="Loading GBP audit…" />;
   }
 
   if (entry.audit.status === 'running' || entry.audit.status === 'pending') {
     return (
-      <div className="audit-page">
-        <div className="audit-loading">
-          <h1>Auditing GBP…</h1>
-          <p>Analyzing {entry.name}. This may take a few seconds.</p>
-        </div>
-      </div>
+      <AuditMessage title="Auditing…">
+        <p>Reading the Google Business Profile of {entry.name}. This may take a few seconds.</p>
+      </AuditMessage>
     );
   }
 
@@ -537,7 +428,7 @@ function StandaloneAuditApp({ placeId, autoPrint }: { placeId: string; autoPrint
 }
 
 function HistoryAuditApp({ auditId, autoPrint }: { auditId: string; autoPrint: boolean }) {
-  const [entry, setEntry] = useState<import('../gbp-audit/types').GbpAuditHistoryEntry | null>(null);
+  const [entry, setEntry] = useState<GbpAuditHistoryEntry | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -547,7 +438,7 @@ function HistoryAuditApp({ auditId, autoPrint }: { auditId: string; autoPrint: b
         const res = (await chrome.runtime.sendMessage({
           type: 'GET_GBP_AUDIT_HISTORY',
           auditId,
-        })) as { entry?: import('../gbp-audit/types').GbpAuditHistoryEntry | null };
+        })) as { entry?: GbpAuditHistoryEntry | null };
         if (!cancelled) {
           setEntry(res?.entry ?? null);
         }
@@ -560,21 +451,17 @@ function HistoryAuditApp({ auditId, autoPrint }: { auditId: string; autoPrint: b
     };
   }, [auditId]);
 
-  const lead = useMemo(() => (entry ? historyEntryToLead(entry) : null), [entry]);
+  const lead = useMemo(() => (entry ? entryToLead(entry) : null), [entry]);
 
   if (loading) {
-    return (
-      <div className="audit-page">
-        <div className="audit-loading">Loading saved GBP audit…</div>
-      </div>
-    );
+    return <AuditMessage title="Loading saved GBP audit…" />;
   }
 
   if (!entry || !lead) {
     return (
-      <div className="audit-page">
-        <div className="audit-error">Saved audit not found. It may have been deleted from history.</div>
-      </div>
+      <AuditMessage title="Saved audit not found">
+        <p>It may have been deleted from history.</p>
+      </AuditMessage>
     );
   }
 
@@ -605,11 +492,8 @@ export default function App() {
   }
 
   return (
-    <div className="audit-page">
-      <div className="audit-error">
-        No business selected. Use the GMB Audit button on a Google Maps listing, or open an audit from
-        the results table.
-      </div>
-    </div>
+    <AuditMessage title="No business selected">
+      <p>Use the GMB Audit button on a Google Maps listing, or open an audit from your leads.</p>
+    </AuditMessage>
   );
 }

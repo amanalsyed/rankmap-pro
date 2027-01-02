@@ -2,9 +2,7 @@ import type { AuditQueueSnapshot } from '../gbp-audit/audit-queue-types';
 import { computeScanSummaryStats } from '../scan/scan-summary';
 import type { ScanState } from '../types';
 import Icon from './Icon';
-
-const RADIUS = 76;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+import Ring from './Ring';
 
 const TITLES: Record<ScanState['progress']['status'], string> = {
   idle: '',
@@ -20,16 +18,17 @@ const send = (type: string) => void chrome.runtime.sendMessage({ type });
 interface ScanStatusProps {
   state: ScanState;
   queue: AuditQueueSnapshot;
-  onNewScan: () => void;
+  /** Left out where there is no scan form to go to. */
+  onNewScan?: () => void;
 }
 
 export default function ScanStatus({ state, queue, onNewScan }: ScanStatusProps) {
   const { progress, params, batchScan, viewingArchived } = state;
   const { status, checked, target } = progress;
   const active = status === 'scanning' || status === 'paused' || status === 'enriching';
-  const share = target > 0 ? Math.min(1, checked / target) : 0;
   const cities = batchScan?.cities.length ?? 0;
   const enriching = progress.enriching ?? 0;
+  const summary = computeScanSummaryStats(progress, state.results.length);
   const stopped = status === 'complete' && progress.message?.startsWith('Scan stopped');
 
   return (
@@ -41,31 +40,7 @@ export default function ScanStatus({ state, queue, onNewScan }: ScanStatusProps)
         </span>
       </div>
 
-      <div
-        className="ring"
-        role="progressbar"
-        aria-label="Businesses checked"
-        aria-valuemin={0}
-        aria-valuenow={checked}
-        aria-valuemax={Math.max(target, checked)}
-      >
-        <svg aria-hidden="true" viewBox="0 0 172 172">
-          <circle cx="86" cy="86" r={RADIUS} />
-          {share > 0 ? (
-            <circle
-              className="ring-value"
-              cx="86"
-              cy="86"
-              r={RADIUS}
-              strokeDasharray={`${share * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-            />
-          ) : null}
-        </svg>
-        <div>
-          <strong>{checked}</strong>
-          <span>of {target} checked</span>
-        </div>
-      </div>
+      <Ring value={checked} max={target} label="Businesses checked" caption={`of ${target} checked`} />
 
       <div className="scan-state" role="status">
         <strong>{viewingArchived ? 'Saved scan' : stopped ? 'Scan stopped' : TITLES[status]}</strong>
@@ -86,7 +61,13 @@ export default function ScanStatus({ state, queue, onNewScan }: ScanStatusProps)
         {status === 'complete' && !batchScan ? (
           <div>
             <dt>Has a website</dt>
-            <dd>{computeScanSummaryStats(progress, state.results.length).skipped}</dd>
+            <dd>{summary.skipped}</dd>
+          </div>
+        ) : null}
+        {status === 'complete' && summary.notScanned > 0 ? (
+          <div>
+            <dt>Not scanned</dt>
+            <dd>{summary.notScanned}</dd>
           </div>
         ) : null}
         {enriching > 0 || status === 'enriching' ? (
@@ -117,11 +98,11 @@ export default function ScanStatus({ state, queue, onNewScan }: ScanStatusProps)
             <Icon name="stop" size={14} />
             Stop
           </button>
-        ) : (
+        ) : onNewScan ? (
           <button type="button" className="is-light" onClick={onNewScan}>
             New scan
           </button>
-        )}
+        ) : null}
       </div>
     </section>
   );

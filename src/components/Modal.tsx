@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import Icon from './Icon';
 
 interface ModalProps {
   title: string;
@@ -55,12 +56,12 @@ export default function Modal({
           <h2 id={titleId}>{title}</h2>
           <button
             type="button"
-            className="app-modal-close"
+            className="sheet-close"
             onClick={onClose}
             disabled={closeDisabled}
             aria-label="Close"
           >
-            ×
+            <Icon name="close" size={17} />
           </button>
         </header>
         {children}

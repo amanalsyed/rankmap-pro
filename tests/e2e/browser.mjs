@@ -74,6 +74,17 @@ function placeData(hexFid) {
   inner[227] = [[null, null, null, mid, null, profileId]];
   return [[null, inner]];
 }
+/** One place in the ranked list that a rank check reads. */
+function rankEntry(city, b) {
+  const place = Array(90).fill(null);
+  place[2] = b.address.split(', ');
+  place[4] = Array(7).fill(null).concat(4.5);
+  place[9] = [null, null, 25.7 + b.i / 1000, -80.2];
+  place[10] = placeHref(city, b).match(/0x\w+:0x\w+/)[0];
+  place[11] = b.name;
+  place[13] = ['Plumber'];
+  return [...Array(14).fill(null), place];
+}
 const tabs = `<button role="tab" aria-selected="true" aria-label="Overview">Overview</button>
   <button role="tab" aria-selected="false" aria-label="About">About</button>
   <div role="region" aria-label="About this business"><div class="iP2t7d"><h2 class="iL3Qke">Payments</h2><ul class="ZQ6we">
@@ -147,6 +158,10 @@ export async function launch({ extensionDir, listings = 8 }) {
     if (url.pathname === '/maps/preview/place') {
       const hexFid = url.href.match(/0x[0-9a-f]+(?::|%3A)0x[0-9a-f]+/i)?.[0].replace(/%3A/i, ':');
       return res.end(`)]}'\n${JSON.stringify(hexFid ? placeData(hexFid) : [])}`);
+    }
+    if (url.pathname === '/search' && url.searchParams.get('tbm') === 'map') {
+      const city = (url.searchParams.get('q') ?? '').split(/ in | near /i)[1] ?? 'Miami, Florida';
+      return res.end(`)]}'\n${JSON.stringify([[null, [null, ...Array.from({ length: google.listings }, (_, i) => rankEntry(city, business(city, i + 1)))]]])}`);
     }
     if (url.pathname === '/search') {
       const q = url.searchParams.get('q') ?? '';
