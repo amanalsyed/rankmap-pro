@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Tooltip, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import Icon from '../components/Icon';
+import Shell, { PageMessage } from '../components/Shell';
 import { usePlanCapabilities } from '../hooks/usePlanCapabilities';
 import {
   cleanRankCheckAddress,
@@ -70,14 +72,17 @@ function createPinId(): string {
   return `pin-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-/** Red pin for the target business location. */
+/** White text on each of these stays readable. */
+const RANK_COLORS = { top: '#087450', middle: '#a55c00', low: '#b42318', checking: '#4f46e5' };
+
+/** Dark pin for the business itself, so it is not mistaken for a rank. */
 function businessPinIcon(): L.DivIcon {
   return L.divIcon({
     className: 'rank-pin rank-pin-business',
     iconSize: [26, 38],
     iconAnchor: [13, 38],
     html: `<svg width="26" height="38" viewBox="0 0 26 38" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M13 0C5.82 0 0 5.82 0 13c0 9.2 13 25 13 25s13-15.8 13-25c0-7.18-5.82-13-13-13z" fill="#ea4335"/>
+      <path d="M13 0C5.82 0 0 5.82 0 13c0 9.2 13 25 13 25s13-15.8 13-25c0-7.18-5.82-13-13-13z" fill="#17183a"/>
       <circle cx="13" cy="13" r="5" fill="#fff"/>
     </svg>`,
   });
@@ -94,10 +99,10 @@ function checkingPinIcon(): L.DivIcon {
 }
 
 function rankPinColor(rank: number | null, notFound: boolean): string {
-  if (notFound || rank === null) return '#ea4335';
-  if (rank <= 3) return '#34a853';
-  if (rank <= 10) return '#f9ab00';
-  return '#ea4335';
+  if (notFound || rank === null) return RANK_COLORS.low;
+  if (rank <= 3) return RANK_COLORS.top;
+  if (rank <= 10) return RANK_COLORS.middle;
+  return RANK_COLORS.low;
 }
 
 function rankPinLabel(rank: number | null, notFound: boolean, status: PinStatus): string {
@@ -118,12 +123,8 @@ function rankPinTooltip(pin: RankPin): string {
 
 /** Colored circle with the rank number, matching GMB Everywhere's check pins. */
 function rankBadgeIcon(pin: RankPin, selected: boolean): L.DivIcon {
-  const fill =
-    pin.status === 'checking' || pin.status === 'error'
-      ? pin.status === 'error'
-        ? '#ea4335'
-        : '#1a73e8'
-      : rankPinColor(pin.rank, pin.notFound);
+  // Pins still being checked use checkingPinIcon instead.
+  const fill = pin.status === 'error' ? RANK_COLORS.low : rankPinColor(pin.rank, pin.notFound);
   const label = rankPinLabel(pin.rank, pin.notFound, pin.status);
   const selectedClass = selected ? ' rank-badge-selected' : '';
   return L.divIcon({
@@ -259,7 +260,7 @@ function App() {
 
       const trimmedKeyword = keyword.trim();
       if (!trimmedKeyword) {
-        setPinLimitNotice('Enter a search keyword in Step 1 first.');
+        setPinLimitNotice('Enter a search first.');
         return false;
       }
 
@@ -311,7 +312,7 @@ function App() {
 
     const trimmedKeyword = keyword.trim();
     if (!trimmedKeyword) {
-      setPinLimitNotice('Enter a search keyword in Step 1 first.');
+      setPinLimitNotice('Enter a search first.');
       return;
     }
 
@@ -436,20 +437,13 @@ function App() {
       .catch(() => setLoadError(`Could not look up the location of “${name}”.`));
   }, []);
 
-  if (loadError) {
+  if (loadError || !businessData) {
     return (
-      <div className="rank-check-loading">
-        <p>{loadError}</p>
-      </div>
-    );
-  }
-
-  if (!businessData) {
-    return (
-      <div className="rank-check-loading">
-        <div className="spinner" />
-        <p>Finding this business on Google Maps…</p>
-      </div>
+      <Shell>
+        <PageMessage title={loadError ? 'Rank check could not start' : 'Finding this business on Google Maps…'}>
+          {loadError ? <p>{loadError}</p> : null}
+        </PageMessage>
+      </Shell>
     );
   }
 
@@ -462,259 +456,221 @@ function App() {
   // An average of only the good pins would look better than the real position.
   const notRanked = pins.filter((p) => p.status === 'done' && !p.error && p.rank === null).length;
 
+  const selectedIndex = pins.findIndex((p) => p.id === selectedPinId);
+
   return (
-    <div className="rank-check-container">
-      <header className="rank-check-header">
-        <div className="header-content">
-          <h1>
-            {businessData.name}
-            <span className="rank-check-title-suffix"> — Rank Check</span>
-          </h1>
-          {businessData.businessAge && <p className="business-age">{businessData.businessAge}</p>}
-          {businessData.address && <p className="business-address">{businessData.address}</p>}
-          <p className="header-tagline">
-            Drop multiple pins to see how this business ranks across different locations.
-          </p>
-        </div>
-      </header>
-
-      <div className="rank-check-body">
-        <div className="map-section">
-          <div className="map-controls">
-            <div className="step-header">
-              <span className="step-number">Step 1:</span>
-              <span className="step-text">Enter the search term you want to check the rank for.</span>
-            </div>
-            <div className="keyword-input-group">
-              <input
-                type="text"
-                id="keyword"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Plumber"
-                className="keyword-input"
-              />
-            </div>
-
-            <div className="step-header">
-              <span className="step-number">Step 2:</span>
-              <span className="step-text">
-                Click the map to add rank-check pins. Each pin shows the rank at that location.
-              </span>
-            </div>
-
-            <div className="map-toolbar">
-              <button type="button" className="map-toolbar-btn" onClick={handleGenerateGrid}>
-                Generate {GRID_SIZE}×{GRID_SIZE} grid
-              </button>
-              {pins.length > 0 && (
-                <button type="button" className="map-toolbar-btn map-toolbar-btn-muted" onClick={handleClearAll}>
-                  Clear all pins ({pins.length})
-                </button>
-              )}
-            </div>
-
-            {pinLimitNotice ? <p className="map-notice">{pinLimitNotice}</p> : null}
+    <Shell
+      fixed
+      side={
+        <div className="scan-form rank-form">
+          <div className="scan-subject">
+            <strong title={businessData.name}>{businessData.name}</strong>
+            {businessData.address ? <span title={businessData.address}>{businessData.address}</span> : null}
+            {businessData.businessAge ? <span>{businessData.businessAge}</span> : null}
           </div>
+          <label>
+            <span>Search to check</span>
+            <input
+              type="text"
+              id="keyword"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="Plumber"
+            />
+          </label>
+          <small>Then click the map. Each pin shows how the business ranks for someone searching there.</small>
+          <button type="button" className="find-button" onClick={handleGenerateGrid}>
+            <Icon name="grid" size={15} />
+            Check a {GRID_SIZE}×{GRID_SIZE} grid
+          </button>
+          {pinLimitNotice ? (
+            <p className="rank-notice" role="alert">
+              {pinLimitNotice}
+            </p>
+          ) : null}
+        </div>
+      }
+    >
+      <div className="rank-check">
+        <h1 className="sr-only">Rank check for {businessData.name}</h1>
+        <div className="rank-map">
+          <MapContainer
+            center={[businessData.latitude, businessData.longitude]}
+            zoom={13}
+            style={{ height: '100%', width: '100%' }}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
 
-          <div className="map-container">
-            <MapContainer
-              center={[businessData.latitude, businessData.longitude]}
-              zoom={13}
-              style={{ height: '100%', width: '100%' }}
-            >
-              <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
+            <Marker position={[businessData.latitude, businessData.longitude]} icon={businessPinIcon()}>
+              <Tooltip direction="top" offset={[0, -38]} className="rank-map-tooltip">
+                {businessData.name}
+              </Tooltip>
+            </Marker>
 
-              <Marker position={[businessData.latitude, businessData.longitude]} icon={businessPinIcon()}>
-                <Tooltip direction="top" offset={[0, -38]} className="rank-map-tooltip">
-                  {businessData.name}
-                </Tooltip>
+            {pins.map((pin) => (
+              <Marker
+                key={pin.id}
+                position={[pin.lat, pin.lng]}
+                icon={
+                  pin.status === 'checking'
+                    ? checkingPinIcon()
+                    : rankBadgeIcon(pin, pin.id === selectedPinId)
+                }
+                eventHandlers={{
+                  click: (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    setSelectedPinId(pin.id);
+                  },
+                }}
+              >
+                {pin.status !== 'checking' && (
+                  <Tooltip direction="top" offset={[0, -20]} className="rank-map-tooltip">
+                    {rankPinTooltip(pin)}
+                  </Tooltip>
+                )}
               </Marker>
+            ))}
 
-              {pins.map((pin) => (
-                <Marker
-                  key={pin.id}
-                  position={[pin.lat, pin.lng]}
-                  icon={
-                    pin.status === 'checking'
-                      ? checkingPinIcon()
-                      : rankBadgeIcon(pin, pin.id === selectedPinId)
-                  }
-                  eventHandlers={{
-                    click: (e) => {
-                      L.DomEvent.stopPropagation(e);
-                      setSelectedPinId(pin.id);
-                    },
-                  }}
-                >
-                  {pin.status !== 'checking' && (
-                    <Tooltip direction="top" offset={[0, -20]} className="rank-map-tooltip">
-                      {rankPinTooltip(pin)}
-                    </Tooltip>
-                  )}
-                </Marker>
-              ))}
+            <MapClickHandler onMapClick={handleMapClick} />
+          </MapContainer>
 
-              <MapClickHandler onMapClick={handleMapClick} />
-            </MapContainer>
-
-            {selectedPin && (
-              <div className="distance-badge">
-                Selected pin is {formatDistance(selectedPin.distance)} from the business
-              </div>
-            )}
-
-            {checkingCount > 0 && (
-              <div className="checking-badge">
-                Checking {checkingCount} pin{checkingCount === 1 ? '' : 's'}…
-              </div>
-            )}
-
-            <div className="map-legend">
-              <span className="legend-item">
-                <span className="legend-dot legend-dot-top3" /> Top 3
-              </span>
-              <span className="legend-item">
-                <span className="legend-dot legend-dot-mid" /> Rank 4–10
-              </span>
-              <span className="legend-item">
-                <span className="legend-dot legend-dot-low" /> Rank 11+ or not found
-              </span>
+          {checkingCount > 0 ? (
+            <div className="map-badge is-top" role="status">
+              Checking {checkingCount} {checkingCount === 1 ? 'pin' : 'pins'}…
             </div>
-          </div>
+          ) : selectedPin ? (
+            <div className="map-badge is-top">{formatDistance(selectedPin.distance)} from the business</div>
+          ) : null}
+
+          <ul className="map-badge map-legend">
+            <li>
+              <span style={{ background: RANK_COLORS.top }} /> Top 3
+            </li>
+            <li>
+              <span style={{ background: RANK_COLORS.middle }} /> 4 to 10
+            </li>
+            <li>
+              <span style={{ background: RANK_COLORS.low }} /> 11 or lower, or not found
+            </li>
+          </ul>
         </div>
 
-        <div className="results-section">
-          {pins.length === 0 && (
-            <div className="results-placeholder">
-              <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-              </svg>
-              <h3>Multi-pin rank check</h3>
+        <section className="rank-results" aria-label="Results">
+          {pins.length === 0 ? (
+            <div className="rank-empty">
+              <h2>Where does it rank?</h2>
               <p>
-                Click anywhere on the map to add pins and see where this business ranks for
-                {keyword ? ` “${keyword}”` : ' your keyword'} at each location. Use Generate grid
-                for a quick neighborhood scan.
+                Click anywhere on the map to see where this business ranks for
+                {keyword ? ` “${keyword}”` : ' your search'} at that spot. The grid checks the whole neighborhood
+                at once.
               </p>
             </div>
-          )}
-
-          {pins.length > 0 && (
-            <div className="results-content">
-              <div className="results-header">
-                <span className="rank-summary-pill">
-                  {pins.length} pin{pins.length === 1 ? '' : 's'}
-                  {avgRank ? ` · avg #${avgRank}${notRanked ? ' where found' : ''}` : ''}
-                  {notRanked ? ` · not in top 20 at ${notRanked}` : ''}
-                </span>
-                <button type="button" className="reset-btn" onClick={handleClearAll}>
+          ) : (
+            <>
+              <header>
+                <div>
+                  <h2>{avgRank ? `#${avgRank} on average` : `${pins.length} ${pins.length === 1 ? 'pin' : 'pins'}`}</h2>
+                  <p>
+                    {pins.length} {pins.length === 1 ? 'pin' : 'pins'}
+                    {avgRank && notRanked ? ', average where found' : ''}
+                    {notRanked ? `, not in the top 20 at ${notRanked}` : ''}
+                  </p>
+                </div>
+                <button type="button" className="button" onClick={handleClearAll}>
                   Clear all
                 </button>
-              </div>
+              </header>
 
-              <div className="pin-list">
+              <ul className="pin-list">
                 {pins.map((pin, index) => (
-                  <div
-                    key={pin.id}
-                    className={`pin-list-item ${pin.id === selectedPinId ? 'is-selected' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      className="pin-list-main"
-                      onClick={() => setSelectedPinId(pin.id)}
-                    >
+                  <li key={pin.id} className={pin.id === selectedPinId ? 'is-selected' : undefined}>
+                    <button type="button" className="pin-open" onClick={() => setSelectedPinId(pin.id)}>
                       <span
-                        className="pin-list-rank"
+                        className="pin-rank"
                         style={{
                           background:
                             pin.status === 'checking'
-                              ? '#1a73e8'
+                              ? RANK_COLORS.checking
                               : pin.status === 'error'
-                                ? '#ea4335'
+                                ? RANK_COLORS.low
                                 : rankPinColor(pin.rank, pin.notFound),
                         }}
                       >
-                        {formatRankSummary(pin.rank, pin.notFound, pin.status)}
+                        {rankPinLabel(pin.rank, pin.notFound, pin.status)}
                       </span>
-                      <span className="pin-list-meta">
-                        <strong>Pin {index + 1}</strong>
-                        <span>{formatDistance(pin.distance)}</span>
-                        {pin.cached && pin.status === 'done' ? (
-                          <span className="pin-list-cached">cached</span>
-                        ) : null}
+                      <span>
+                        <strong>
+                          Pin {index + 1}: {formatRankSummary(pin.rank, pin.notFound, pin.status)}
+                        </strong>
+                        <small>
+                          {formatDistance(pin.distance)}
+                          {pin.cached && pin.status === 'done' ? ', from a recent check' : ''}
+                        </small>
                       </span>
                     </button>
                     <button
                       type="button"
-                      className="pin-list-remove"
+                      className="icon-button"
                       aria-label={`Remove pin ${index + 1}`}
+                      title="Remove"
                       onClick={() => handleRemovePin(pin.id)}
                     >
-                      ×
+                      <Icon name="close" size={15} />
                     </button>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
 
-              {selectedPin && (
-                <div className="pin-detail">
-                  {selectedPin.error ? (
-                    <div className="rank-not-found pin-detail-message">
-                      <h4>Could not check rank</h4>
-                      <p>{selectedPin.error}</p>
-                    </div>
-                  ) : selectedPin.status === 'checking' ? (
-                    <div className="results-loading pin-detail-loading">
-                      <div className="spinner" />
-                      <p>Checking rank at pin {pins.findIndex((p) => p.id === selectedPin.id) + 1}…</p>
-                    </div>
-                  ) : selectedPin.notFound ? (
-                    <div className="rank-not-found pin-detail-message">
-                      <h4>Not in the top {selectedPin.totalResults || 20}</h4>
-                      <p>
-                        {businessData.name} did not appear in the {selectedPin.totalResults} results
-                        for “{selectedPin.keyword}” at this pin.
-                      </p>
-                    </div>
-                  ) : null}
+              <div className="pin-detail">
+                {!selectedPin ? (
+                  <p className="pin-message">Select a pin to see who ranks there.</p>
+                ) : selectedPin.error ? (
+                  <p className="notice is-error">{selectedPin.error}</p>
+                ) : selectedPin.status === 'checking' ? (
+                  <p className="pin-message">Checking the rank at pin {selectedIndex + 1}…</p>
+                ) : selectedPin.notFound ? (
+                  <p className="notice">
+                    {businessData.name} is not among the {selectedPin.totalResults} results for “
+                    {selectedPin.keyword}” at this pin.
+                  </p>
+                ) : null}
 
-                  {selectedPin.competitors.length > 0 && (
-                    <div className="competitors-list">
+                {selectedPin && selectedPin.competitors.length > 0 ? (
+                  <>
+                    <h3>
+                      Who ranks at pin {selectedIndex + 1} for “{selectedPin.keyword}”
+                    </h3>
+                    <ol>
                       {selectedPin.competitors.map((comp) => (
-                        <div
-                          key={`${selectedPin.id}-${comp.rank}-${comp.name}`}
-                          className={`competitor-item ${comp.isTarget ? 'is-target' : ''}`}
-                        >
-                          <div className="competitor-rank">{comp.rank}</div>
-                          <div className="competitor-info">
-                            <div className="competitor-name">{comp.name}</div>
-                            {comp.address && <div className="competitor-address">{comp.address}</div>}
-                            <div className="competitor-rating">
-                              {comp.rating !== null && <span>★ {comp.rating}</span>}
-                              {comp.reviewCount !== null && <span>{formatReviews(comp.reviewCount)}</span>}
-                              {comp.category && <span>{comp.category}</span>}
-                            </div>
+                        <li key={`${selectedPin.id}-${comp.rank}-${comp.name}`} className={comp.isTarget ? 'is-target' : undefined}>
+                          <span>{comp.rank}</span>
+                          <div>
+                            <strong>{comp.name}</strong>
+                            <small>
+                              {[
+                                comp.rating !== null ? `${comp.rating} stars` : null,
+                                formatReviews(comp.reviewCount),
+                                comp.category,
+                              ]
+                                .filter(Boolean)
+                                .join(', ')}
+                            </small>
+                            {comp.address ? <small>{comp.address}</small> : null}
                           </div>
-                        </div>
+                        </li>
                       ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {!selectedPin && pins.length > 0 && (
-                <div className="pin-detail-hint">
-                  Select a pin to see competitors at that location.
-                </div>
-              )}
-            </div>
+                    </ol>
+                  </>
+                ) : null}
+              </div>
+            </>
           )}
-        </div>
+        </section>
       </div>
-    </div>
+    </Shell>
   );
 }
 

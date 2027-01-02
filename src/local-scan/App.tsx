@@ -27,7 +27,8 @@ import {
 } from './profile-features';
 import { localScanHistoryUrl } from './open-local-scan';
 import { downloadLocalScanPdf } from './pdf-export';
-import { usePlanCapabilities } from '../hooks/usePlanCapabilities';
+import Icon from '../components/Icon';
+import Shell, { PageHeader, PageMessage } from '../components/Shell';
 import {
   emptyLocalScanBusiness,
   type LocalScanBusiness,
@@ -108,9 +109,9 @@ function normalizeSession(raw: LocalScanSession): LocalScanSession {
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="local-scan-stat">
-      <div className="local-scan-stat-label">{label}</div>
-      <div className="local-scan-stat-value">{value}</div>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
@@ -118,9 +119,9 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 function DeepOnlyNotice({ mode }: { mode: LocalScanSession['mode'] }) {
   if (mode === 'deep') return null;
   return (
-    <p className="local-scan-deep-notice">
-      This section needs a <strong>Deep Scan</strong> from Google Maps. Quick Scan only reads
-      listing cards and bulk category data.
+    <p className="notice local-scan-section-gap">
+      This section needs a Deep Scan from Google Maps. A Quick Scan only reads the listing cards and
+      categories.
     </p>
   );
 }
@@ -131,7 +132,7 @@ function CopyButton({ label, text }: { label: string; text: string }) {
   return (
     <button
       type="button"
-      className="btn-secondary local-scan-copy-btn"
+      className="button"
       onClick={() => {
         void navigator.clipboard.writeText(text).then(() => {
           setCopied(true);
@@ -147,7 +148,7 @@ function CopyButton({ label, text }: { label: string; text: string }) {
 function OverviewTab({ businesses }: { businesses: LocalScanBusiness[] }) {
   return (
     <div className="local-scan-table-wrap">
-      <table className="local-scan-table">
+      <table className="data-table">
         <thead>
           <tr>
             <th>#</th>
@@ -165,7 +166,7 @@ function OverviewTab({ businesses }: { businesses: LocalScanBusiness[] }) {
             <tr key={business.placeId}>
               <td className="local-scan-rank">{business.rank}</td>
               <td>
-                <div>{business.name}</div>
+                <strong>{business.name}</strong>
                 {business.mapsUrl ? (
                   <a
                     className="local-scan-link"
@@ -180,8 +181,10 @@ function OverviewTab({ businesses }: { businesses: LocalScanBusiness[] }) {
               <td>{business.primaryCategory || '—'}</td>
               <td>{business.rating ?? '—'}</td>
               <td>{business.reviewCount ?? '—'}</td>
-              <td className={business.hasWebsite ? 'website-yes' : 'website-no'}>
-                {business.hasWebsite ? 'Yes' : 'No'}
+              <td>
+                <span className={`tag ${business.hasWebsite ? 'is-good' : 'is-danger'}`}>
+                  {business.hasWebsite ? 'Yes' : 'No'}
+                </span>
               </td>
               <td>{business.gbpScore ?? '—'}</td>
               <td>{formatDistanceKm(business.distanceKm)}</td>
@@ -198,15 +201,15 @@ function ReviewsTab({ businesses }: { businesses: LocalScanBusiness[] }) {
 
   return (
     <>
-      <div className="local-scan-stats">
+      <dl className="stats local-scan-section-gap">
         <StatCard label="Avg rating" value={stats.avgRating ?? '—'} />
         <StatCard label="Avg reviews" value={stats.avgReviews ?? '—'} />
         <StatCard label="Highest reviews" value={stats.maxReviews ?? '—'} />
         <StatCard label="Lowest reviews" value={stats.minReviews ?? '—'} />
-      </div>
+      </dl>
 
       <div className="local-scan-table-wrap">
-        <table className="local-scan-table">
+        <table className="data-table">
           <thead>
             <tr>
               <th>#</th>
@@ -255,7 +258,7 @@ function LocationTab({
 
   return (
     <>
-      <div className="local-scan-stats">
+      <dl className="stats local-scan-section-gap">
         <StatCard
           label="Search center"
           value={
@@ -276,7 +279,7 @@ function LocationTab({
               : '—'
           }
         />
-      </div>
+      </dl>
 
       <div className="local-scan-location-layout">
         <div className="local-scan-location-map-col">
@@ -366,10 +369,10 @@ function ServicesTab({
   return (
     <>
       <DeepOnlyNotice mode={mode} />
-      <div className="local-scan-stats">
+      <dl className="stats local-scan-section-gap">
         <StatCard label="Unique services" value={freq.length} />
         <StatCard label="Profiles scraped" value={deepCount} />
-      </div>
+      </dl>
 
       {allServices.length > 0 ? (
         <div className="local-scan-actions local-scan-section-gap">
@@ -380,7 +383,8 @@ function ServicesTab({
       {freq.length > 0 ? (
         <>
           <FrequencyChart title="Service frequency" items={freq} />
-          <div className="local-scan-chip-list local-scan-section-gap">            {freq.map((item) => (
+          <div className="local-scan-chip-list local-scan-section-gap">
+            {freq.map((item) => (
               <span key={item.name} className="local-scan-chip">
                 {item.name} <strong>{item.count}</strong> ({item.share}%)
               </span>
@@ -390,7 +394,7 @@ function ServicesTab({
       ) : null}
 
       <div className="local-scan-table-wrap">
-        <table className="local-scan-table">
+        <table className="data-table">
           <thead>
             <tr>
               <th>#</th>
@@ -429,9 +433,9 @@ function AttributesTab({
   return (
     <>
       <DeepOnlyNotice mode={mode} />
-      <div className="local-scan-stats">
+      <dl className="stats local-scan-section-gap">
         <StatCard label="Unique attributes" value={freq.length} />
-      </div>
+      </dl>
 
       {allAttributes.length > 0 ? (
         <div className="local-scan-actions local-scan-section-gap">
@@ -442,7 +446,8 @@ function AttributesTab({
       {freq.length > 0 ? (
         <>
           <FrequencyChart title="Attribute frequency" items={freq} />
-          <div className="local-scan-chip-list local-scan-section-gap">            {freq.map((item) => (
+          <div className="local-scan-chip-list local-scan-section-gap">
+            {freq.map((item) => (
               <span key={item.name} className="local-scan-chip">
                 {item.name} <strong>{item.count}</strong> ({item.share}%)
               </span>
@@ -452,7 +457,7 @@ function AttributesTab({
       ) : null}
 
       <div className="local-scan-table-wrap">
-        <table className="local-scan-table">
+        <table className="data-table">
           <thead>
             <tr>
               <th>#</th>
@@ -485,10 +490,11 @@ function MiscStatCard({
   share: number;
 }) {
   return (
-    <div className="local-scan-misc-stat">
-      <div className="local-scan-misc-stat-value">{count}</div>
-      <div className="local-scan-misc-stat-label">{label}</div>
-      <div className="local-scan-misc-stat-share">{share.toFixed(1)}%</div>
+    <div>
+      <dt>{label}</dt>
+      <dd>
+        {count} <small>{share.toFixed(1)}%</small>
+      </dd>
     </div>
   );
 }
@@ -514,18 +520,18 @@ function MiscTab({
         </p>
       ) : null}
 
-      <div className="local-scan-misc-stats">
+      <dl className="stats local-scan-section-gap">
         {stats.map((stat) => (
           <MiscStatCard key={stat.id} count={stat.count} label={stat.label} share={stat.share} />
         ))}
-      </div>
+      </dl>
 
       <ProfileFeaturesChart points={chartPoints} />
 
       <div className="local-scan-misc-expand">
         <button
           type="button"
-          className="btn-secondary local-scan-misc-expand-btn"
+          className="button"
           onClick={() => setShowAllFields((open) => !open)}
         >
           {showAllFields ? 'Hide all profile fields' : 'Show all profile fields'}
@@ -534,7 +540,7 @@ function MiscTab({
 
       {showAllFields ? (
         <div className="local-scan-table-wrap local-scan-misc-wrap local-scan-section-gap">
-          <table className="local-scan-table local-scan-misc-table">
+          <table className="data-table local-scan-misc-table">
             <thead>
               <tr>
                 <th>Field</th>
@@ -584,13 +590,13 @@ function CompareTab({
 
   return (
     <>
-      <div className="local-scan-compare-picker">
-        <label>
-          Compare with
+      <div className="compare-picker">
+        <label className="field">
+          <span>Compare with</span>
           <select value={otherId} onChange={(e) => setOtherId(e.target.value)}>
             {others.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.context.keyword} · {formatDate(s.createdAt)}
+                {s.context.keyword}, {formatDate(s.createdAt)}
               </option>
             ))}
           </select>
@@ -598,7 +604,7 @@ function CompareTab({
       </div>
       {comparison ? (
         <>
-          <div className="local-scan-stats">
+          <dl className="stats local-scan-section-gap">
             <StatCard label="Shared listings" value={comparison.sharedNames.length} />
             <StatCard label="Only in this scan" value={comparison.onlyInA.length} />
             <StatCard label="Only in other scan" value={comparison.onlyInB.length} />
@@ -610,10 +616,10 @@ function CompareTab({
                   : '—'
               }
             />
-          </div>
+      </dl>
           {comparison.rankChanges.length ? (
             <div className="local-scan-table-wrap">
-              <table className="local-scan-table">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th>Business</th>
@@ -660,7 +666,7 @@ function Search3PackTab({
         rankings with organic local results.
       </p>
       <div className="local-scan-actions local-scan-section-gap">
-        <button type="button" className="btn-secondary" onClick={onRefresh} disabled={loading}>
+        <button type="button" className="button" onClick={onRefresh} disabled={loading}>
           {loading ? 'Fetching…' : 'Refresh 3-pack'}
         </button>
       </div>
@@ -668,7 +674,7 @@ function Search3PackTab({
         <p className="local-scan-meta">No Search 3-pack data yet. Click refresh to fetch it.</p>
       ) : (
         <div className="local-scan-table-wrap">
-          <table className="local-scan-table">
+          <table className="data-table">
             <thead>
               <tr>
                 <th>Search rank</th>
@@ -712,7 +718,6 @@ export default function App() {
 }
 
 function ReportApp() {
-  const { plan } = usePlanCapabilities();
   const [session, setSession] = useState<LocalScanSession | null>(null);
   const [fullSession, setFullSession] = useState<LocalScanSession | null>(null);
   const [deepOnlyView, setDeepOnlyView] = useState(false);
@@ -787,12 +792,22 @@ function ReportApp() {
     { id: 'attributes', label: 'Attributes', deep: true },
     { id: 'misc', label: 'Misc' },
   ];
-  if (loading) {
-    return <div className="local-scan-page local-scan-loading">Loading Local Scan…</div>;
-  }
 
-  if (error || !session) {
-    return <div className="local-scan-page local-scan-error">{error || 'Session not found.'}</div>;
+  if (loading || error || !session) {
+    return (
+      <Shell active="local-scan">
+        <PageMessage title={loading ? 'Loading Local Scan…' : 'This Local Scan could not be opened'}>
+          {loading ? null : (
+            <>
+              <p>{error || 'Session not found.'}</p>
+              <a className="button is-primary" href={localScanHistoryUrl()}>
+                See all Local Scans
+              </a>
+            </>
+          )}
+        </PageMessage>
+      </Shell>
+    );
   }
 
   const modeLabel = session.mode === 'deep' ? 'Deep scan' : 'Quick scan';
@@ -812,93 +827,75 @@ function ReportApp() {
   };
 
   return (
-    <div className="local-scan-page">
+    <Shell
+      active="local-scan"
+      side={
+        <>
+          <h2>In this report</h2>
+          <div className="rail-links" role="group" aria-label="Report sections">
+            {tabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={tab === item.id ? 'true' : undefined}
+                title={item.deep && session.mode !== 'deep' ? 'Needs a Deep Scan' : undefined}
+                onClick={() => setTab(item.id)}
+              >
+                {item.label}
+                {item.deep && session.mode !== 'deep' ? <Icon name="lock" size={13} /> : null}
+              </button>
+            ))}
+          </div>
+        </>
+      }
+    >
+      <PageHeader
+        title={session.context.keyword}
+        subtitle={
+          <>
+            {modeLabel}, {session.businesses.length} businesses
+            {session.mode === 'deep' ? `, ${deepScrapedCount} read in full` : ''}, {formatDate(session.createdAt)}
+            {session.fromCache ? ', from a recent scan' : ''}
+          </>
+        }
+        actions={
+          <>
+            {session.context.mapsUrl ? (
+              <a className="button" href={session.context.mapsUrl} target="_blank" rel="noreferrer">
+                <Icon name="pin" size={15} />
+                Open in Maps
+              </a>
+            ) : null}
+            <button type="button" className="button" onClick={() => downloadLocalScanJson(session)}>
+              Export JSON
+            </button>
+            <button type="button" className="button" onClick={() => downloadLocalScanPdf(session)}>
+              Export PDF
+            </button>
+            <button type="button" className="button is-primary" onClick={() => downloadLocalScanCsv(session)}>
+              <Icon name="download" size={15} />
+              Export CSV
+            </button>
+          </>
+        }
+      />
+
       {deepOnlyView && skippedQuickCount > 0 ? (
-        <div
-          className="local-scan-deep-notice"
-          style={{
-            margin: '0 0 16px',
-            padding: '12px 16px',
-            background: '#fff3cd',
-            border: '1px solid #ffc107',
-            borderRadius: '8px',
-            color: '#856404',
-          }}
-        >
-          Showing <strong>{session.businesses.length}</strong> deep-scanned profile
-          {session.businesses.length === 1 ? '' : 's'}.{' '}
-          <strong>{skippedQuickCount}</strong> other listing
-          {skippedQuickCount === 1 ? '' : 's'} used quick-scan data only (free plan limit).{' '}
+        <p className="notice local-scan-section-gap">
+          <span>
+            Showing the {session.businesses.length}{' '}
+            {session.businesses.length === 1 ? 'profile' : 'profiles'} read in full. The other{' '}
+            {skippedQuickCount} only {skippedQuickCount === 1 ? 'has' : 'have'} quick-scan data, because of the
+            free plan limit.
+          </span>
           <button type="button" className="btn-link" onClick={showFullReport}>
             View all {fullSession?.businesses.length} listings
           </button>
-        </div>
+        </p>
       ) : null}
-      <header className="local-scan-header">
-        <div>
-          <h1>
-            Local Scan
-            <span className={`local-scan-badge${session.mode === 'deep' ? ' is-deep' : ''}`}>
-              {modeLabel}
-            </span>
-          </h1>
-          <p className="local-scan-meta">
-            {session.context.keyword} · {session.businesses.length} businesses
-            {session.mode === 'deep'
-              ? ` · ${deepScrapedCount} fully scraped`
-              : ''}{' '}
-            · {formatDate(session.createdAt)}
-            {session.fromCache ? (
-              <>
-                {' '}
-                <span className="local-scan-badge">Cached</span>
-              </>
-            ) : null}
-          </p>
-        </div>
-        <div className="local-scan-actions">
-          <button type="button" className="btn-secondary" onClick={() => downloadLocalScanCsv(session)}>
-            Export CSV
-          </button>
-          <button type="button" className="btn-secondary" onClick={() => downloadLocalScanJson(session)}>
-            Export JSON
-          </button>
-          <button type="button" className="btn-secondary" onClick={() => downloadLocalScanPdf(session)}>
-            Export PDF
-          </button>
-          {plan !== 'free' ? (
-            <a className="btn-secondary" href={localScanHistoryUrl()}>
-              History
-            </a>
-          ) : null}
-          {session.context.mapsUrl ? (
-            <a
-              className="btn-secondary"
-              href={session.context.mapsUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open Maps search
-            </a>
-          ) : null}
-        </div>      </header>
 
-      <div className="local-scan-tabs">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`local-scan-tab${tab === item.id ? ' is-active' : ''}${
-              item.deep && session.mode !== 'deep' ? ' is-muted' : ''
-            }`}
-            onClick={() => setTab(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      <section className="local-scan-panel">
+      <section aria-label={tabs.find((item) => item.id === tab)?.label}>
+        <h2 className="local-scan-title">{tabs.find((item) => item.id === tab)?.label}</h2>
         {tab === 'overview' ? <OverviewTab businesses={session.businesses} /> : null}
         {tab === 'categories' ? <CategoriesTab businesses={session.businesses} /> : null}
         {tab === 'reviews' ? <ReviewsTab businesses={session.businesses} /> : null}
@@ -923,6 +920,7 @@ function ReportApp() {
         {tab === 'search3pack' ? (
           <Search3PackTab session={session} onRefresh={refresh3Pack} loading={fetching3Pack} />
         ) : null}
-      </section>    </div>
+      </section>
+    </Shell>
   );
 }

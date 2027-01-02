@@ -21,10 +21,10 @@ function HoursStatCard({
   hint?: string;
 }) {
   return (
-    <div className="local-scan-hours-stat">
-      <div className="local-scan-hours-stat-value">{value}</div>
-      <div className="local-scan-hours-stat-label">{label}</div>
-      {hint ? <div className="local-scan-hours-stat-hint">{hint}</div> : null}
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+      {hint ? <dd className="stat-hint">{hint}</dd> : null}
     </div>
   );
 }
@@ -35,7 +35,7 @@ function CopyButton({ label, text }: { label: string; text: string }) {
   return (
     <button
       type="button"
-      className="btn-secondary local-scan-hours-copy-btn"
+      className="button"
       onClick={() => {
         void navigator.clipboard.writeText(text).then(() => {
           setCopied(true);
@@ -81,7 +81,8 @@ export default function HoursTab({
           <button
             key={option.key}
             type="button"
-            className={`local-scan-hours-day-tab${dayKey === option.key ? ' is-active' : ''}`}
+            className="chip"
+            aria-pressed={dayKey === option.key}
             onClick={() => setDayKey(option.key)}
           >
             {option.label}
@@ -89,7 +90,7 @@ export default function HoursTab({
         ))}
       </div>
 
-      <div className="local-scan-hours-stats">
+      <dl className="stats local-scan-section-gap">
         <HoursStatCard value={dayAnalytics.summary.withTiming} label="Business with Timing" />
         <HoursStatCard value={dayAnalytics.summary.noTiming} label="Businesses with no timing" />
         <HoursStatCard value={dayAnalytics.summary.open24Count} label="24 Hour Operations" />
@@ -105,17 +106,17 @@ export default function HoursTab({
           label="Latest Closing"
           hint="Excludes 24/7 businesses"
         />
-      </div>
+      </dl>
 
-      <div className="local-scan-hours-layout">
-        <div className="local-scan-hours-charts-col">
+      <div className="local-scan-split">
+        <div className="local-scan-col">
           <HoursDistributionChart data={dayAnalytics.hourlyDistribution} />
           <HoursComparisonChart data={dayAnalytics.comparisonPoints} />
         </div>
 
-        <div className="local-scan-hours-lists-col">
-          <section className="local-scan-hours-panel">
-            <div className="local-scan-hours-panel-header">
+        <div className="local-scan-col">
+          <section className="local-scan-list-panel">
+            <div className="local-scan-list-header">
               <h3 className="local-scan-subheading">Businesses</h3>
               <CopyButton label="Copy all" text={businessCopyText} />
             </div>
@@ -136,8 +137,8 @@ export default function HoursTab({
             </div>
           </section>
 
-          <section className="local-scan-hours-panel">
-            <div className="local-scan-hours-panel-header">
+          <section className="local-scan-list-panel">
+            <div className="local-scan-list-header">
               <h3 className="local-scan-subheading">Hours Pattern</h3>
               <CopyButton label="Copy all" text={patternCopyText} />
             </div>

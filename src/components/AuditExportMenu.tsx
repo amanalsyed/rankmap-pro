@@ -31,12 +31,14 @@ export default function AuditExportMenu({
       return;
     }
     const rect = triggerRef.current.getBoundingClientRect();
+    // Near the bottom edge (the popup's lead details) the menu opens upwards.
+    const below = window.innerHeight - rect.bottom > 260 || rect.top < 260;
     setMenuStyle({
       position: 'fixed',
-      top: rect.bottom + 6,
-      left: rect.left,
+      ...(below ? { top: rect.bottom + 6 } : { top: 'auto', bottom: window.innerHeight - rect.top + 6 }),
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - 248)),
       right: 'auto',
-      minWidth: 220,
+      width: 240,
     });
   }, [compact]);
 

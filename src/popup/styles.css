@@ -1,143 +1,273 @@
+/* The size we ask for. Chrome allows up to 800 x 600, and gives less on a small screen. */
 html,
-body,
-#root {
-  width: 720px;
-  min-width: 720px;
-  max-width: 720px;
+body {
+  width: 780px;
+  height: 600px;
+  overflow: hidden;
 }
 
-.app {
-  width: 720px;
-  padding: 20px 22px 24px;
+.popup {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  background: #fff;
 }
 
-.popup-header {
-  align-items: center;
+/* Left panel */
+
+.popup > aside {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 256px;
+  padding: 18px;
+  background: var(--rail);
+  color: #fff;
 }
 
-.popup-header .header-copy {
+.popup nav {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.popup nav button {
+  display: inline-flex;
   flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--rail-button);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.popup nav button {
+  border-color: var(--rail-line);
+  background: transparent;
+}
+
+.popup nav .is-icon {
+  flex: none;
+  width: 40px;
+}
+
+.popup nav button:hover {
+  background: var(--rail-line);
+}
+
+.mode-switch {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--rail-raised);
+}
+
+.mode-switch button {
+  flex: 1;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c6c8e2;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.mode-switch button[aria-pressed='true'] {
+  background: #fff;
+  color: #2f2a9d;
+}
+
+/* Right side */
+
+.popup > main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   min-width: 0;
 }
 
-.header-actions {
+.welcome {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-left: auto;
-  flex: none;
-  max-width: 52%;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 44px;
 }
 
-.popup-auth-btn {
-  max-width: 120px;
+.welcome h2 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.welcome > p {
+  margin: 12px 0 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.welcome section {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.welcome section header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.welcome h3 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.welcome li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: 14px;
+  text-align: left;
+}
+
+.welcome li button:hover {
+  color: var(--brand-hover);
+}
+
+.welcome li span {
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.controls {
-  margin-top: 16px;
-  display: grid;
-  gap: 14px;
+.welcome li small {
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.form-grid .field-wide {
-  grid-column: 1 / -1;
-}
-
-/* Primary scan button gets its own full-width row */
-.action-row-primary {
-  display: grid;
-  grid-template-columns: 1fr;
+.leads-header {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  padding: 16px 20px 12px;
 }
 
-.action-row-primary .btn-primary {
-  width: 100%;
-  flex: none;
+.leads-header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.leads-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.leads-header p {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.action-row-controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: 8px;
+.lead-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  scrollbar-width: thin;
 }
 
-.action-row-controls .btn-pause,
-.action-row-controls .btn-resume,
-.action-row-controls .btn-stop {
-  width: 100%;
+.lead-scroll.has-sheet {
+  padding-bottom: 340px;
+  scroll-padding-bottom: 340px;
 }
 
-.action-row-secondary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.action-row-secondary .btn-secondary {
-  width: 100%;
-}
-
-.table-wrap {
-  max-height: 300px;
-}
-
-.scan-mode-toggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.scan-mode-toggle button {
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+.leads-empty {
+  padding: 56px 40px;
   color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
 }
 
-.scan-mode-toggle button.active {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand);
+.lead-scroll li {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 73px;
 }
 
-.scan-mode-toggle button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.cities-textarea {
+.lead-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   width: 100%;
-  min-height: 88px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  font-family: inherit;
-  font-size: 13px;
-  resize: vertical;
-  background: var(--bg-elevated);
+  padding: 13px 20px;
+  border: 0;
+  border-bottom: 1px solid #eeeff5;
+  background: #fff;
+  text-align: left;
 }
 
-.field-hint {
+.lead-row:hover,
+.lead-row[aria-expanded='true'] {
+  background: #f5f5ff;
+}
+
+.lead-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.lead-row > .icon {
+  color: #8a8da3;
+}
+
+.lead-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.lead-text > * {
   display: block;
-  margin-top: 6px;
-  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lead-text strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.lead-text span {
+  margin-top: 3px;
   color: var(--text-muted);
-  line-height: 1.4;
+  font-size: 12.5px;
+}
+
+.lead-contacts {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  color: var(--brand);
 }

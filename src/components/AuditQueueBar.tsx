@@ -12,14 +12,12 @@ function QueueItemRow({
 }) {
   if (item.status === 'done') {
     return (
-      <li className="audit-queue-item audit-queue-item-done">
-        <div className="audit-queue-item-main">
-          <span className="audit-queue-name">{item.name}</span>
-          <span className="audit-queue-meta">
-            Done{typeof item.score === 'number' ? ` · ${item.score}/100` : ''}
-          </span>
+      <li className="audit-queue-item">
+        <div>
+          <strong>{item.name}</strong>
+          <small>{typeof item.score === 'number' ? `Audit ${item.score}/100` : 'Done'}</small>
         </div>
-        <button type="button" className="btn-secondary audit-queue-open-btn" onClick={onOpenReport}>
+        <button type="button" className="btn-link" onClick={onOpenReport}>
           Open report
         </button>
       </li>
@@ -28,76 +26,63 @@ function QueueItemRow({
 
   if (item.status === 'error') {
     return (
-      <li className="audit-queue-item audit-queue-item-error">
-        <div className="audit-queue-item-main">
-          <span className="audit-queue-name">{item.name}</span>
-          <span className="audit-queue-meta">Audit failed</span>
+      <li className="audit-queue-item">
+        <div>
+          <strong>{item.name}</strong>
+          <small>Audit failed</small>
         </div>
       </li>
     );
   }
 
   return (
-    <li className={`audit-queue-item audit-queue-item-${item.status}`}>
-      <div className="audit-queue-item-main">
-        <span className="audit-queue-name">{item.name}</span>
-        <span className="audit-queue-meta">
-          {item.status === 'running' ? 'Auditing now…' : 'Waiting in queue'}
-        </span>
+    <li className="audit-queue-item">
+      <div>
+        <strong>{item.name}</strong>
+        <small>{item.status === 'running' ? 'Auditing now' : 'Waiting its turn'}</small>
       </div>
       {item.status === 'queued' ? (
-        <label className="audit-queue-open-toggle" title="Open the report automatically when this audit finishes">
+        <label title="Open the report automatically when this audit finishes">
           <input
             type="checkbox"
             checked={item.openWhenDone}
             onChange={(e) => onToggleOpen(e.target.checked)}
           />
-          <span>Open when done</span>
+          Open when done
         </label>
       ) : null}
     </li>
   );
 }
 
-export default function AuditQueueBar({ compact = false }: { compact?: boolean }) {
+export default function AuditQueueBar() {
   const { queue, setOpenWhenDone, openReport } = useAuditQueue();
 
   if (queue.items.length === 0) return null;
 
   const headline = queue.running
     ? queue.remainingCount > 0
-      ? `Auditing ${queue.running.name} · ${queue.remainingCount} remaining`
+      ? `Auditing ${queue.running.name}, ${queue.remainingCount} remaining`
       : `Auditing ${queue.running.name}`
     : queue.queuedCount > 0
-      ? `${queue.queuedCount} audit${queue.queuedCount === 1 ? '' : 's'} queued`
+      ? `${queue.queuedCount} audit${queue.queuedCount === 1 ? '' : 's'} waiting`
       : 'Recent audits';
 
-  const visibleItems = queue.items.filter(
-    (item) => item.status === 'queued' || item.status === 'running' || item.status === 'done'
-  );
-
-  if (visibleItems.length === 0) return null;
-
   return (
-    <section className={`audit-queue-bar${compact ? ' audit-queue-bar-compact' : ''}`}>
+    <section className="audit-queue-bar" aria-label="Audits">
       <div className="audit-queue-header">
         <strong>{headline}</strong>
-        {queue.remainingCount > 0 ? (
-          <span className="audit-queue-pill">{queue.remainingCount} remaining</span>
-        ) : null}
       </div>
-      {!compact ? (
-        <ul className="audit-queue-list">
-          {visibleItems.map((item) => (
-            <QueueItemRow
-              key={`${item.kind}-${item.key}`}
-              item={item}
-              onToggleOpen={(open) => void setOpenWhenDone(item.key, item.kind, open)}
-              onOpenReport={() => void openReport(item.key, item.kind)}
-            />
-          ))}
-        </ul>
-      ) : null}
+      <ul className="audit-queue-list">
+        {queue.items.map((item) => (
+          <QueueItemRow
+            key={`${item.kind}-${item.key}`}
+            item={item}
+            onToggleOpen={(open) => void setOpenWhenDone(item.key, item.kind, open)}
+            onOpenReport={() => void openReport(item.key, item.kind)}
+          />
+        ))}
+      </ul>
     </section>
   );
 }

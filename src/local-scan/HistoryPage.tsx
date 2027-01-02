@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import FreePlanNotice from '../components/FreePlanNotice';
+import Icon from '../components/Icon';
+import Shell, { PageHeader, PageMessage } from '../components/Shell';
 import { compareLocalScanSessions } from './compare';
 import { localScanPageUrl } from './open-local-scan';
 import type { LocalScanSession } from './types';
@@ -16,23 +19,17 @@ function formatDate(iso: string): string {
 
 function sessionLabel(session: LocalScanSession): string {
   const mode = session.mode === 'deep' ? 'Deep' : 'Quick';
-  return `${session.context.keyword} · ${mode} · ${session.businesses.length} listings · ${formatDate(session.createdAt)}`;
+  return `${session.context.keyword}, ${mode}, ${session.businesses.length} listings, ${formatDate(session.createdAt)}`;
 }
 
 export default function HistoryPage() {
-  const { plan } = usePlanCapabilities();
+  const { plan, loading: planLoading } = usePlanCapabilities();
   const [sessions, setSessions] = useState<LocalScanSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [idA, setIdA] = useState('');
   const [idB, setIdB] = useState('');
 
   const load = () => {
-    if (plan === 'free') {
-      setSessions([]);
-      setLoading(false);
-      return;
-    }
-
     chrome.runtime
       .sendMessage({ type: 'LIST_LOCAL_SCANS' })
       .then((res: { sessions?: LocalScanSession[] }) => {
@@ -45,8 +42,8 @@ export default function HistoryPage() {
   };
 
   useEffect(() => {
-    load();
-  }, [plan]);
+    if (!planLoading && plan !== 'free') load();
+  }, [plan, planLoading]);
 
   const comparison = useMemo(() => {
     const a = sessions.find((s) => s.id === idA);
@@ -55,107 +52,132 @@ export default function HistoryPage() {
     return compareLocalScanSessions(a, b);
   }, [sessions, idA, idB]);
 
-  if (loading) {
-    return <div className="local-scan-page local-scan-loading">Loading Local Scan history…</div>;
-  }
-
-  if (plan === 'free') {
+  if (!planLoading && plan === 'free') {
     return (
-      <div className="local-scan-page">
-        <header className="local-scan-header">
-          <div>
-            <h1>Local Scan History</h1>
-            <p className="local-scan-meta">
-              Local Scan history is not available on the free plan. Reports are temporary and cleared
-              when you close your browser.
-            </p>
-          </div>
-        </header>
-        <section className="local-scan-panel local-scan-section-gap">
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => {
-              void chrome.runtime.sendMessage({ type: 'OPEN_SETTINGS', tab: 'account' });
-            }}
-          >
-            Upgrade to Lifetime
-          </button>
-        </section>
-      </div>
+      <Shell active="local-scan">
+        <FreePlanNotice title="Local Scans are not saved on the free plan" />
+      </Shell>
     );
   }
 
-  return (
-    <div className="local-scan-page">
-      <header className="local-scan-header">
-        <div>
-          <h1>Local Scan History</h1>
-          <p className="local-scan-meta">
-            Reopen past competitive scans, compare runs, and export saved reports.
-          </p>
-        </div>
-        <div className="local-scan-actions">
-          <a className="btn-secondary" href={chrome.runtime.getURL('src/results/index.html')}>
-            Results
-          </a>
-        </div>
-      </header>
+  if (loading) {
+    return (
+      <Shell active="local-scan">
+        <PageMessage title="Loading Local Scans…" />
+      </Shell>
+    );
+  }
 
-      <section className="local-scan-panel local-scan-section-gap">
-        <h2 className="local-scan-subheading">Compare scans</h2>
+  const stats = comparison
+    ? [
+        ['First scan', `${comparison.statsA.businessCount} listings`, comparison.statsA.avgRating],
+        ['Second scan', `${comparison.statsB.businessCount} listings`, comparison.statsB.avgRating],
+      ]
+    : [];
+
+  return (
+    <Shell active="local-scan">
+      <PageHeader
+        title="Local Scans"
+        subtitle="Who ranks for a search on Google Maps, and why. Start one with Quick Scan or Deep Scan above the Maps results."
+      />
+
+      <section className="section">
+        <h2>Saved scans</h2>
+        {sessions.length === 0 ? (
+          <p className="empty-note">
+            No Local Scans saved yet. Search on Google Maps and use Quick Scan or Deep Scan above the results.
+          </p>
+        ) : (
+          <div className="rows">
+            {sessions.map((session) => (
+              <div key={session.id} className="row">
+                <span className="count-tile" aria-hidden="true">
+                  {session.businesses.length}
+                </span>
+                <div className="row-text">
+                  <strong>{session.context.keyword}</strong>
+                  <small>
+                    {session.businesses.length} listings, {formatDate(session.createdAt)}
+                    {session.fromCache ? ', from a recent scan' : ''}
+                  </small>
+                </div>
+                <span className={`tag${session.mode === 'deep' ? '' : ' is-quiet'}`}>
+                  {session.mode === 'deep' ? 'Deep' : 'Quick'}
+                </span>
+                <a className="button" href={localScanPageUrl(session.id)}>
+                  Open
+                </a>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={`Delete ${session.context.keyword}`}
+                  title="Delete"
+                  onClick={() => {
+                    if (window.confirm('Delete this Local Scan?')) {
+                      void chrome.runtime
+                        .sendMessage({ type: 'DELETE_LOCAL_SCAN', sessionId: session.id })
+                        .then(() => load());
+                    }
+                  }}
+                >
+                  <Icon name="trash" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="section">
+        <h2>Compare two scans</h2>
         {sessions.length < 2 ? (
-          <p className="local-scan-meta">Run at least two Local Scans to compare them.</p>
+          <p className="empty-note">Run at least two Local Scans to compare them.</p>
         ) : (
           <>
-            <div className="local-scan-compare-picker">
-              <label>
-                First scan
-                <select value={idA} onChange={(e) => setIdA(e.target.value)}>
-                  {sessions.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {sessionLabel(s)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Second scan
-                <select value={idB} onChange={(e) => setIdB(e.target.value)}>
-                  {sessions.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {sessionLabel(s)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div className="compare-picker">
+              {(
+                [
+                  ['First scan', idA, setIdA],
+                  ['Second scan', idB, setIdB],
+                ] as const
+              ).map(([label, value, onChange]) => (
+                <label key={label} className="field">
+                  <span>{label}</span>
+                  <select value={value} onChange={(e) => onChange(e.target.value)}>
+                    {sessions.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {sessionLabel(s)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
             </div>
             {comparison ? (
               <>
-                <div className="local-scan-stats">
-                  <div className="local-scan-stat">
-                    <div className="local-scan-stat-label">{comparison.sessionA.context.keyword}</div>
-                    <div className="local-scan-stat-value">{comparison.statsA.businessCount} listings</div>
-                    <div className="local-scan-meta">Avg rating {comparison.statsA.avgRating ?? '—'}</div>
+                <dl className="stats local-scan-section-gap">
+                  {stats.map(([label, listings, rating]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>
+                        {listings} <small>average rating {rating ?? 'unknown'}</small>
+                      </dd>
+                    </div>
+                  ))}
+                  <div>
+                    <dt>In both scans</dt>
+                    <dd>{comparison.sharedNames.length}</dd>
                   </div>
-                  <div className="local-scan-stat">
-                    <div className="local-scan-stat-label">{comparison.sessionB.context.keyword}</div>
-                    <div className="local-scan-stat-value">{comparison.statsB.businessCount} listings</div>
-                    <div className="local-scan-meta">Avg rating {comparison.statsB.avgRating ?? '—'}</div>
-                  </div>
-                  <div className="local-scan-stat">
-                    <div className="local-scan-stat-label">Shared businesses</div>
-                    <div className="local-scan-stat-value">{comparison.sharedNames.length}</div>
-                  </div>
-                </div>
+                </dl>
                 {comparison.rankChanges.length > 0 ? (
-                  <div className="local-scan-table-wrap local-scan-section-gap">
-                    <table className="local-scan-table">
+                  <div className="local-scan-table-wrap">
+                    <table className="data-table">
                       <thead>
                         <tr>
                           <th>Business</th>
-                          <th>Rank A</th>
-                          <th>Rank B</th>
+                          <th>First rank</th>
+                          <th>Second rank</th>
                           <th>Change</th>
                         </tr>
                       </thead>
@@ -171,8 +193,8 @@ export default function HistoryPage() {
                                 : row.delta === 0
                                   ? 'Same'
                                   : row.delta > 0
-                                    ? `↓ ${row.delta}`
-                                    : `↑ ${Math.abs(row.delta)}`}
+                                    ? `Down ${row.delta}`
+                                    : `Up ${Math.abs(row.delta)}`}
                             </td>
                           </tr>
                         ))}
@@ -182,50 +204,11 @@ export default function HistoryPage() {
                 ) : null}
               </>
             ) : (
-              <p className="local-scan-meta">Select two different scans to compare.</p>
+              <p className="empty-note">Pick two different scans to compare.</p>
             )}
           </>
         )}
       </section>
-
-      <section className="local-scan-panel">
-        <h2 className="local-scan-subheading">Saved scans ({sessions.length})</h2>
-        {sessions.length === 0 ? (
-          <p className="local-scan-meta">
-            No Local Scans saved yet. Run Quick Scan or Deep Scan from a Google Maps search results page.
-          </p>
-        ) : (
-          <div className="local-scan-history-list">
-            {sessions.map((session) => (
-              <div key={session.id} className="local-scan-history-card">
-                <div>
-                  <div className="local-scan-history-title">{session.context.keyword}</div>
-                  <div className="local-scan-meta">{sessionLabel(session)}</div>
-                  {session.fromCache ? <span className="local-scan-badge">Cached</span> : null}
-                </div>
-                <div className="local-scan-actions">
-                  <a className="btn-primary" href={localScanPageUrl(session.id)}>
-                    Open
-                  </a>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => {
-                      if (window.confirm('Delete this Local Scan?')) {
-                        void chrome.runtime
-                          .sendMessage({ type: 'DELETE_LOCAL_SCAN', sessionId: session.id })
-                          .then(() => load());
-                      }
-                    }}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+    </Shell>
   );
 }

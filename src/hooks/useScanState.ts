@@ -10,6 +10,8 @@ const SCAN_STATE_KEY = 'scanState' as const;
 export function useScanState() {
   const [state, setState] = useState<ScanState>(DEFAULT_SCAN_STATE);
 
+  const [loaded, setLoaded] = useState(false);
+
   const applyState = useCallback((next: Partial<ScanState> | ScanState | null | undefined) => {
     setState(normalizeScanState(next));
   }, []);
@@ -29,7 +31,7 @@ export function useScanState() {
   }, [applyState]);
 
   useEffect(() => {
-    void refreshState();
+    void refreshState().finally(() => setLoaded(true));
 
     const onStorage = (
       changes: { [key: string]: chrome.storage.StorageChange },
@@ -76,5 +78,5 @@ export function useScanState() {
     return () => window.clearInterval(timer);
   }, [state.progress.status, refreshState]);
 
-  return { state, refreshState };
+  return { state, loaded, refreshState };
 }

@@ -43,7 +43,7 @@ export function CategoryRankChart({ data }: { data: CategoryRankPoint[] }) {
   return (
     <div className="local-scan-category-chart">
       <h3 className="local-scan-subheading">Business Rank vs Number of Categories</h3>
-      <div className="local-scan-category-chart-wrap">
+      <div className="local-scan-chart-wrap">
         <ResponsiveContainer width="100%" height={260}>
           <AreaChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
             <defs>
@@ -85,6 +85,7 @@ export function CategoryRankChart({ data }: { data: CategoryRankPoint[] }) {
             />
             <Tooltip content={<RankTooltip />} cursor={{ stroke: 'var(--brand)', strokeDasharray: '4 4' }} />
             <Area
+              isAnimationActive={false}
               type="monotone"
               dataKey="categoryCount"
               stroke="var(--brand)"
@@ -104,7 +105,7 @@ export function CategoryDistributionChart({ data }: { data: CategoryCountBucket[
   return (
     <div className="local-scan-category-chart">
       <h3 className="local-scan-subheading">Category Count Distribution</h3>
-      <div className="local-scan-category-chart-wrap">
+      <div className="local-scan-chart-wrap">
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
             <CartesianGrid stroke="var(--line)" strokeDasharray="4 4" vertical={false} />
@@ -143,7 +144,7 @@ export function CategoryDistributionChart({ data }: { data: CategoryCountBucket[
                 fontSize: '12px',
               }}
             />
-            <Bar dataKey="businesses" fill="var(--brand)" radius={[6, 6, 0, 0]} maxBarSize={42} />
+            <Bar isAnimationActive={false} dataKey="businesses" fill="var(--brand)" radius={[6, 6, 0, 0]} maxBarSize={42} />
           </BarChart>
         </ResponsiveContainer>
       </div>

@@ -16,7 +16,7 @@ export function HoursDistributionChart({ data }: HoursDistributionChartProps) {
   return (
     <div className="local-scan-hours-chart">
       <h3 className="local-scan-subheading">Business Hours Distribution Throughout the Day</h3>
-      <div className="local-scan-hours-chart-wrap">
+      <div className="local-scan-chart-wrap">
         <ResponsiveContainer width="100%" height={260}>
           <AreaChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
             <defs>
@@ -56,6 +56,7 @@ export function HoursDistributionChart({ data }: HoursDistributionChartProps) {
               }}
             />
             <Area
+              isAnimationActive={false}
               type="stepAfter"
               dataKey="count"
               stroke="var(--brand)"
@@ -104,7 +105,7 @@ export function HoursComparisonChart({ data }: HoursComparisonChartProps) {
   return (
     <div className="local-scan-hours-chart">
       <h3 className="local-scan-subheading">Business Hours Comparison</h3>
-      <div className="local-scan-hours-chart-wrap">
+      <div className="local-scan-chart-wrap">
         <ResponsiveContainer width="100%" height={260}>
           <AreaChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
             <defs>
@@ -144,6 +145,7 @@ export function HoursComparisonChart({ data }: HoursComparisonChartProps) {
             />
             <Tooltip content={<ComparisonTooltip />} cursor={{ stroke: 'var(--brand)', strokeDasharray: '4 4' }} />
             <Area
+              isAnimationActive={false}
               type="monotone"
               dataKey="hours"
               stroke="var(--brand)"
