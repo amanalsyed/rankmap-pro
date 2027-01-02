@@ -59,7 +59,7 @@ function QueueItemRow({
   );
 }
 
-export default function AuditQueueBar({ compact = false }: { compact?: boolean }) {
+export default function AuditQueueBar() {
   const { queue, setOpenWhenDone, openReport } = useAuditQueue();
 
   if (queue.items.length === 0) return null;
@@ -79,25 +79,23 @@ export default function AuditQueueBar({ compact = false }: { compact?: boolean }
   if (visibleItems.length === 0) return null;
 
   return (
-    <section className={`audit-queue-bar${compact ? ' audit-queue-bar-compact' : ''}`}>
+    <section className="audit-queue-bar">
       <div className="audit-queue-header">
         <strong>{headline}</strong>
         {queue.remainingCount > 0 ? (
           <span className="audit-queue-pill">{queue.remainingCount} remaining</span>
         ) : null}
       </div>
-      {!compact ? (
-        <ul className="audit-queue-list">
-          {visibleItems.map((item) => (
-            <QueueItemRow
-              key={`${item.kind}-${item.key}`}
-              item={item}
-              onToggleOpen={(open) => void setOpenWhenDone(item.key, item.kind, open)}
-              onOpenReport={() => void openReport(item.key, item.kind)}
-            />
-          ))}
-        </ul>
-      ) : null}
+      <ul className="audit-queue-list">
+        {visibleItems.map((item) => (
+          <QueueItemRow
+            key={`${item.kind}-${item.key}`}
+            item={item}
+            onToggleOpen={(open) => void setOpenWhenDone(item.key, item.kind, open)}
+            onOpenReport={() => void openReport(item.key, item.kind)}
+          />
+        ))}
+      </ul>
     </section>
   );
 }

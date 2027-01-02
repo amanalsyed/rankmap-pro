@@ -35,7 +35,8 @@ describe('popup', () => {
     await b.send({ type: 'START_SCAN', params: { niche: 'Roofers', location: 'Miami, Florida', count: 3 } });
     await b.until(async () => (await b.state()).progress.status === 'complete', 'scan');
     await open('popup');
-    const niche = ui.locator('.field input[type=text]').first();
+    await ui.getByRole('button', { name: 'New scan' }).click();
+    const niche = ui.getByLabel('Business type');
     await b.until(async () => (await niche.inputValue()) === 'Roofers', 'last search');
     await niche.fill('Dentists');
     await new Promise((r) => setTimeout(r, 6000)); // longer than one refresh

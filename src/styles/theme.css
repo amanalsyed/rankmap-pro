@@ -916,11 +916,6 @@ td.rank {
   box-shadow: var(--shadow-sm);
 }
 
-.audit-queue-bar-compact {
-  padding: 10px 12px;
-  margin-bottom: 12px;
-}
-
 .audit-queue-header {
   display: flex;
   align-items: center;
