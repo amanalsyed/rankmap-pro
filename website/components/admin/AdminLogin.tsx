@@ -2,99 +2,74 @@
 
 import { useState } from 'react';
 import { getSupabaseClient } from '@/lib/supabase/client';
-import styles from './AdminDashboard.module.css';
+import { Button } from './ui';
+import s from './admin.module.css';
 
-interface AdminLoginProps {
-  busy: boolean;
-  setBusy: (v: boolean) => void;
+/** The centered card used whenever there is no dashboard to show. */
+export function Gate({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className={s.gate}>
+      <div className={s.gateCard}>
+        <span className={s.gatePin} aria-hidden />
+        <h1>{title}</h1>
+        {children}
+      </div>
+    </div>
+  );
 }
 
-export default function AdminLogin({ busy, setBusy }: AdminLoginProps) {
+export default function AdminLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  // An email link that is used or too old comes back with the reason in the address.
+  const [error, setError] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('error_description') ?? '');
   const [notice, setNotice] = useState('');
 
-  async function handleSignIn(e: React.FormEvent) {
-    e.preventDefault();
+  async function attempt(run: () => Promise<{ error: Error | null }>, success = '') {
     setError('');
     setNotice('');
     setBusy(true);
     try {
-      const supabase = getSupabaseClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) throw signInError;
+      const { error: failed } = await run();
+      if (failed) throw failed;
+      setNotice(success);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign in failed');
+      setError(err instanceof Error ? err.message : 'That didn’t work. Try again.');
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleForgotPassword() {
-    if (!email.trim()) {
-      setError('Enter your email first, then click Forgot password.');
-      return;
-    }
-    setError('');
-    setNotice('');
-    setBusy(true);
-    try {
-      const supabase = getSupabaseClient();
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/admin`,
-      });
-      if (resetError) throw resetError;
-      setNotice('Password reset email sent. Check your inbox.');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send reset email');
-    } finally {
-      setBusy(false);
-    }
+  function handleForgotPassword() {
+    if (!email.trim()) return setError('Enter your email first.');
+    void attempt(
+      () => getSupabaseClient().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin` }),
+      'Check your email for a link to choose a new password.'
+    );
   }
 
   return (
-    <div className={styles.page}>
-      <div className="container">
-        <div className={styles.loginBox}>
-          <h1 className={styles.loginTitle}>RankMap Pro Admin</h1>
-          <p className={styles.loginHint}>Sign in with your super-admin account.</p>
-          <form onSubmit={handleSignIn}>
-            <div className={styles.formGroup}>
-              <label htmlFor="admin-email">Email</label>
-              <input
-                id="admin-email"
-                className={styles.input}
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="admin-password">Password</label>
-              <input
-                id="admin-password"
-                className={styles.input}
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <div className={styles.actions} style={{ marginBottom: 12 }}>
-              <button className="btn btn-primary" type="submit" disabled={busy}>
-                {busy ? 'Signing in…' : 'Sign in'}
-              </button>
-              <button className="btn btn-secondary" type="button" disabled={busy} onClick={handleForgotPassword}>
-                Forgot password
-              </button>
-            </div>
-            {error && <p className={styles.error}>{error}</p>}
-            {notice && <p className={styles.notice}>{notice}</p>}
-          </form>
-        </div>
-      </div>
-    </div>
+    <Gate title="RankMap Pro admin">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void attempt(() => getSupabaseClient().auth.signInWithPassword({ email: email.trim(), password }));
+        }}
+      >
+        <label className={s.field}>
+          Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
+        </label>
+        <label className={s.field}>
+          Password
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+        </label>
+        {error && <p className={s.fieldError} role="alert">{error}</p>}
+        {notice && <p className={s.fieldGood} role="status">{notice}</p>}
+        <Button type="submit" tone="primary" disabled={busy}>{busy ? 'One moment…' : 'Sign in'}</Button>
+        <Button tone="quiet" disabled={busy} onClick={handleForgotPassword}>Forgot password</Button>
+      </form>
+    </Gate>
   );
 }

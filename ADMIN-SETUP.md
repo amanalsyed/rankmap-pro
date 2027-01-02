@@ -4,9 +4,12 @@ The admin dashboard lives at **`/admin`** on the marketing website. Only users w
 
 ## 1. Run the database migration
 
-In Supabase → **SQL Editor**, run:
+In Supabase → **SQL Editor**, run these in order:
 
-`supabase/migrations/20260913_admin_panel.sql`
+1. `supabase/migrations/20260913_admin_panel.sql`
+2. `supabase/migrations/20270103000000_admin_dashboard.sql`
+
+The second one only adds things. Run it before you deploy `admin-api`, and deploy `admin-api` before the website.
 
 ## 2. Grant yourself super-admin
 
@@ -54,13 +57,14 @@ Open **http://localhost:3000/admin**
 
 | Area | Capabilities |
 |------|----------------|
-| **Overview** | User counts, active today, usage totals, 30-day signup/activity charts, alerts |
-| **Users** | Search (email, ID, license key), usage columns, suspend/restore/soft-delete/hard-delete, change plan, reset usage, impersonation link |
-| **Licenses** | List, search, revoke, reassign to another user |
-| **Feedback** | Inbox with category filter |
-| **Activity** | Live extension events with type + date filters |
-| **Audit log** | All admin actions logged server-side |
-| **Export** | Download users CSV and usage CSV |
+| **Overview** | New installs, active users, scans and sales against the period before (7, 30 or 90 days), what needs your attention, how many installs scan, come back and pay, top niches, places and versions, all-time totals |
+| **Users** | Search (email, guest ID, license key), filter and sort. Each user's usage, licenses and timeline, with change plan, reset usage, suspend, close, restore, delete and sign in as them |
+| **Inbox** | Website messages and extension feedback together. Reply by email, mark as done, delete |
+| **Licenses** | Search, filter, copy, move to another user, revoke |
+| **Activity** | What people do in the extension, with type and date filters |
+| **Plans** | Change the monthly limits of each plan |
+| **Admin log** | Every change made from the dashboard, and who made it |
+| **Everywhere** | Ctrl/⌘ K search, light and dark colors, phone layout, change password, CSV export of users and usage |
 | **Extension** | Super-admins see an **Admin** button in the popup |
 
 ## Activity logging
@@ -73,8 +77,8 @@ The extension sends events via `log-activity` Edge Function:
 - license_activated (also logged server-side on activation)
 - feedback_sent
 
-Events appear in the **Activity** tab after users interact with the extension.
+Events appear on the **Activity** page after users interact with the extension.
 
 ## Impersonation
 
-Use **Impersonate** on a user detail panel. Open the generated magic link in an **incognito window** to sign in as that user for support. Action is logged in the audit log.
+Use **Sign in as them** on a user with an email. Open the link in a **private window** to sign in as that user for support. Action is logged in the admin log.

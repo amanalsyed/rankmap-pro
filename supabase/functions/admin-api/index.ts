@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { logAdminAction, requireSuperAdmin } from '../_shared/admin-auth.ts';
 import { escapeCsv } from '../_shared/csv.ts';
-import { escapeLike, orContains } from '../_shared/filters.ts';
+import { orContains } from '../_shared/filters.ts';
 import { corsHeaders, json, readJsonObject } from '../_shared/http.ts';
 import { createAdminClient } from '../_shared/supabase-admin.ts';
 
@@ -53,6 +53,16 @@ async function fetchByIds(
   return rows;
 }
 
+const INBOX_TABLES: Record<string, string> = { feedback: 'feedback', contact: 'contact_submissions' };
+const LIMIT_COLUMNS = [
+  'scans_per_month',
+  'quick_scans_per_month',
+  'deep_scans_per_month',
+  'audits_per_month',
+  'enrichment_scans_per_month',
+  'csv_exports_per_month',
+];
+
 const DOWNGRADE = {
   plan: 'free',
   plan_expires_at: null,
@@ -80,6 +90,13 @@ serve(async (req) => {
     const admin = createAdminClient();
 
     switch (action) {
+      case 'insights': {
+        const result = await admin.rpc('admin_insights', { p_days: Number(body.days) || 30 });
+        check('insights', result);
+        return json(result.data);
+      }
+
+      // Used by the previous dashboard only. Kept so the website can be rolled back on its own.
       case 'stats': {
         const count = (table: string, column?: string, value?: string) => {
           const query = admin.from(table).select('*', { count: 'exact', head: true });
@@ -162,64 +179,37 @@ serve(async (req) => {
         const page = Math.max(1, Number(body.page) || 1);
         const limit = Math.min(100, Math.max(1, Number(body.limit) || 25));
         const offset = (page - 1) * limit;
-        const search = String(body.search ?? '').trim();
-        const period = currentPeriodStart();
+        // The dashboard calls users without an email "Guest 1a2b3c", so that has to be searchable.
+        const search = String(body.search ?? '').trim().replace(/^guest\s+/i, '');
+        const sort = body.sort === 'active' ? 'last_active_at' : body.sort === 'scans' ? 'scans_used' : 'created_at';
 
         let query = admin
-          .from('profiles')
-          .select(
-            'id, email, plan, account_status, is_super_admin, license_key, created_at, updated_at, suspended_at, deleted_at, suspended_reason',
-            { count: 'exact' }
-          )
-          .order('created_at', { ascending: false })
+          .from('admin_users')
+          .select('*', { count: 'exact' })
+          .order(sort, { ascending: false, nullsFirst: false })
+          .order('id')
           .range(offset, offset + limit - 1);
 
+        if (body.plan) query = query.eq('plan', String(body.plan));
+        if (body.status) query = query.eq('account_status', String(body.status));
         if (search) {
-          if (/^[0-9a-f-]{36}$/i.test(search)) {
-            query = query.eq('id', search);
-          } else {
-            // Keys are stored without dashes, but admins paste them from emails with dashes.
-            const key = search.replace(/[\s-]/g, '');
-            query =
-              key.length >= 8 && !search.includes('@')
-                ? query.or(`${orContains(['email'], search)},${orContains(['license_key'], key)}`)
-                : query.ilike('email', `%${escapeLike(search)}%`);
-          }
+          // Keys are stored without dashes, but admins paste them from emails with dashes.
+          const key = search.replace(/[\s-]/g, '');
+          const filters = [orContains(['email'], search)];
+          if (/^[0-9a-f-]{4,36}$/i.test(search)) filters.push(`id_text.ilike."${search}%"`);
+          if (key.length >= 8 && !search.includes('@')) filters.push(orContains(['license_key'], key));
+          query = query.or(filters.join(','));
         }
 
         const { data, count, error } = await query;
         if (error) return json({ error: error.message }, 400);
 
-        const userIds = (data ?? []).map((u) => u.id);
-        let usageMap: Record<string, Record<string, number>> = {};
-
-        if (userIds.length > 0) {
-          const { data: usageRows } = await admin
-            .from('usage_counters')
-            .select('user_id, scans_used, audits_used, quick_scans_used, businesses_deep_scanned')
-            .in('user_id', userIds)
-            .eq('period_start', period);
-
-          for (const row of usageRows ?? []) {
-            usageMap[row.user_id] = {
-              scans_used: row.scans_used ?? 0,
-              audits_used: row.audits_used ?? 0,
-              quick_scans_used: row.quick_scans_used ?? 0,
-              deep_scans_used: row.businesses_deep_scanned ?? 0,
-            };
-          }
-        }
-
-        const users = (data ?? []).map((u) => ({
-          ...u,
-          usage: usageMap[u.id] ?? {
-            scans_used: 0,
-            audits_used: 0,
-            quick_scans_used: 0,
-            deep_scans_used: 0,
-          },
-        }));
-
+        const users = (data ?? []).map(
+          ({ id_text: _, scans_used, audits_used, quick_scans_used, deep_scans_used, ...user }) => ({
+            ...user,
+            usage: { scans_used, audits_used, quick_scans_used, deep_scans_used },
+          })
+        );
         return json({ users, total: count ?? 0, page, limit });
       }
 
@@ -386,6 +376,7 @@ serve(async (req) => {
           .order('created_at', { ascending: false })
           .range(offset, offset + limit - 1);
 
+        if (body.status) query = query.eq('status', String(body.status));
         if (search) {
           const key = search.replace(/[\s-]/g, '');
           query = query.or(
@@ -530,7 +521,7 @@ serve(async (req) => {
 
         let query = admin
           .from('activity_events')
-          .select('*', { count: 'exact' })
+          .select('*, profiles(email)', { count: 'exact' })
           .order('created_at', { ascending: false })
           .range(offset, offset + limit - 1);
 
@@ -548,6 +539,87 @@ serve(async (req) => {
         const { data, count, error } = await query;
         if (error) return json({ error: error.message }, 400);
         return json({ events: data ?? [], total: count ?? 0, page, limit });
+      }
+
+      case 'list_inbox': {
+        const page = Math.max(1, Number(body.page) || 1);
+        const limit = Math.min(100, Math.max(1, Number(body.limit) || 25));
+        const offset = (page - 1) * limit;
+        const search = String(body.search ?? '').trim();
+
+        let query = admin
+          .from('admin_inbox')
+          .select('*', { count: 'exact' })
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(offset, offset + limit - 1);
+
+        if (body.status === 'open') query = query.is('handled_at', null);
+        if (body.status === 'done') query = query.not('handled_at', 'is', null);
+        if (body.kind) query = query.eq('kind', String(body.kind));
+        if (search) query = query.or(orContains(['email', 'name', 'message'], search));
+
+        const [{ data, count, error }, open] = await Promise.all([
+          query,
+          admin.from('admin_inbox').select('id', { count: 'exact', head: true }).is('handled_at', null),
+        ]);
+        if (error) return json({ error: error.message }, 400);
+        check('open messages', open);
+        return json({ items: data ?? [], total: count ?? 0, open: open.count ?? 0, page, limit });
+      }
+
+      case 'set_inbox_handled':
+      case 'delete_inbox_item': {
+        const source = String(body.source ?? '');
+        const id = String(body.id ?? '');
+        if (!Object.hasOwn(INBOX_TABLES, source) || !id) return json({ error: 'source and id required' }, 400);
+
+        const table = admin.from(INBOX_TABLES[source]);
+        const change =
+          action === 'delete_inbox_item'
+            ? table.delete()
+            : table.update({ handled_at: body.handled === false ? null : new Date().toISOString() });
+        const { data, error } = await change.eq('id', id).select('id');
+        if (error) return json({ error: error.message }, 400);
+        if (!data?.length) return json({ error: 'Message not found' }, 404);
+
+        // Ticking messages off is routine; deleting one can't be undone, so it goes in the log.
+        if (action === 'delete_inbox_item') {
+          await logAdminAction(ctx.adminId, 'delete_message', null, { source, id });
+        }
+        return json({ success: true });
+      }
+
+      case 'get_plans': {
+        const { data, error } = await admin.from('plan_limits').select(['plan', ...LIMIT_COLUMNS].join(', '));
+        if (error) return json({ error: error.message }, 400);
+        return json({ plans: data ?? [] });
+      }
+
+      case 'update_plan_limits': {
+        const plan = String(body.plan ?? '');
+        const wanted = body.limits && typeof body.limits === 'object' ? Object.entries(body.limits as Row) : [];
+        // -1 means unlimited.
+        const valid = ([column, value]: [string, unknown]) =>
+          LIMIT_COLUMNS.includes(column) && Number.isInteger(value) && Number(value) >= -1 && Number(value) <= 1_000_000;
+        if (!wanted.length || !wanted.every(valid)) {
+          return json({ error: 'Limits must be whole numbers, or -1 for unlimited' }, 400);
+        }
+        const columns = wanted.map(([column]) => column);
+
+        const { data: before, error: readError } = await admin
+          .from('plan_limits')
+          .select(columns.join(', '))
+          .eq('plan', plan)
+          .maybeSingle();
+        if (readError) return json({ error: readError.message }, 400);
+        if (!before) return json({ error: 'Plan not found' }, 404);
+
+        const after = Object.fromEntries(wanted);
+        const { error } = await admin.from('plan_limits').update(after).eq('plan', plan);
+        if (error) return json({ error: error.message }, 400);
+        await logAdminAction(ctx.adminId, 'update_plan_limits', null, { plan, before, after });
+        return json({ success: true });
       }
 
       case 'list_feedback': {
@@ -591,7 +663,7 @@ serve(async (req) => {
 
         const { data, count, error } = await admin
           .from('admin_audit_log')
-          .select('*', { count: 'exact' })
+          .select('*, admin:profiles!admin_id(email), target:profiles!target_user_id(email)', { count: 'exact' })
           .order('created_at', { ascending: false })
           .range(offset, offset + limit - 1);
 

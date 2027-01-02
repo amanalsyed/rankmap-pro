@@ -58,6 +58,9 @@ describe('access control', () => {
     `SELECT * FROM contact_submissions`,
     `SELECT * FROM feedback`,
     `SELECT admin_dashboard_aggregates()`,
+    `SELECT admin_insights(7)`,
+    `SELECT * FROM admin_users`,
+    `SELECT * FROM admin_inbox`,
   ])('signed-in and anonymous callers cannot run: %s', async (sql) => {
     const id = await db.addUser({ email: `${Math.random()}@example.test` });
     await expect(db.as(id, sql)).rejects.toThrow(/permission denied/);
