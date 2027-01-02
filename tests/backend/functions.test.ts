@@ -220,7 +220,7 @@ describe('admin-api', () => {
   it('refuses everyone but active super admins, with CORS headers so the browser can show why', async () => {
     const user = await s.db.addUser({ email: 'normal@example.test' });
     const suspended = await s.db.addUser({ email: 'ex-admin@example.test', is_super_admin: true, account_status: 'suspended' });
-    for (const res of [await api('stats', {}, user), await api('stats', {}, suspended), await s.call('admin-api', { action: 'stats' })]) {
+    for (const res of [await api('stats', {}, user), await api('stats', {}, suspended), await api('update_plan_limits', {}, user), await s.call('admin-api', { action: 'stats' })]) {
       expect([401, 403]).toContain(res.status);
       expect(res.headers.get('access-control-allow-origin')).toBe('*');
     }
@@ -315,6 +315,88 @@ describe('admin-api', () => {
     const usage = await api('export_usage_csv');
     expect(usage.data.csv.split('\n').filter((l: string) => l.includes('bulk'))).toHaveLength(2300);
   }, 60_000);
+
+  it('lists users by guest id, plan and last activity', async () => {
+    const id = await s.db.addUser({ anonymous: true, plan: 'pro' });
+    await s.db.query(`INSERT INTO activity_events (user_id, event_type, created_at) VALUES ($1,'scan_started', now() + interval '1 minute')`, [id]);
+    await s.db.query(`INSERT INTO usage_counters (user_id, scans_used) VALUES ($1, 2)`, [id]);
+    const byId = await api('list_users', { search: `Guest ${id.slice(0, 6)}` });
+    expect(byId.data.users).toMatchObject([{ id, email: null, usage: { scans_used: 2, audits_used: 0 } }]);
+    expect((await api('list_users', { sort: 'active', limit: 1 })).data.users[0].id).toBe(id);
+    expect((await api('list_users', { plan: 'pro' })).data.total).toBe(1);
+    expect((await api('list_users', { plan: 'pro', status: 'suspended' })).data.total).toBe(0);
+  });
+
+  it('inbox combines feedback and contact messages, and can tick off or delete one', async () => {
+    await s.db.query(`DELETE FROM feedback`);
+    await s.db.query(`DELETE FROM contact_submissions`);
+    await s.db.query(`INSERT INTO feedback (email, category, message, created_at) VALUES ('b@example.test','bug','It broke', now() - interval '1 hour')`);
+    await s.db.query(`INSERT INTO contact_submissions (name, email, message) VALUES ('Ann','a@example.test','Hi there')`);
+    const all = (await api('list_inbox')).data;
+    expect(all.items.map((i: any) => i.kind)).toEqual(['contact', 'bug']);
+    expect(all.open).toBe(2);
+    const [contact, bug] = all.items;
+
+    expect((await api('set_inbox_handled', { source: 'feedback', id: bug.id })).status).toBe(200);
+    expect((await api('list_inbox', { status: 'open' })).data).toMatchObject({ total: 1, open: 1, items: [{ id: contact.id }] });
+    expect((await api('list_inbox', { status: 'done', search: 'broke' })).data.total).toBe(1);
+    await api('set_inbox_handled', { source: 'feedback', id: bug.id, handled: false });
+    expect((await api('list_inbox', { status: 'open', kind: 'bug' })).data.total).toBe(1);
+
+    expect((await api('delete_inbox_item', { source: 'contact', id: contact.id })).status).toBe(200);
+    expect((await api('delete_inbox_item', { source: 'contact', id: contact.id })).status).toBe(404);
+    for (const source of ['profiles', 'constructor', '']) {
+      expect((await api('delete_inbox_item', { source, id: admin })).status).toBe(400);
+    }
+  });
+
+  it('changes plan limits, records what changed and refuses anything else', async () => {
+    const limits = async () => (await s.db.query(`SELECT * FROM plan_limits WHERE plan = 'free'`))[0];
+    const before = await limits();
+    for (const bad of [{ plan: 'free' }, { scans_per_month: -2 }, { scans_per_month: 1.5 }, { scans_per_month: '5' }, {}]) {
+      expect((await api('update_plan_limits', { plan: 'free', limits: bad })).status).toBe(400);
+    }
+    expect((await api('update_plan_limits', { plan: 'nope', limits: { scans_per_month: 1 } })).status).toBe(404);
+    expect(await limits()).toEqual(before);
+
+    expect((await api('update_plan_limits', { plan: 'free', limits: { scans_per_month: 9 } })).status).toBe(200);
+    expect(await limits()).toEqual({ ...before, scans_per_month: 9 });
+    const [log] = await s.db.query(`SELECT details FROM admin_audit_log WHERE action = 'update_plan_limits'`);
+    expect(log.details).toEqual({ plan: 'free', before: { scans_per_month: before.scans_per_month }, after: { scans_per_month: 9 } });
+    await api('update_plan_limits', { plan: 'free', limits: { scans_per_month: before.scans_per_month } });
+    expect((await api('get_plans')).data.plans.find((p: any) => p.plan === 'free').scans_per_month).toBe(before.scans_per_month);
+  });
+
+  it('insights compare a period with the one before it', async () => {
+    const before = (await api('insights', { days: 7 })).data;
+    const now = await s.db.addUser({ anonymous: true });
+    const earlier = await s.db.addUser({ anonymous: true });
+    await s.db.query(`UPDATE profiles SET created_at = now() - interval '9 days' WHERE id = $1`, [earlier]);
+    const event = (user: string, days: number, type: string, metadata = {}) =>
+      s.db.query(`INSERT INTO activity_events (user_id, event_type, metadata, created_at) VALUES ($1,$2,$3, now() - $4 * interval '1 day')`, [user, type, metadata, days]);
+    await event(now, 0, 'scan_started', { niche: ' Plumbers', location: 'Leeds', extension_version: '1.0.5' });
+    await event(now, 1, 'scan_started', { niche: 'plumbers', location: 'York', extension_version: '1.0.4' });
+    await event(earlier, 9, 'scan_started', { niche: 'old' });
+    await event(admin, 0, 'scan_started', { niche: 'admin test' });
+    await s.db.query(`INSERT INTO licenses (license_key, email, status, metadata) VALUES
+      ('INS1','i@example.test','active','{"total":900,"currency":"USD"}'), ('INS2','i@example.test','refunded','{"total":900,"currency":"USD"}'),
+      ('INS3','i@example.test','active','{"total":"oops"}')`);
+
+    const { status, data } = await api('insights', { days: 7 });
+    expect(status).toBe(200);
+    expect(data.series).toHaveLength(14);
+    const sum = (d: any, key: string, from: number, to?: number) => d.series.slice(from, to).reduce((t: number, r: any) => t + r[key], 0);
+    expect(sum(data, 'installs', 7) - sum(before, 'installs', 7)).toBe(1);
+    expect(sum(data, 'installs', 0, 7) - sum(before, 'installs', 0, 7)).toBe(1);
+    expect(sum(data, 'scans', 7) - sum(before, 'scans', 7)).toBe(2);
+    expect(sum(data, 'revenue', 7) - sum(before, 'revenue', 7)).toBe(900);
+    expect(data.active_users.before - before.active_users.before).toBe(1);
+    expect(data.funnel.returned - before.funnel.returned).toBe(1);
+    expect(data.niches).toContainEqual({ label: 'plumbers', count: 2 });
+    expect(JSON.stringify(data.niches)).not.toMatch(/old|admin test/);
+    expect(data.versions).toContainEqual({ label: '1.0.5', count: 1 });
+    expect((await api('insights', { days: 'x' })).data.days).toBe(30);
+  });
 
   it('rejects malformed requests', async () => {
     expect((await s.call('admin-api', null, { raw: '[', token: s.tokenFor(admin) })).status).toBe(400);
