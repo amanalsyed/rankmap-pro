@@ -1,6 +1,6 @@
 -- Security hardening and quota race fixes.
 --
--- NOT YET APPLIED TO PRODUCTION. Review, back up, then run once. Every statement is safe to re-run.
+-- Applied to production by hand in the SQL editor on 2027-01-02. Every statement is safe to re-run.
 --
 -- Supabase grants ALL on public tables to anon/authenticated by default, so a table without RLS,
 -- or an UPDATE policy without column limits, is writable by anyone holding the public anon key.
