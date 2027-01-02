@@ -1,7 +1,7 @@
 import { SUPABASE_URL } from './config';
+import { GOOGLE_CLIENT_ID } from './google-client-id';
 
-export const GOOGLE_CLIENT_ID =
-  '194915870247-e16p1n0pn252ac94sqa3ndeha8mfejuq.apps.googleusercontent.com';
+export { GOOGLE_CLIENT_ID };
 
 export const GOOGLE_AUTH_CONFIGURED = Boolean(GOOGLE_CLIENT_ID);
 

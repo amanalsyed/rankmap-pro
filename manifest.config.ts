@@ -1,7 +1,7 @@
 import { defineManifest } from '@crxjs/vite-plugin';
 import packageJson from './package.json';
 import { PRODUCT_DESCRIPTION, PRODUCT_NAME, STORE_NAME } from './src/brand';
-import { GOOGLE_CLIENT_ID } from './src/supabase/google-oauth-setup';
+import { GOOGLE_CLIENT_ID } from './src/supabase/google-client-id';
 
 /** Google Search + Maps hosts (regional TLDs included). */
 const GOOGLE_PAGE_MATCHES = [
@@ -24,7 +24,8 @@ export default defineManifest({
   name: STORE_NAME,
   version: packageJson.version,
   description: PRODUCT_DESCRIPTION,
-  permissions: ['storage', 'tabs', 'downloads', 'notifications', 'identity'],
+  // 30 saved scans of up to 999 leads don't fit in the default 10 MB. Adds no install warning.
+  permissions: ['storage', 'unlimitedStorage', 'tabs', 'downloads', 'notifications', 'identity'],
   host_permissions: [
     'https://www.google.com/*',
     'https://google.com/*',
@@ -76,24 +77,6 @@ export default defineManifest({
     {
       matches: GOOGLE_PAGE_MATCHES,
       js: ['src/content/search-place-viewer.ts'],
-      run_at: 'document_idle',
-    },
-    {
-      matches: [
-        'https://www.google.com/search*',
-        'https://google.com/search*',
-        'https://www.google.co.uk/search*',
-        'https://www.google.ca/search*',
-        'https://www.google.com.au/search*',
-        'https://www.google.de/search*',
-        'https://www.google.fr/search*',
-        'https://www.google.es/search*',
-        'https://www.google.it/search*',
-        'https://www.google.co.in/search*',
-        'https://www.google.com.br/search*',
-        'https://www.google.com.mx/search*',
-      ],
-      js: ['src/content/serp-enhancer.ts'],
       run_at: 'document_idle',
     },
   ],

@@ -459,6 +459,9 @@ function App() {
       ? (donePins.reduce((sum, p) => sum + (p.rank ?? 0), 0) / donePins.length).toFixed(1)
       : null;
 
+  // An average of only the good pins would look better than the real position.
+  const notRanked = pins.filter((p) => p.status === 'done' && !p.error && p.rank === null).length;
+
   return (
     <div className="rank-check-container">
       <header className="rank-check-header">
@@ -604,7 +607,8 @@ function App() {
               <div className="results-header">
                 <span className="rank-summary-pill">
                   {pins.length} pin{pins.length === 1 ? '' : 's'}
-                  {avgRank ? ` · avg #${avgRank}` : ''}
+                  {avgRank ? ` · avg #${avgRank}${notRanked ? ' where found' : ''}` : ''}
+                  {notRanked ? ` · not in top 20 at ${notRanked}` : ''}
                 </span>
                 <button type="button" className="reset-btn" onClick={handleClearAll}>
                   Clear all

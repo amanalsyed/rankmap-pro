@@ -617,11 +617,9 @@ export function panelHasWebsiteLink(): boolean {
   ];
   
   for (const selector of websiteSelectors) {
-    const el = document.querySelector(selector);
+    // The search results can hold the same buttons, so look only outside the feed.
+    const el = [...document.querySelectorAll(selector)].find((node) => !node.closest('[role="feed"]'));
     if (!el) continue;
-    
-    // Skip if it's in the feed (search results)
-    if (el.closest('[role="feed"]')) continue;
     
     // Skip "add website" suggestions
     const aria = el.getAttribute('aria-label') ?? '';
@@ -636,11 +634,22 @@ export function panelHasWebsiteLink(): boolean {
   return false;
 }
 
+async function waitUntil(test: () => boolean, timeoutMs: number): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (!test()) {
+    if (Date.now() >= deadline) return false;
+    await sleep(100);
+  }
+  return true;
+}
+
 export async function readFullAddressFromPanel(
   card: HTMLElement,
   expectedName: string
 ): Promise<{ address: string; phone: string; hasWebsite: boolean }> {
   const previousName = getPanelName();
+  const previousAddress = extractPanelAddress();
+  const previousUrl = window.location.href;
   const clickTarget = getPlaceLink(card) ?? card;
   clickTarget.click();
 
@@ -649,16 +658,24 @@ export async function readFullAddressFromPanel(
     card.click();
     ready = await waitForPanelName(expectedName, previousName, 5000);
   }
+  // The panel still shows another business. Its details must not end up on this one.
+  if (!ready) return { address: '', phone: '', hasWebsite: false };
 
+  // Two branches of a chain share a name, so the name alone doesn't show that the panel changed.
+  if (namesMatch(previousName, expectedName)) {
+    await waitUntil(
+      () => extractPanelAddress() !== previousAddress || window.location.href !== previousUrl,
+      4000
+    );
+  }
+  // The title appears before the rows below it, including the website.
+  await waitUntil(panelHasDetailContent, 2500);
   await sleep(350);
-  
-  // Check for website in the detail panel
-  const hasWebsite = panelHasWebsiteLink();
-  
+
   return {
     address: extractPanelAddress(),
     phone: extractPanelPhone(),
-    hasWebsite,
+    hasWebsite: panelHasWebsiteLink(),
   };
 }
 

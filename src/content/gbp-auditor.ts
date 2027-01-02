@@ -10,7 +10,7 @@ import { extractMapsIdentifiersAsync, sanitizePlaceId } from './maps-identifiers
 import { fetchCategoriesForListing, fetchNegativeReviewCountForListing } from './maps-categories-bridge';
 import { pickBestCategories, readDetailPanelCategories } from './listing-categories';
 import { normalizeMapsText } from './maps-id-utils';
-import { extractPanelAddress, extractPanelPhone, getPanelName } from './website-detector';
+import { extractPanelAddress, extractPanelPhone, getPanelName, panelHasDetailContent } from './website-detector';
 
 const GOOGLE_HOSTS = ['google.com', 'goo.gl', 'g.page', 'maps.app.goo.gl', 'business.google.com'];
 
@@ -851,6 +851,9 @@ function extractHoursFromRawMarkup(scope: Element): { hours: string; specialHour
 
 /** Parse weekday hours embedded in Maps script / protobuf blobs. */
 function extractHoursFromEmbeddedScripts(): { hours: string; specialHours: string } {
+  // On a results page this data covers every listing, so it can't tell whose hours they are.
+  if (document.querySelector('[role="feed"]')) return { hours: '', specialHours: '' };
+
   const parts: string[] = [];
   const seen = new Set<string>();
 
@@ -1795,7 +1798,6 @@ async function waitForPanelReady(_expectedName: string, timeoutMs = 12000): Prom
   // The deep-scan flow already waited for the panel to switch before calling
   // runGbpAudit / scrapeGbpProfile.  Here we just make sure detail content
   // has finished loading inside the already-open panel.
-  const { panelHasDetailContent } = await import('./website-detector');
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
     if (panelHasDetailContent()) return true;
@@ -1820,7 +1822,9 @@ export function checkGbpPanelReady(expectedName: string): boolean {
 export async function scrapeGbpProfile(lead: BusinessLead): Promise<Partial<GbpProfileSnapshot>> {
   const mapsUrl = lead.mapsUrl || window.location.href;
 
-  await waitForPanelReady(lead.name);
+  if (!(await waitForPanelReady(lead.name)) && !getBusinessPanel()) {
+    throw new Error('Google Maps did not show this business.');
+  }
   await waitForPlaceUrlData(6000);
   await sleep(300);
 

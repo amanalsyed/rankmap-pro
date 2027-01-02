@@ -232,7 +232,7 @@ function readNegativeReviewCountFromState(
       const payloadMatches = records.filter((inner) =>
         innerMatchesListing(inner, hexFid, placeId, decimalCid)
       );
-      const payloadCandidates = payloadMatches.length > 0 ? payloadMatches : records;
+      const payloadCandidates = payloadMatches.length > 0 ? payloadMatches : records.length === 1 ? records : [];
 
       for (const inner of payloadCandidates) {
         const dist = extractStarDistributionFromInner(inner);
@@ -579,7 +579,8 @@ function pickMatchingRecord(
     if (match) return match;
   }
 
-  if (records.length === 1) return records[0] ?? null;
+  // Asked for a listing that isn't here: another business's ids would be worse than none.
+  if (normalizedHex || normalizedPlace) return null;
 
   return records.find((record) => record.businessProfileId) ?? records[0] ?? null;
 }
@@ -605,8 +606,21 @@ function buildPreviewPlaceUrl(input: {
   return `https://www.google.com/maps/preview/place?authuser=0&hl=en&gl=us&pb=${pb}&q=${encodeURIComponent(querySafe)}`;
 }
 
+/** Found ids only, so a failed lookup is tried again. */
+const profileIdCache = new Map<string, string>();
+
 async function fetchProfileIdFromPreview(record: ExtractedIdentifiers): Promise<string | null> {
   if (!record.hexFid) return null;
+  const cached = profileIdCache.get(record.hexFid);
+  if (cached) return cached;
+  const found = await requestProfileId(record as ExtractedIdentifiers & { hexFid: string });
+  if (found) profileIdCache.set(record.hexFid, found);
+  return found;
+}
+
+async function requestProfileId(
+  record: ExtractedIdentifiers & { hexFid: string }
+): Promise<string | null> {
   try {
     const url = buildPreviewPlaceUrl({
       hexFid: record.hexFid,
@@ -637,11 +651,20 @@ async function readIdentifiers(
 ): Promise<ExtractedIdentifiers | null> {
   const w = window as unknown as { APP_INITIALIZATION_STATE?: unknown };
   const state = w.APP_INITIALIZATION_STATE;
-  if (!state) return null;
 
-  const records = collectBusinessRecords(state);
+  const records = state ? collectBusinessRecords(state) : [];
   let record = pickMatchingRecord(records, hexFid, placeId);
-  if (!record && records.length > 0) record = records[0] ?? null;
+  if (!record && hexFid && CID_RE.test(hexFid)) {
+    record = {
+      hexFid: hexFid.toLowerCase(),
+      cid: hexCidFromFid(hexFid),
+      placeId: placeId?.startsWith('ChIJ') ? placeId : null,
+      knowledgeGraphId: null,
+      businessProfileId: null,
+      lat: null,
+      lng: null,
+    };
+  }
   if (!record) return null;
 
   if (!record.businessProfileId) {

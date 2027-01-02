@@ -55,6 +55,11 @@ CREATE TRIGGER update_licenses_updated_at
 ALTER TABLE public.licenses ENABLE ROW LEVEL SECURITY;
 
 -- Step 8: Create RLS policies
+-- (20260910_creem_licenses_fixed.sql sorts before this file and creates the same policies,
+-- so drop first or a fresh install stops here.)
+DROP POLICY IF EXISTS "Users can read own licenses" ON public.licenses;
+DROP POLICY IF EXISTS "Service role full access" ON public.licenses;
+
 -- Users can read their own licenses
 CREATE POLICY "Users can read own licenses" 
   ON public.licenses 

@@ -98,7 +98,8 @@ export async function enrichIdentifiersFromMainWorld(
 
     const fromMain = await requestMainWorldIdentifiers(hexFid, placeId, Math.min(4500, remaining));
     merged = mergeIdentifierFields(merged, fromMain);
-    if (merged.businessProfileId) return merged;
+    // The page has looked everywhere it can, so asking again would only repeat the same request.
+    if (fromMain || merged.businessProfileId) return merged;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
 

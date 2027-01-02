@@ -10,15 +10,15 @@ interface LicenseKeyInputProps {
   onSuccess?: () => void;
   onActivated?: () => void;
   onCancel?: () => void;
+  /** This form is often gone by the time activation finishes, so the parent shows warnings. */
+  onWarning?: (warning: string) => void;
 }
 
-export default function LicenseKeyInput({ onSuccess, onActivated, onCancel }: LicenseKeyInputProps) {
+export default function LicenseKeyInput({ onSuccess, onActivated, onCancel, onWarning }: LicenseKeyInputProps) {
   const [licenseKey, setLicenseKey] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
-  const { validateAndActivate, isValidating, isActivating } = useLicenseKey();
-
-  const isLoading = isValidating || isActivating;
+  const { activate, isActivating: isLoading } = useLicenseKey();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,10 +32,14 @@ export default function LicenseKeyInput({ onSuccess, onActivated, onCancel }: Li
     // Clean up the key (remove spaces, dashes, convert to uppercase)
     const cleanKey = licenseKey.trim().replace(/[\s-]/g, '').toUpperCase();
 
-    const result = await validateAndActivate(cleanKey);
+    const result = await activate(cleanKey);
 
     if (result.success) {
-      setMessage({ type: 'success', text: '✅ License activated successfully! Signing you in...' });
+      if (result.warning) onWarning?.(result.warning);
+      setMessage({
+        type: 'success',
+        text: '✅ License activated successfully! Signing you in...',
+      });
       setTimeout(() => {
         onSuccess?.();
         onActivated?.();

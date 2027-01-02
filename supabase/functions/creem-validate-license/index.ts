@@ -1,155 +1,75 @@
-// Creem License Validation Endpoint
-// Validates a license key with Creem API
+// Checks a license key against our database (filled by creem-webhook).
+//
+// Returns the purchase email for an active key: the extension signs in with email + key, and
+// holding the key already grants the account.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders, json, readJsonObject } from '../_shared/http.ts';
+import { licenseKeyCandidates } from '../_shared/license.ts';
+import { createAdminClient } from '../_shared/supabase-admin.ts';
 
-interface ValidateLicenseRequest {
-  license_key: string;
-}
-
-interface CreemValidateResponse {
-  valid: boolean;
-  license?: {
-    id: string;
-    key: string;
-    status: 'inactive' | 'active' | 'expired' | 'disabled';
-    activation: number;
-    activation_limit: number | null;
-    expires_at: string | null;
-    product_id: string;
-    customer_email?: string;
-  };
-  message?: string;
-}
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+const INACTIVE_MESSAGES: Record<string, string> = {
+  revoked: 'This license has been revoked. Please contact support for assistance.',
+  refunded: 'This license was refunded and is no longer valid.',
+  expired: 'This license has expired. Please purchase a new license.',
 };
 
 serve(async (req) => {
-  // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ success: false, error: 'Method not allowed' }, 405);
 
   try {
-    const { license_key }: ValidateLicenseRequest = await req.json();
-
-    if (!license_key) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'License key is required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    const body = await readJsonObject(req);
+    const candidates = licenseKeyCandidates(body?.license_key);
+    if (candidates.length === 0) {
+      return json({ success: false, error: 'License key is required' }, 400);
     }
 
-    // Normalize license key (remove dashes for consistency)
-    const normalizedKey = license_key.replace(/-/g, '');
-    
-    console.log('[Validate License] Checking license:', license_key, 'normalized:', normalizedKey);
-
-    // Get Creem credentials from env
-    const creemApiKey = Deno.env.get('CREEM_API_KEY');
-    const creemProductId = Deno.env.get('CREEM_PRODUCT_ID');
-
-    if (!creemApiKey || !creemProductId) {
-      throw new Error('Creem credentials not configured');
-    }
-
-    // Determine API base URL based on key prefix
-    const isTestMode = creemApiKey.startsWith('creem_test_');
-    const baseUrl = isTestMode 
-      ? 'https://test-api.creem.io/v1'
-      : 'https://api.creem.io/v1';
-
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Check database first (for performance and offline validation)
-    const { data: licenseInDb, error: dbError } = await supabase
+    const { data: license, error } = await createAdminClient()
       .from('licenses')
-      .select('*')
-      .eq('license_key', normalizedKey)
-      .single();
+      .select('license_key, email, status, activated_at')
+      .in('license_key', candidates)
+      .limit(1)
+      .maybeSingle();
+    // Don't report an outage as "key not found": the customer would think the key is bad.
+    if (error) throw new Error(error.message);
 
-    console.log('[Validate License] Database query result:', { 
-      found: !!licenseInDb, 
-      status: licenseInDb?.status,
-      error: dbError?.code 
-    });
-
-    if (dbError && dbError.code !== 'PGRST116') {
-      console.error('[Validate License] Database error:', dbError);
-    }
-
-    // If license exists in DB and is not active, return immediately
-    if (licenseInDb && licenseInDb.status !== 'active') {
-      let userMessage = 'License is not active';
-      
-      if (licenseInDb.status === 'revoked') {
-        userMessage = 'This license has been revoked. Please contact support for assistance.';
-      } else if (licenseInDb.status === 'refunded') {
-        userMessage = 'This license was refunded and is no longer valid.';
-      } else if (licenseInDb.status === 'expired') {
-        userMessage = 'This license has expired. Please purchase a new license.';
-      }
-      
-      return new Response(
-        JSON.stringify({
+    if (!license) {
+      return json(
+        {
           success: false,
-          error: userMessage,
-          status: licenseInDb.status,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          error:
+            'License key not found. Please check that you entered it correctly. If you just purchased, please wait a few moments and try again.',
+        },
+        404
       );
     }
 
-    // If license exists in DB and is active, we can return success without API call
-    // But we should periodically verify with Creem API to catch refunds
-    if (licenseInDb && licenseInDb.status === 'active') {
-      console.log('[Validate License] License found in database, returning cached result');
-      return new Response(
-        JSON.stringify({
-          success: true,
-          license: {
-            key: normalizedKey,
-            email: licenseInDb.email,
-            status: licenseInDb.status,
-            activated_at: licenseInDb.activated_at,
-          },
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    if (license.status !== 'active') {
+      return json(
+        {
+          success: false,
+          error: INACTIVE_MESSAGES[license.status] ?? 'License is not active',
+          status: license.status,
+        },
+        400
       );
     }
 
-    // License not in database
-    console.log('[Validate License] License not found in database');
-    
-    // Note: We rely on webhook data from Creem. If it's not in our DB, it wasn't purchased.
-    
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: 'License key not found. Please check that you entered it correctly. If you just purchased, please wait a few moments and try again.',
-      }),
-      { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-
+    return json({
+      success: true,
+      license: {
+        key: license.license_key,
+        email: license.email,
+        status: license.status,
+        activated_at: license.activated_at,
+      },
+    });
   } catch (error) {
-    console.error('[Validate License] Error:', error);
-    
-    return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error.message 
-      }),
-      { 
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-      }
+    console.error('[Validate License] Error:', error instanceof Error ? error.message : error);
+    return json(
+      { success: false, error: 'Could not check the license right now. Please try again.' },
+      500
     );
   }
 });

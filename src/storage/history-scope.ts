@@ -20,8 +20,6 @@ export const HISTORY_STORE_BASE_KEYS = [
 
 export type HistoryStoreBaseKey = (typeof HISTORY_STORE_BASE_KEYS)[number];
 
-let cachedScope: string | null = null;
-
 export function historyScopeStorageKey(baseKey: string, scope: string): string {
   return `${baseKey}:${scope}`;
 }
@@ -36,19 +34,10 @@ export function isHistoryStoreKeyForBase(key: string, baseKey: HistoryStoreBaseK
   return key === baseKey || key.startsWith(`${baseKey}:`);
 }
 
+/** Read every time: the popup, pages and worker each run their own copy of this module. */
 export async function getActiveHistoryScope(): Promise<string> {
-  if (cachedScope) return cachedScope;
-  try {
-    const data = await chrome.storage.local.get(ACTIVE_HISTORY_SCOPE_KEY);
-    cachedScope = (data[ACTIVE_HISTORY_SCOPE_KEY] as string | undefined) ?? GUEST_HISTORY_SCOPE;
-  } catch {
-    cachedScope = GUEST_HISTORY_SCOPE;
-  }
-  return cachedScope;
-}
-
-export function peekActiveHistoryScope(): string {
-  return cachedScope ?? GUEST_HISTORY_SCOPE;
+  const data = await chrome.storage.local.get(ACTIVE_HISTORY_SCOPE_KEY);
+  return (data[ACTIVE_HISTORY_SCOPE_KEY] as string | undefined) ?? GUEST_HISTORY_SCOPE;
 }
 
 export async function readScopedHistoryValue<T>(baseKey: HistoryStoreBaseKey): Promise<T | undefined> {
@@ -110,7 +99,6 @@ async function migrateLegacyHistoryToScope(targetScope: string): Promise<void> {
 }
 
 export async function setActiveHistoryScope(scope: string): Promise<void> {
-  cachedScope = scope;
   await chrome.storage.local.set({ [ACTIVE_HISTORY_SCOPE_KEY]: scope });
   try {
     chrome.runtime.sendMessage({ type: 'HISTORY_SCOPE_CHANGED', scope }).catch(() => {});
@@ -121,6 +109,13 @@ export async function setActiveHistoryScope(scope: string): Promise<void> {
 
 /** Align local history partition with the signed-in user (or guest when signed out). */
 export async function syncHistoryScopeWithAuth(userId: string | null, plan?: string): Promise<string> {
+  const previousScope = await getActiveHistoryScope();
+  if (previousScope === SESSION_TEMP_SCOPE && (plan !== 'free' || !userId)) {
+    // Upgrading keeps the free results. Signing out must not leave them for the next account.
+    if (userId) await copyHistory(SESSION_TEMP_SCOPE, userId);
+    else await clearTemporaryHistory();
+  }
+
   // Free users always use temporary session scope (cleared on browser restart)
   if (plan === 'free') {
     const nextScope = SESSION_TEMP_SCOPE;
@@ -146,10 +141,21 @@ export async function syncHistoryScopeWithAuth(userId: string | null, plan?: str
   return nextScope;
 }
 
-export function notifyHistoryScopeChanged(scope: string): void {
-  try {
-    chrome.runtime.sendMessage({ type: 'HISTORY_SCOPE_CHANGED', scope }).catch(() => {});
-  } catch {
-    // Ignore
+/** Copy what `to` doesn't already have. */
+async function copyHistory(from: string, to: string): Promise<void> {
+  for (const baseKey of HISTORY_STORE_BASE_KEYS) {
+    const source = historyScopeStorageKey(baseKey, from);
+    const target = historyScopeStorageKey(baseKey, to);
+    const data = await chrome.storage.local.get([source, target]);
+    if (data[source] !== undefined && data[target] === undefined) {
+      await chrome.storage.local.set({ [target]: data[source] });
+    }
   }
+}
+
+/** Free users' history only lasts until they sign out or the browser restarts. */
+export async function clearTemporaryHistory(): Promise<void> {
+  await chrome.storage.local.remove(
+    HISTORY_STORE_BASE_KEYS.map((baseKey) => historyScopeStorageKey(baseKey, SESSION_TEMP_SCOPE))
+  );
 }

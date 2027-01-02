@@ -84,7 +84,7 @@ function sleep(ms: number): Promise<void> {
 function normalizeName(name: string): string {
   return name
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -226,9 +226,12 @@ function locateTarget(rows: PlaceRow[], request: RankCheckRequest): number | nul
   for (const row of rows) {
     if (normalizeName(row.name) === wanted) return row.rank;
   }
+  // With an id, a similar name is a competitor ("Miami Plumbing" in "Miami Plumbing Supply").
+  if (keys.size > 0) return null;
+  const contains = (long: string, short: string) => short.includes(' ') && ` ${long} `.includes(` ${short} `);
   for (const row of rows) {
     const candidate = normalizeName(row.name);
-    if (candidate.includes(wanted) || wanted.includes(candidate)) return row.rank;
+    if (contains(candidate, wanted) || contains(wanted, candidate)) return row.rank;
   }
 
   return null;
@@ -264,6 +267,8 @@ async function fetchRanking(request: RankCheckRequest): Promise<PlaceRow[]> {
     {
       // Anonymous on purpose: the ranking should not be personalised to the signed-in user.
       credentials: 'omit',
+      // Checks run one at a time, so one that hangs would block all the others.
+      signal: AbortSignal.timeout(15_000),
       headers: {
         Accept: '*/*',
         'Accept-Language': 'en-US,en;q=0.9',

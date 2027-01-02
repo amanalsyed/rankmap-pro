@@ -1,0 +1,7 @@
+{
+  "nodeModulesDir": "none",
+  "imports": {
+    "https://deno.land/std@0.168.0/http/server.ts": "./std-http-shim.ts",
+    "https://esm.sh/@supabase/supabase-js@2.49.1": "npm:@supabase/supabase-js@2.49.1"
+  }
+}

@@ -143,6 +143,23 @@ function AuditReportView({
 
   const score = audit.score ?? 0;
 
+  // Nothing was read, so a score or "no website" here would be a made-up finding.
+  if (audit.status === 'error') {
+    return (
+      <div className="audit-page">
+        <div className="audit-loading">
+          <h1>This audit didn't finish</h1>
+          <p>
+            {lead.name}: {audit.errorMessage ?? 'The business profile could not be read.'}
+          </p>
+          <button className="btn-primary" onClick={() => void handleRefreshAudit()} disabled={refreshing}>
+            {refreshing ? 'Starting…' : 'Try again'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="audit-page">
       <AuditWhiteLabelBranding settings={whiteLabelSettings} />
@@ -398,7 +415,7 @@ function ScanLeadAuditApp({ leadId, autoPrint }: { leadId: string; autoPrint: bo
   useEffect(() => {
     void refreshState();
     if (audit?.status === 'running' || audit?.status === 'pending') {
-      const timer = window.setInterval(() => void refreshState(), 500);
+      const timer = window.setInterval(() => void refreshState(), 1500);
       return () => window.clearInterval(timer);
     }
   }, [refreshState, leadId, audit?.status]);
@@ -432,7 +449,7 @@ function StandaloneAuditApp({ placeId, autoPrint }: { placeId: string; autoPrint
   useEffect(() => {
     void refreshStore();
     if (entry?.audit.status === 'running' || entry?.audit.status === 'pending') {
-      const timer = window.setInterval(() => void refreshStore(), 500);
+      const timer = window.setInterval(() => void refreshStore(), 1500);
       return () => window.clearInterval(timer);
     }
   }, [refreshStore, placeId, entry?.audit.status]);

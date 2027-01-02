@@ -1,55 +1,65 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createAdminClient } from '../_shared/supabase-admin.ts';
 import { logAdminAction, requireSuperAdmin } from '../_shared/admin-auth.ts';
+import { escapeCsv } from '../_shared/csv.ts';
+import { escapeLike, orContains } from '../_shared/filters.ts';
+import { corsHeaders, json, readJsonObject } from '../_shared/http.ts';
+import { createAdminClient } from '../_shared/supabase-admin.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+/** PostgREST returns at most this many rows per request by default, whatever limit() says. */
+const PAGE_ROWS = 1000;
+/** Ids per `in` filter: they travel in the URL, which has a length limit. */
+const IDS_PER_QUERY = 150;
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-}
+type Row = Record<string, any>;
 
+/** First day of the current month in UTC, matching DATE_TRUNC('month', NOW()) in the database. */
 function currentPeriodStart() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-}
-
-function startOfTodayUtc() {
-  const d = new Date();
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())).toISOString();
+  return `${new Date().toISOString().slice(0, 7)}-01`;
 }
 
 function daysAgoIso(days: number) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - days);
-  return d.toISOString();
+  return new Date(Date.now() - days * 86_400_000).toISOString();
 }
 
-function bucketByDay(rows: { created_at: string }[], days = 30) {
-  const buckets: Record<string, number> = {};
-  for (let i = days - 1; i >= 0; i--) {
-    const d = new Date();
-    d.setUTCDate(d.getUTCDate() - i);
-    const key = d.toISOString().slice(0, 10);
-    buckets[key] = 0;
-  }
-  for (const row of rows) {
-    const key = row.created_at.slice(0, 10);
-    if (key in buckets) buckets[key]++;
-  }
-  return Object.entries(buckets).map(([date, count]) => ({ date, count }));
+/** Throw on a database error instead of carrying on as if the write had happened. */
+function check(step: string, { error }: { error: { message: string } | null }) {
+  if (error) throw new Error(`${step}: ${error.message}`);
 }
 
-function escapeCsv(value: unknown): string {
-  const s = value == null ? '' : String(value);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
+/** Read every row, a page at a time. The query must have a stable order. */
+async function fetchAll(
+  page: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: any }>
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (;;) {
+    const result = await page(rows.length, rows.length + PAGE_ROWS - 1);
+    check('export', result);
+    if (!result.data?.length) return rows;
+    rows.push(...result.data);
+  }
 }
+
+async function fetchByIds(
+  ids: string[],
+  query: (chunk: string[]) => PromiseLike<{ data: Row[] | null; error: any }>
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let i = 0; i < ids.length; i += IDS_PER_QUERY) {
+    const result = await query(ids.slice(i, i + IDS_PER_QUERY));
+    check('export', result);
+    rows.push(...(result.data ?? []));
+  }
+  return rows;
+}
+
+const DOWNGRADE = {
+  plan: 'free',
+  plan_expires_at: null,
+  license_key: null,
+  license_activated_at: null,
+  lifetime_purchased_at: null,
+};
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -64,105 +74,86 @@ serve(async (req) => {
     const ctx = await requireSuperAdmin(req);
     if (ctx instanceof Response) return ctx;
 
-    const body = await req.json();
+    const body: Row | null = await readJsonObject(req);
+    if (!body) return json({ error: 'Invalid JSON body' }, 400);
     const action = String(body.action ?? '');
     const admin = createAdminClient();
 
     switch (action) {
       case 'stats': {
-        const todayStart = startOfTodayUtc();
-        const period = currentPeriodStart();
-        const thirtyDaysAgo = daysAgoIso(30);
+        const count = (table: string, column?: string, value?: string) => {
+          const query = admin.from(table).select('*', { count: 'exact', head: true });
+          return column ? query.eq(column, value!) : query;
+        };
+        const dayAgo = daysAgoIso(1);
 
-        const [
-          { count: totalUsers },
-          { count: activeUsers },
-          { count: suspendedUsers },
-          { count: lifetimeUsers },
-          { count: freeUsers },
-          { count: activeLicenses },
-          { count: feedbackCount },
-          { count: contactCount },
-          { data: todayActivity },
-          { data: recentProfiles },
-          { data: recentActivity },
-          { data: recentFeedback },
-          { data: recentContact },
-          { data: recentRevoked },
-        ] = await Promise.all([
-          admin.from('profiles').select('*', { count: 'exact', head: true }),
-          admin.from('profiles').select('*', { count: 'exact', head: true }).eq('account_status', 'active'),
-          admin.from('profiles').select('*', { count: 'exact', head: true }).eq('account_status', 'suspended'),
-          admin.from('profiles').select('*', { count: 'exact', head: true }).eq('plan', 'lifetime'),
-          admin.from('profiles').select('*', { count: 'exact', head: true }).eq('plan', 'free'),
-          admin.from('licenses').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-          admin.from('feedback').select('*', { count: 'exact', head: true }),
-          admin.from('contact_submissions').select('*', { count: 'exact', head: true }),
-          admin.from('activity_events').select('user_id').gte('created_at', todayStart).limit(5000),
-          admin.from('profiles').select('created_at').gte('created_at', thirtyDaysAgo),
-          admin.from('activity_events').select('created_at').gte('created_at', thirtyDaysAgo),
-          admin.from('feedback').select('id, category, created_at').gte('created_at', daysAgoIso(1)),
-          admin.from('contact_submissions').select('id, name, email, created_at').gte('created_at', daysAgoIso(1)),
-          admin.from('licenses').select('id, created_at').eq('status', 'revoked').gte('updated_at', daysAgoIso(7)),
+        const results = await Promise.all([
+          count('profiles'),
+          count('profiles', 'account_status', 'active'),
+          count('profiles', 'account_status', 'suspended'),
+          count('profiles', 'plan', 'lifetime'),
+          count('profiles', 'plan', 'free'),
+          count('licenses', 'status', 'active'),
+          count('feedback'),
+          count('contact_submissions'),
+          count('feedback', 'category', 'bug').gte('created_at', dayAgo),
+          count('contact_submissions').gte('created_at', dayAgo),
+          count('licenses', 'status', 'revoked').gte('updated_at', daysAgoIso(7)),
         ]);
+        results.forEach((result) => check('stats', result));
+        const [
+          totalUsers,
+          activeUsers,
+          suspendedUsers,
+          lifetimeUsers,
+          freeUsers,
+          activeLicenses,
+          feedbackCount,
+          contactCount,
+          recentBugs,
+          recentContacts,
+          recentRevoked,
+        ] = results.map((result) => result.count ?? 0);
 
-        const { data: usageRows } = await admin
-          .from('usage_counters')
-          .select('scans_used, audits_used, quick_scans_used, businesses_deep_scanned')
-          .eq('period_start', period);
-
-        const usage = (usageRows ?? []).reduce(
-          (acc, row) => ({
-            scans: acc.scans + (row.scans_used ?? 0),
-            audits: acc.audits + (row.audits_used ?? 0),
-            quick_scans: acc.quick_scans + (row.quick_scans_used ?? 0),
-            deep_scans: acc.deep_scans + (row.businesses_deep_scanned ?? 0),
-          }),
-          { scans: 0, audits: 0, quick_scans: 0, deep_scans: 0 }
-        );
-
-        const activeToday = new Set(
-          (todayActivity ?? []).map((e) => e.user_id).filter(Boolean)
-        ).size;
-
-        const signupsByDay = bucketByDay(recentProfiles ?? []);
-        const activityByDay = bucketByDay(recentActivity ?? []);
+        // Added by migration 20270101000000_security_hardening.sql.
+        const aggregates = await admin.rpc('admin_dashboard_aggregates');
+        check('stats totals', aggregates);
+        const { active_today, usage, signups_by_day, activity_by_day } = aggregates.data as Row;
 
         const alerts: { level: string; message: string }[] = [];
-        const bugFeedback = (recentFeedback ?? []).filter((f) => f.category === 'bug');
-        if (bugFeedback.length > 0) {
-          alerts.push({ level: 'warning', message: `${bugFeedback.length} bug report(s) in the last 24 hours` });
+        if (recentBugs > 0) {
+          alerts.push({ level: 'warning', message: `${recentBugs} bug report(s) in the last 24 hours` });
         }
-        if ((recentContact ?? []).length > 0) {
+        if (recentContacts > 0) {
           alerts.push({
             level: 'info',
-            message: `${recentContact!.length} website contact message(s) in the last 24 hours`,
+            message: `${recentContacts} website contact message(s) in the last 24 hours`,
           });
         }
-        if ((suspendedUsers ?? 0) > 0) {
+        if (suspendedUsers > 0) {
           alerts.push({ level: 'info', message: `${suspendedUsers} suspended account(s)` });
         }
-        if ((recentRevoked ?? []).length > 0) {
-          alerts.push({ level: 'warning', message: `${recentRevoked!.length} license(s) revoked this week` });
+        if (recentRevoked > 0) {
+          alerts.push({ level: 'warning', message: `${recentRevoked} license(s) revoked this week` });
         }
-        const signupsToday = signupsByDay[signupsByDay.length - 1]?.count ?? 0;
+        const signupsToday = signups_by_day[signups_by_day.length - 1]?.count ?? 0;
         if (signupsToday > 0) {
           alerts.push({ level: 'info', message: `${signupsToday} new signup(s) today` });
         }
 
         return json({
-          totalUsers: totalUsers ?? 0,
-          activeUsers: activeUsers ?? 0,
-          suspendedUsers: suspendedUsers ?? 0,
-          lifetimeUsers: lifetimeUsers ?? 0,
-          freeUsers: freeUsers ?? 0,
-          activeLicenses: activeLicenses ?? 0,
-          feedbackCount: feedbackCount ?? 0,
-          contactCount: contactCount ?? 0,
-          activeToday,
+          totalUsers,
+          activeUsers,
+          suspendedUsers,
+          lifetimeUsers,
+          freeUsers,
+          activeLicenses,
+          feedbackCount,
+          contactCount,
+          activeToday: active_today,
           usageThisMonth: usage,
-          signupsByDay,
-          activityByDay,
+          signupsByDay: signups_by_day,
+          activityByDay: activity_by_day,
           alerts,
         });
       }
@@ -186,10 +177,13 @@ serve(async (req) => {
         if (search) {
           if (/^[0-9a-f-]{36}$/i.test(search)) {
             query = query.eq('id', search);
-          } else if (search.length >= 8 && !search.includes('@')) {
-            query = query.ilike('license_key', `%${search}%`);
           } else {
-            query = query.or(`email.ilike.%${search}%`);
+            // Keys are stored without dashes, but admins paste them from emails with dashes.
+            const key = search.replace(/[\s-]/g, '');
+            query =
+              key.length >= 8 && !search.includes('@')
+                ? query.or(`${orContains(['email'], search)},${orContains(['license_key'], key)}`)
+                : query.ilike('email', `%${escapeLike(search)}%`);
           }
         }
 
@@ -293,7 +287,7 @@ serve(async (req) => {
 
         if (error) return json({ error: error.message }, 400);
 
-        await admin.auth.admin.updateUserById(userId, { ban_duration: 'none' });
+        check('lift sign-in ban', await admin.auth.admin.updateUserById(userId, { ban_duration: 'none' }));
         await logAdminAction(ctx.adminId, 'restore_user', userId, {});
         return json({ success: true });
       }
@@ -314,7 +308,7 @@ serve(async (req) => {
 
         if (error) return json({ error: error.message }, 400);
 
-        await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
+        check('sign-in ban', await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' }));
         await logAdminAction(ctx.adminId, 'delete_user', userId, { soft: true });
         return json({ success: true });
       }
@@ -327,7 +321,8 @@ serve(async (req) => {
         const { error: authErr } = await admin.auth.admin.deleteUser(userId);
         if (authErr) return json({ error: authErr.message }, 400);
 
-        await logAdminAction(ctx.adminId, 'hard_delete_user', userId, {});
+        // The profile row is gone, so the id can't go in the foreign-key column.
+        await logAdminAction(ctx.adminId, 'hard_delete_user', null, { deleted_user_id: userId });
         return json({ success: true });
       }
 
@@ -392,7 +387,12 @@ serve(async (req) => {
           .range(offset, offset + limit - 1);
 
         if (search) {
-          query = query.or(`email.ilike.%${search}%,license_key.ilike.%${search}%`);
+          const key = search.replace(/[\s-]/g, '');
+          query = query.or(
+            [orContains(['email'], search), key && orContains(['license_key'], key)]
+              .filter(Boolean)
+              .join(',')
+          );
         }
 
         const { data, count, error } = await query;
@@ -420,15 +420,10 @@ serve(async (req) => {
         if (error) return json({ error: error.message }, 400);
 
         if (license.user_id) {
-          await admin
-            .from('profiles')
-            .update({
-              plan: 'free',
-              license_key: null,
-              license_activated_at: null,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', license.user_id);
+          check(
+            'downgrade user',
+            await admin.from('profiles').update(DOWNGRADE).eq('id', license.user_id)
+          );
         }
 
         await logAdminAction(ctx.adminId, 'revoke_license', license.user_id, {
@@ -452,36 +447,45 @@ serve(async (req) => {
         if (fetchErr || !license) return json({ error: 'License not found' }, 404);
         if (license.status !== 'active') return json({ error: 'License is not active' }, 400);
 
-        if (license.user_id && license.user_id !== userId) {
-          await admin
-            .from('profiles')
-            .update({
-              plan: 'free',
-              license_key: null,
-              license_activated_at: null,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', license.user_id);
+        const { data: target, error: targetErr } = await admin
+          .from('profiles')
+          .select('id, email, license_key')
+          .eq('id', userId)
+          .maybeSingle();
+        if (targetErr || !target) return json({ error: 'User not found' }, 404);
+        if (target.license_key && target.license_key !== license.license_key) {
+          return json({ error: 'That user already has a different license' }, 400);
         }
 
         const now = new Date().toISOString();
-        await admin
-          .from('licenses')
-          .update({ user_id: userId, activated_at: license.activated_at ?? now, updated_at: now })
-          .eq('id', licenseId);
-
-        await admin
-          .from('profiles')
-          .update({
-            plan: 'lifetime',
-            license_key: license.license_key,
-            license_activated_at: license.activated_at ?? now,
-            lifetime_purchased_at: now,
-            plan_expires_at: null,
-            email: license.email,
-            updated_at: now,
-          })
-          .eq('id', userId);
+        const activatedAt = license.activated_at ?? now;
+        check(
+          'move license',
+          await admin
+            .from('licenses')
+            .update({ user_id: userId, activated_at: activatedAt })
+            .eq('id', licenseId)
+        );
+        if (license.user_id && license.user_id !== userId) {
+          check(
+            'downgrade previous user',
+            await admin.from('profiles').update(DOWNGRADE).eq('id', license.user_id)
+          );
+        }
+        // The profile keeps its own email: it has to match the address the user signs in with.
+        check(
+          'upgrade user',
+          await admin
+            .from('profiles')
+            .update({
+              plan: 'lifetime',
+              license_key: license.license_key,
+              license_activated_at: activatedAt,
+              lifetime_purchased_at: now,
+              plan_expires_at: null,
+            })
+            .eq('id', userId)
+        );
 
         await logAdminAction(ctx.adminId, 'reassign_license', userId, {
           license_id: licenseId,
@@ -496,12 +500,15 @@ serve(async (req) => {
         if (!userId) return json({ error: 'user_id required' }, 400);
         if (userId === ctx.adminId) return json({ error: 'Cannot impersonate yourself' }, 400);
 
-        const { data: profile } = await admin.from('profiles').select('email').eq('id', userId).single();
-        if (!profile?.email) return json({ error: 'User has no email — cannot generate login link' }, 400);
+        // Use the sign-in email, not the profile's copy: if they differ, the link would open
+        // (or create) somebody else's account.
+        const { data: target } = await admin.auth.admin.getUserById(userId);
+        const email = target?.user?.email;
+        if (!email) return json({ error: 'User has no email — cannot generate login link' }, 400);
 
         const { data, error } = await admin.auth.admin.generateLink({
           type: 'magiclink',
-          email: profile.email,
+          email,
         });
 
         if (error || !data?.properties?.action_link) {
@@ -509,7 +516,7 @@ serve(async (req) => {
         }
 
         await logAdminAction(ctx.adminId, 'generate_impersonation_link', userId, {});
-        return json({ link: data.properties.action_link, email: profile.email });
+        return json({ link: data.properties.action_link, email });
       }
 
       case 'list_activity': {
@@ -530,7 +537,13 @@ serve(async (req) => {
         if (userId) query = query.eq('user_id', userId);
         if (eventType) query = query.eq('event_type', eventType);
         if (dateFrom) query = query.gte('created_at', dateFrom);
-        if (dateTo) query = query.lte('created_at', dateTo);
+        if (dateTo && DATE_ONLY.test(dateTo)) {
+          // A bare date means "through the end of that day", not midnight at its start.
+          const nextDay = new Date(Date.parse(dateTo) + 86_400_000).toISOString();
+          query = query.lt('created_at', nextDay);
+        } else if (dateTo) {
+          query = query.lte('created_at', dateTo);
+        }
 
         const { data, count, error } = await query;
         if (error) return json({ error: error.message }, 400);
@@ -588,22 +601,25 @@ serve(async (req) => {
 
       case 'export_users_csv': {
         const period = currentPeriodStart();
-        const { data: profiles } = await admin
-          .from('profiles')
-          .select('id, email, plan, account_status, license_key, created_at')
-          .order('created_at', { ascending: false })
-          .limit(5000);
-
-        const ids = (profiles ?? []).map((p) => p.id);
-        const { data: usageRows } = ids.length
-          ? await admin
+        const profiles = await fetchAll((from, to) =>
+          admin
+            .from('profiles')
+            .select('id, email, plan, account_status, license_key, created_at')
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to)
+        );
+        const usageRows = await fetchByIds(
+          profiles.map((p) => p.id),
+          (ids) =>
+            admin
               .from('usage_counters')
               .select('user_id, scans_used, audits_used, quick_scans_used, businesses_deep_scanned')
               .in('user_id', ids)
               .eq('period_start', period)
-          : { data: [] };
+        );
 
-        const usageMap = new Map((usageRows ?? []).map((r) => [r.user_id, r]));
+        const usageMap = new Map(usageRows.map((r) => [r.user_id, r]));
         const headers = [
           'id',
           'email',
@@ -618,7 +634,7 @@ serve(async (req) => {
         ];
 
         const lines = [headers.join(',')];
-        for (const p of profiles ?? []) {
+        for (const p of profiles) {
           const u = usageMap.get(p.id);
           lines.push(
             [
@@ -643,21 +659,23 @@ serve(async (req) => {
 
       case 'export_usage_csv': {
         const period = currentPeriodStart();
-        const { data: rows } = await admin
-          .from('usage_counters')
-          .select(
-            'user_id, period_start, scans_used, quick_scans_used, businesses_deep_scanned, audits_used, enrichment_scans_used, csv_exports_used, updated_at'
-          )
-          .eq('period_start', period)
-          .order('scans_used', { ascending: false })
-          .limit(5000);
+        const rows = await fetchAll((from, to) =>
+          admin
+            .from('usage_counters')
+            .select(
+              'user_id, period_start, scans_used, quick_scans_used, businesses_deep_scanned, audits_used, enrichment_scans_used, csv_exports_used, updated_at'
+            )
+            .eq('period_start', period)
+            .order('scans_used', { ascending: false })
+            .order('id')
+            .range(from, to)
+        );
+        const profiles = await fetchByIds(
+          rows.map((r) => r.user_id),
+          (ids) => admin.from('profiles').select('id, email, plan').in('id', ids)
+        );
 
-        const userIds = [...new Set((rows ?? []).map((r) => r.user_id))];
-        const { data: profiles } = userIds.length
-          ? await admin.from('profiles').select('id, email, plan').in('id', userIds)
-          : { data: [] };
-
-        const emailMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+        const emailMap = new Map(profiles.map((p) => [p.id, p]));
 
         const headers = [
           'user_id',
@@ -674,7 +692,7 @@ serve(async (req) => {
         ];
 
         const lines = [headers.join(',')];
-        for (const r of rows ?? []) {
+        for (const r of rows) {
           const p = emailMap.get(r.user_id);
           lines.push(
             [

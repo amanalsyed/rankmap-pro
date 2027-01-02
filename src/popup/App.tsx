@@ -47,9 +47,11 @@ export default function App() {
   useEffect(() => {
     if (!params) return;
     setNiche(params.niche);
-    setLocation(params.location);
     setCount(params.count);
-  }, [params]);
+    if (batchScan) setCitiesText(batchScan.cities.join('\n'));
+    else setLocation(params.location);
+    // By value: `params` is a new object on every update, and would undo what the user is typing.
+  }, [params?.niche, params?.location, params?.count]);
 
   const handleFind = async () => {
     const perCity = Math.max(1, Math.min(500, Number(count) || 100));

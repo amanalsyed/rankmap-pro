@@ -1,3 +1,4 @@
+import { checkGbpPanelReady, runGbpAudit } from './gbp-auditor';
 import type { BusinessLead, ScanParams } from '../types';
 import { emptyContactFields } from '../types';
 import {
@@ -5,7 +6,6 @@ import {
   getPlaceLink,
   getResultFeed,
   getResultItems,
-  observeDomChanges,
   scrollFeed,
   sleep,
   waitForElement,
@@ -15,9 +15,11 @@ import { cardHasWebsite, extractLeadFromCard, pickFullerAddress, readFullAddress
 let scanning = false;
 let stopRequested = false;
 let pauseRequested = false;
+/** Sent back with every message, so the worker can ignore scans it has moved on from. */
+let runId: string | undefined;
 
 function sendMessage(payload: Record<string, unknown>): Promise<void> {
-  return chrome.runtime.sendMessage(payload).then(
+  return chrome.runtime.sendMessage({ ...payload, runId }).then(
     () => undefined,
     () => undefined
   );
@@ -101,8 +103,8 @@ function reportComplete(
   });
 }
 
-function reportError(message: string): void {
-  sendMessage({ type: 'SCAN_ERROR', message });
+function reportError(message: string): Promise<void> {
+  return sendMessage({ type: 'SCAN_ERROR', message });
 }
 
 async function waitForResultsFeed(): Promise<Element | null> {
@@ -180,7 +182,7 @@ async function runScan(params: ScanParams): Promise<void> {
   try {
     const feed = await waitForResultsFeed();
     if (!feed) {
-      reportError('Could not find local business listings. Make sure results are visible on the page.');
+      await reportError('Could not find local business listings. Make sure results are visible on the page.');
       return;
     }
 
@@ -191,8 +193,9 @@ async function runScan(params: ScanParams): Promise<void> {
 
       const items = await loadMoreResults(feed, target, processedIds);
       if (items.length === 0) {
-        reportError('No businesses found for this search.');
-        break;
+        if (stopRequested || checked > 0) break;
+        await reportError('No businesses found for this search.');
+        return;
       }
 
       let progressed = false;
@@ -264,7 +267,7 @@ async function runScan(params: ScanParams): Promise<void> {
 
     await reportComplete(checked, withoutWebsite, target, found);
   } catch (err) {
-    reportError(err instanceof Error ? err.message : 'Scan failed unexpectedly.');
+    await reportError(err instanceof Error ? err.message : 'Scan failed unexpectedly.');
   } finally {
     clearHighlight();
     scanning = false;
@@ -275,7 +278,8 @@ async function runScan(params: ScanParams): Promise<void> {
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'START_SCAN') {
-    runScan(message.params as ScanParams);
+    if (!scanning) runId = message.runId as string | undefined;
+    void runScan(message.params as ScanParams);
     sendResponse({ ok: true });
     return true;
   }
@@ -307,7 +311,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'RUN_GBP_AUDIT') {
     void (async () => {
       try {
-        const { runGbpAudit } = await import('./gbp-auditor');
         const lead = message.lead as BusinessLead;
         const snapshot = await runGbpAudit(lead);
         sendResponse({ ok: true, snapshot });
@@ -324,7 +327,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'GBP_AUDIT_PANEL_READY') {
     void (async () => {
       try {
-        const { checkGbpPanelReady } = await import('./gbp-auditor');
         const lead = message.lead as BusinessLead;
         sendResponse({ ready: checkGbpPanelReady(lead.name) });
       } catch {
@@ -336,20 +338,5 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   return false;
 });
-
-const bootstrapObserver = () => {
-  const feed = getResultFeed();
-  if (feed) {
-    observeDomChanges(feed, () => {
-      // DOM updates handled during active scan loop
-    });
-  }
-};
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootstrapObserver);
-} else {
-  bootstrapObserver();
-}
 
 export {};

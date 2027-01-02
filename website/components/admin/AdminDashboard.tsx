@@ -103,10 +103,11 @@ export default function AdminDashboard() {
       return;
     }
     const supabase = getSupabaseClient();
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .catch(() => setSession(null))
+      .finally(() => setLoading(false));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -115,44 +116,48 @@ export default function AdminDashboard() {
     setStats(await callAdminApi<Stats>('stats'));
   }, []);
 
-  const loadUsers = useCallback(async () => {
+  const loadUsers = useCallback(async (isCurrent: () => boolean = () => true) => {
     const data = await callAdminApi<{ users: UserRow[]; total: number }>('list_users', {
       page: userPage,
       limit: 25,
       search,
     });
+    if (!isCurrent()) return;
     setUsers(data.users);
     setUsersTotal(data.total);
   }, [userPage, search]);
 
-  const loadLicenses = useCallback(async () => {
+  const loadLicenses = useCallback(async (isCurrent: () => boolean = () => true) => {
     const data = await callAdminApi<{ licenses: Record<string, unknown>[]; total: number }>(
       'list_licenses',
       { page: licensePage, limit: 25, search: licenseSearch }
     );
+    if (!isCurrent()) return;
     setLicenses(data.licenses);
     setLicensesTotal(data.total);
   }, [licensePage, licenseSearch]);
 
-  const loadFeedback = useCallback(async () => {
+  const loadFeedback = useCallback(async (isCurrent: () => boolean = () => true) => {
     const data = await callAdminApi<{ feedback: Record<string, unknown>[]; total: number }>(
       'list_feedback',
       { page: feedbackPage, limit: 25, category: feedbackCategory || undefined }
     );
+    if (!isCurrent()) return;
     setFeedback(data.feedback);
     setFeedbackTotal(data.total);
   }, [feedbackPage, feedbackCategory]);
 
-  const loadContacts = useCallback(async () => {
+  const loadContacts = useCallback(async (isCurrent: () => boolean = () => true) => {
     const data = await callAdminApi<{ contacts: Record<string, unknown>[]; total: number }>(
       'list_contact',
       { page: contactPage, limit: 25 }
     );
+    if (!isCurrent()) return;
     setContacts(data.contacts);
     setContactsTotal(data.total);
   }, [contactPage]);
 
-  const loadActivity = useCallback(async () => {
+  const loadActivity = useCallback(async (isCurrent: () => boolean = () => true) => {
     const data = await callAdminApi<{ events: Record<string, unknown>[]; total: number }>(
       'list_activity',
       {
@@ -164,15 +169,17 @@ export default function AdminDashboard() {
         user_id: selectedUserId && tab === 'activity' ? selectedUserId : undefined,
       }
     );
+    if (!isCurrent()) return;
     setActivity(data.events);
     setActivityTotal(data.total);
   }, [activityPage, activityEventType, activityDateFrom, activityDateTo, selectedUserId, tab]);
 
-  const loadAudit = useCallback(async () => {
+  const loadAudit = useCallback(async (isCurrent: () => boolean = () => true) => {
     const data = await callAdminApi<{ logs: Record<string, unknown>[]; total: number }>(
       'list_admin_log',
       { page: auditPage, limit: 50 }
     );
+    if (!isCurrent()) return;
     setAuditLog(data.logs);
     setAuditTotal(data.total);
   }, [auditPage]);
@@ -181,23 +188,29 @@ export default function AdminDashboard() {
     if (!session) return;
     setError('');
     setBusy(true);
+    // While typing a search, an older and slower answer must not replace a newer one.
+    let current = true;
+    const isCurrent = () => current;
     const run = async () => {
       try {
         if (tab === 'overview') await loadOverview();
-        if (tab === 'users') await loadUsers();
-        if (tab === 'licenses') await loadLicenses();
-        if (tab === 'feedback') await loadFeedback();
-        if (tab === 'contact') await loadContacts();
-        if (tab === 'activity') await loadActivity();
-        if (tab === 'audit') await loadAudit();
+        if (tab === 'users') await loadUsers(isCurrent);
+        if (tab === 'licenses') await loadLicenses(isCurrent);
+        if (tab === 'feedback') await loadFeedback(isCurrent);
+        if (tab === 'contact') await loadContacts(isCurrent);
+        if (tab === 'activity') await loadActivity(isCurrent);
+        if (tab === 'audit') await loadAudit(isCurrent);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load data');
+        if (current) setError(err instanceof Error ? err.message : 'Failed to load data');
       } finally {
-        setBusy(false);
+        if (current) setBusy(false);
       }
     };
     void run();
-  }, [session, tab, loadOverview, loadUsers, loadLicenses, loadFeedback, loadActivity, loadAudit]);
+    return () => {
+      current = false;
+    };
+  }, [session, tab, loadOverview, loadUsers, loadLicenses, loadFeedback, loadContacts, loadActivity, loadAudit]);
 
   async function handleSignOut() {
     await getSupabaseClient().auth.signOut();

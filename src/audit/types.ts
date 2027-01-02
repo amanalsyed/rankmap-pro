@@ -118,3 +118,22 @@ export function emptySnapshot(): GbpProfileSnapshot {
     plusCode: '',
   };
 }
+
+/** False when the scrape came back with nothing but the name we already had. */
+export function snapshotHasCoreData(snapshot: Partial<GbpProfileSnapshot> | null | undefined): boolean {
+  if (!snapshot?.name) return false;
+  return Boolean(
+    (snapshot.hasWebsite && snapshot.website) ||
+      (snapshot.address && snapshot.address.length > 12) ||
+      snapshot.hours ||
+      snapshot.phone ||
+      snapshot.plusCode ||
+      snapshot.attributes?.length ||
+      snapshot.primaryCategory
+  );
+}
+
+/** An audit that read nothing has no score and no findings. */
+export function failedGbpAudit(snapshot: GbpProfileSnapshot, errorMessage: string): GbpAudit {
+  return { ...emptyGbpAudit(), status: 'error', auditedAt: new Date().toISOString(), snapshot, errorMessage };
+}

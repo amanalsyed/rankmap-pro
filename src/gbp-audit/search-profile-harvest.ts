@@ -1,38 +1,12 @@
-import { waitForTabLoad } from './audit-tab';
+import { createWorkerTab, waitForTabLoad } from '../utils/tabs';
 
 export interface SearchProfileFields {
   services: string[];
   serviceAreas: string[];
 }
 
-let harvestTabId: number | null = null;
-
-async function ensureHarvestTab(url: string): Promise<number | null> {
-  if (harvestTabId !== null) {
-    try {
-      await chrome.tabs.get(harvestTabId);
-      await chrome.tabs.update(harvestTabId, { url, active: false });
-      return harvestTabId;
-    } catch {
-      harvestTabId = null;
-    }
-  }
-
-  const tab = await chrome.tabs.create({ url, active: false });
-  harvestTabId = tab.id ?? null;
-  return harvestTabId;
-}
-
-export async function closeHarvestTab(): Promise<void> {
-  if (harvestTabId === null) return;
-  const id = harvestTabId;
-  harvestTabId = null;
-  try {
-    await chrome.tabs.remove(id);
-  } catch {
-    // Tab already gone.
-  }
-}
+const harvestTab = createWorkerTab('harvest');
+export const closeHarvestTab = () => harvestTab.close();
 
 async function waitForHarvester(tabId: number, attempts = 20): Promise<boolean> {
   for (let i = 0; i < attempts; i++) {
@@ -68,7 +42,7 @@ export async function harvestSearchProfileFields(
 ): Promise<SearchProfileFields | null> {
   if (!name.trim()) return null;
 
-  const tabId = await ensureHarvestTab(buildLocalResultsUrl(name, address));
+  const tabId = await harvestTab.open(buildLocalResultsUrl(name, address));
   if (tabId === null) return null;
 
   await waitForTabLoad(tabId);

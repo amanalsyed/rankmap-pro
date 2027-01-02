@@ -12,14 +12,11 @@ import {
   isWhiteLabelActive,
   type WhiteLabelSettings,
 } from '../settings/white-label-settings';
+import { CSV_BOM, csvCell } from './csv';
+import { saveFile } from './save-file';
 import { generateAuditPdfBlob } from './audit-pdf-export';
 
 export type AuditExportFormat = 'pdf' | 'pdf-print' | 'csv' | 'json';
-
-function escapeCsvField(value: string): string {
-  const normalized = value.replace(/"/g, '""');
-  return `"${normalized}"`;
-}
 
 function sanitizeFilename(name: string): string {
   const slug = name
@@ -99,10 +96,10 @@ export function exportAuditToCsv(payload: AuditExportPayload): string {
 
   const addSection = (title: string, rows: [string, string][]) => {
     lines.push('');
-    lines.push(escapeCsvField(title));
+    lines.push(csvCell(title));
     lines.push('Field,Value');
     for (const [label, value] of rows) {
-      lines.push([escapeCsvField(label), escapeCsvField(value)].join(','));
+      lines.push([csvCell(label), csvCell(value)].join(','));
     }
   };
 
@@ -168,64 +165,11 @@ export function exportAuditToCsv(payload: AuditExportPayload): string {
     addSection('Reference Links', linkRows);
   }
 
-  return '\uFEFF' + lines.join('\n').trimStart();
+  return CSV_BOM + lines.join('\n').trimStart();
 }
 
 export function exportAuditToJson(payload: AuditExportPayload): string {
   return JSON.stringify(payload, null, 2);
-}
-
-async function downloadBinaryFile(blob: Blob, filename: string): Promise<void> {
-  const url = URL.createObjectURL(blob);
-
-  try {
-    await chrome.downloads.download({
-      url,
-      filename,
-      saveAs: true,
-    });
-    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-    return;
-  } catch {
-    // Fall through to anchor download
-  }
-
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-}
-
-async function downloadTextFile(
-  content: string,
-  filename: string,
-  mimeType: string
-): Promise<void> {
-  const dataUrl = `data:${mimeType},${encodeURIComponent(content)}`;
-
-  try {
-    await chrome.downloads.download({
-      url: dataUrl,
-      filename,
-      saveAs: true,
-    });
-    return;
-  } catch {
-    // Fall through to anchor download
-  }
-
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 export async function downloadAuditExport(
@@ -238,7 +182,7 @@ export async function downloadAuditExport(
   const baseName = sanitizeFilename(payload.businessName);
 
   if (format === 'pdf') {
-    await downloadBinaryFile(generateAuditPdfBlob(payload), `${baseName}-gbp-audit.pdf`);
+    await saveFile(generateAuditPdfBlob(payload), `${baseName}-gbp-audit.pdf`);
     return;
   }
 
@@ -248,7 +192,7 @@ export async function downloadAuditExport(
   }
 
   if (format === 'csv') {
-    await downloadTextFile(
+    await saveFile(
       exportAuditToCsv(payload),
       `${baseName}-gbp-audit.csv`,
       'text/csv;charset=utf-8'
@@ -256,7 +200,7 @@ export async function downloadAuditExport(
     return;
   }
 
-  await downloadTextFile(
+  await saveFile(
     exportAuditToJson(payload),
     `${baseName}-gbp-audit.json`,
     'application/json;charset=utf-8'
@@ -265,7 +209,7 @@ export async function downloadAuditExport(
 
 export function printAuditAsPdf(): void {
   document.body.classList.add('audit-print-mode');
-  window.print();
+  // Before print(), which blocks until the dialog closes and "afterprint" has already fired.
   window.addEventListener(
     'afterprint',
     () => {
@@ -273,4 +217,5 @@ export function printAuditAsPdf(): void {
     },
     { once: true }
   );
+  window.print();
 }

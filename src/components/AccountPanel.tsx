@@ -53,6 +53,7 @@ export default function AccountPanel() {
     refresh,
   } = useAuth();
 
+  const [warning, setWarning] = useState('');
   const oauthSetup = useMemo(() => getGoogleOAuthSetup(), []);
 
   if (loading) {
@@ -84,6 +85,7 @@ export default function AccountPanel() {
   return (
     <section className="settings-section account-panel">
       <h2>Account</h2>
+      {warning ? <p className="settings-error" role="alert">{warning}</p> : null}
 
       {!signedIn ? (
         <>
@@ -93,7 +95,7 @@ export default function AccountPanel() {
           </p>
           <div className="account-auth-actions">
             <div className="account-license-prompt">
-              <LicenseKeyInput
+              <LicenseKeyInput onWarning={setWarning}
                 onActivated={async () => {
                   await refresh();
                 }}
@@ -248,7 +250,7 @@ export default function AccountPanel() {
           </button>
 
           {profile.plan === 'free' ? (
-            <UpgradePlans currentPlan={profile.plan} onLicenseActivated={() => void refresh()} />
+            <UpgradePlans currentPlan={profile.plan} onWarning={setWarning} onLicenseActivated={() => void refresh()} />
           ) : null}
         </div>
       ) : null}

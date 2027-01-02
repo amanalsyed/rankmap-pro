@@ -5,5 +5,6 @@ export function downloadCsvFile(csv: string, filename: string) {
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  // Some browsers start the download only after this function returns.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

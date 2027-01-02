@@ -1,6 +1,6 @@
 import { buildGbpAudit, mergeLeadIntoSnapshot } from '../audit/scoring';
 
-import { emptyGbpAudit } from '../audit/types';
+import { emptyGbpAudit, failedGbpAudit, snapshotHasCoreData } from '../audit/types';
 
 import type { GbpProfileSnapshot } from '../audit/types';
 
@@ -11,17 +11,24 @@ import { isAuditablePlaceUrl, normalizeMapsAuditUrl } from './maps-url';
 import { normalizeStandalonePlaceId } from './place-id';
 import { closeHarvestTab, harvestSearchProfileFields } from './search-profile-harvest';
 import { triggerAuditEnrichment } from './audit-enrichment-hook';
-import { getStandaloneEntry, upsertStandaloneEntry, appendAuditHistory } from './store';
-import type { StandaloneGbpAuditRequest } from './types';
+import {
+  appendAuditHistory,
+  getStandaloneEntry,
+  mutateGbpAuditStore,
+  readGbpAuditStore,
+  upsertStandaloneEntry,
+} from './store';
+import type { StandaloneGbpAuditEntry, StandaloneGbpAuditRequest } from './types';
 import {
   enqueueAuditQueueItem,
   markAuditQueueFinished,
   markAuditQueueRunning,
 } from './audit-queue-state';
 import { handleAuditQueueItemComplete } from './audit-notifications';
+import { createWorkerTab } from '../utils/tabs';
 
-let standaloneAuditTabId: number | null = null;
-let deepScanAuditTabId: number | null = null;
+const standaloneAuditTab = createWorkerTab('standalone-audit');
+const deepScanTab = createWorkerTab('deep-scan');
 
 let standaloneAuditQueue: Array<{
   request: StandaloneGbpAuditRequest;
@@ -30,6 +37,15 @@ let standaloneAuditQueue: Array<{
 }> = [];
 
 let standaloneAuditing = false;
+let runningPlaceId: string | null = null;
+
+/** What queueStandaloneGbpAudit would do with this request, so quota is only used for new work. */
+export function standaloneAuditStatus(request: StandaloneGbpAuditRequest | undefined): 'invalid' | 'queued' | 'new' {
+  const placeId = normalizeStandalonePlaceId(request?.placeId ?? '');
+  if (!request?.name || !placeId || !normalizeMapsAuditUrl(request.mapsUrl, placeId)) return 'invalid';
+  const queued = standaloneAuditQueue.some((item) => item.request.placeId === placeId);
+  return queued || runningPlaceId === placeId ? 'queued' : 'new';
+}
 
 
 
@@ -67,47 +83,11 @@ function stubLeadFromRequest(req: StandaloneGbpAuditRequest): BusinessLead {
 
 export { openStandaloneAuditPage, standaloneAuditPageUrl } from './open-audit';
 
-async function ensureStandaloneAuditTab(mapsUrl: string): Promise<number | null> {
-
-  const target = mapsUrl.startsWith('http')
-
+function absoluteMapsUrl(mapsUrl: string): string {
+  return mapsUrl.startsWith('http')
     ? mapsUrl
-
     : `https://www.google.com${mapsUrl.startsWith('/') ? '' : '/'}${mapsUrl}`;
-
-  if (!target) return null;
-
-
-
-  if (standaloneAuditTabId) {
-
-    try {
-
-      await chrome.tabs.get(standaloneAuditTabId);
-
-      await chrome.tabs.update(standaloneAuditTabId, { url: target, active: false });
-
-      return standaloneAuditTabId;
-
-    } catch {
-
-      standaloneAuditTabId = null;
-
-    }
-
-  }
-
-
-
-  const tab = await chrome.tabs.create({ url: target, active: false });
-
-  standaloneAuditTabId = tab.id ?? null;
-
-  return standaloneAuditTabId;
-
 }
-
-
 
 function notifyAuditDone(
   placeId: string,
@@ -125,32 +105,6 @@ function notifyAuditDone(
   }
 
   chrome.runtime.sendMessage(payload).catch(() => {});
-
-}
-
-
-
-function snapshotHasCoreData(snapshot: Partial<GbpProfileSnapshot> | null | undefined): boolean {
-
-  if (!snapshot?.name) return false;
-
-  let signals = 0;
-
-  if (snapshot.hasWebsite && snapshot.website) signals++;
-
-  if (snapshot.address && snapshot.address.length > 12) signals++;
-
-  if (snapshot.hours) signals++;
-
-  if (snapshot.phone) signals++;
-
-  if (snapshot.plusCode) signals++;
-
-  if ((snapshot.attributes?.length ?? 0) > 0) signals++;
-
-  if (snapshot.primaryCategory) signals++;
-
-  return signals >= 1;
 
 }
 
@@ -192,65 +146,12 @@ export function queueStandaloneGbpAudit(
   return true;
 }
 
-let auditTabLock: Promise<void> = Promise.resolve();
+let deepScanIdleTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Serialise access to the single shared audit tab. */
-function withAuditTabLock<T>(fn: () => Promise<T>): Promise<T> {
-  const run = auditTabLock.then(fn, fn);
-  auditTabLock = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
-}
-
-/**
- * Scrape a place through the dedicated /maps/place audit tab — the exact flow the
- * GBP Audit button uses. The search-results side panel renders hours differently
- * from a standalone place page, so deep scan falls back to this when it comes up
- * empty.
- */
-async function ensureDeepScanAuditTab(mapsUrl: string): Promise<number | null> {
-  const target = mapsUrl.startsWith('http')
-    ? mapsUrl
-    : `https://www.google.com${mapsUrl.startsWith('/') ? '' : '/'}${mapsUrl}`;
-  if (!target) return null;
-
-  if (deepScanAuditTabId !== null) {
-    try {
-      await chrome.tabs.get(deepScanAuditTabId);
-      await chrome.tabs.update(deepScanAuditTabId, { url: target, active: false });
-      return deepScanAuditTabId;
-    } catch {
-      deepScanAuditTabId = null;
-    }
-  }
-
-  const tab = await chrome.tabs.create({ url: target, active: false });
-  deepScanAuditTabId = tab.id ?? null;
-  return deepScanAuditTabId;
-}
-
-export async function scrapePlaceInAuditTab(
-  request: StandaloneGbpAuditRequest
-): Promise<Partial<GbpProfileSnapshot> | null> {
-  const cleanPlaceId = normalizeStandalonePlaceId(request.placeId) ?? request.placeId;
-  const mapsUrl = normalizeMapsAuditUrl(request.mapsUrl, cleanPlaceId);
-  if (!mapsUrl || !isAuditablePlaceUrl(mapsUrl)) return null;
-
-  return withAuditTabLock(async () => {
-    // Never fight the standalone audit queue for the shared tab.
-    for (let i = 0; i < 60 && standaloneAuditing; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-
-    const lead = stubLeadFromRequest({ ...request, placeId: cleanPlaceId, mapsUrl });
-    const tabId = await ensureStandaloneAuditTab(lead.mapsUrl);
-    if (!tabId) return null;
-
-    const { snapshot } = await prepareAuditTabAndScrape(tabId, lead);
-    return snapshot;
-  });
+/** Listings are scraped one request at a time, so there is no "last one" to close it after. */
+function closeDeepScanTabWhenIdle(): void {
+  clearTimeout(deepScanIdleTimer);
+  deepScanIdleTimer = setTimeout(() => void deepScanTab.close(), 25_000);
 }
 
 /**
@@ -266,10 +167,11 @@ export async function scrapePlaceForDeepScan(
   if (!mapsUrl || !isAuditablePlaceUrl(mapsUrl)) return null;
 
   const lead = stubLeadFromRequest({ ...request, placeId: cleanPlaceId, mapsUrl });
-  const tabId = await ensureDeepScanAuditTab(lead.mapsUrl);
+  const tabId = await deepScanTab.open(absoluteMapsUrl(lead.mapsUrl));
   if (!tabId) return null;
 
   // Scrape in background tab (same as regular GBP audit - no activation needed)
+  closeDeepScanTabWhenIdle();
   let result = await prepareAuditTabAndScrape(tabId, lead);
   let snapshot = result.snapshot;
 
@@ -280,6 +182,7 @@ export async function scrapePlaceForDeepScan(
     snapshot = result.snapshot ?? snapshot;
   }
 
+  closeDeepScanTabWhenIdle();
   return snapshot;
 }
 
@@ -287,17 +190,42 @@ export async function runStandaloneAuditQueue(): Promise<void> {
   if (standaloneAuditing) return;
   standaloneAuditing = true;
 
-  while (standaloneAuditQueue.length > 0) {
-    const item = standaloneAuditQueue.shift();
-    if (item) {
-      await runStandaloneGbpAudit(item.request, item.openWhenDone, item.sourceTabId);
+  try {
+    for (let item = standaloneAuditQueue.shift(); item; item = standaloneAuditQueue.shift()) {
+      const { placeId } = item.request;
+      runningPlaceId = placeId;
+      try {
+        await runStandaloneGbpAudit(item.request, item.openWhenDone, item.sourceTabId);
+      } catch (err) {
+        console.error('[NWF] Standalone GBP audit failed:', err);
+        await failStandaloneAudits('The audit failed. Try again.', placeId).catch(() => {});
+        markAuditQueueFinished({ key: placeId, kind: 'standalone', status: 'error', score: null });
+        notifyAuditDone(placeId, null, 'error', item.sourceTabId);
+      }
     }
+    await standaloneAuditTab.close();
+    await closeHarvestTab();
+  } finally {
+    runningPlaceId = null;
+    standaloneAuditing = false;
   }
-
-  standaloneAuditing = false;
-  void closeHarvestTab();
   if (standaloneAuditQueue.length > 0) void runStandaloneAuditQueue();
 }
+
+async function failStandaloneAudits(errorMessage: string, placeId?: string): Promise<void> {
+  const failed = (entry: StandaloneGbpAuditEntry) =>
+    entry.audit.status === 'running' && (!placeId || entry.placeId === placeId);
+  const { entries } = await readGbpAuditStore();
+  if (!Object.values(entries).some(failed)) return;
+  await mutateGbpAuditStore((store) => {
+    for (const entry of Object.values(store.entries)) {
+      if (failed(entry)) entry.audit = { ...entry.audit, status: 'error', errorMessage };
+    }
+  });
+}
+
+/** The queue lives in memory, so after a worker restart nothing marked "running" still is. */
+export const failInterruptedStandaloneAudits = (errorMessage: string) => failStandaloneAudits(errorMessage);
 
 async function runStandaloneGbpAudit(
   request: StandaloneGbpAuditRequest,
@@ -347,7 +275,7 @@ async function runStandaloneGbpAudit(
 
 
 
-  const tabId = await ensureStandaloneAuditTab(lead.mapsUrl);
+  const tabId = await standaloneAuditTab.open(absoluteMapsUrl(lead.mapsUrl));
 
   if (tabId) {
 
@@ -355,14 +283,8 @@ async function runStandaloneGbpAudit(
 
     snapshotPartial = result.snapshot;
 
-    errorMessage = result.errorMessage;
-
-
-
     if (!snapshotHasCoreData(snapshotPartial)) {
-
-      errorMessage = errorMessage || 'Could not scrape GBP panel from Maps.';
-
+      errorMessage = result.errorMessage || 'Could not read this business on Google Maps.';
     }
 
   } else {
@@ -372,7 +294,7 @@ async function runStandaloneGbpAudit(
   }
 
   // Maps carries neither services nor service areas; only Search's place viewer does.
-  {
+  if (!errorMessage) {
     const fields = await harvestSearchProfileFields(
       snapshotPartial?.name || request.name,
       snapshotPartial?.address || request.address || '',
@@ -399,15 +321,7 @@ async function runStandaloneGbpAudit(
 
   });
 
-  const audit = buildGbpAudit(snapshot, lead);
-
-  if (errorMessage && !snapshotHasCoreData(snapshotPartial)) {
-
-    audit.status = 'done';
-
-    audit.errorMessage = errorMessage;
-
-  }
+  const audit = errorMessage ? failedGbpAudit(snapshot, errorMessage) : buildGbpAudit(snapshot, lead);
 
 
 
@@ -496,17 +410,3 @@ async function runStandaloneGbpAudit(
     await handleAuditQueueItemComplete(queueItem);
   }
 }
-
-
-
-export async function getCachedAuditScore(placeId: string): Promise<number | null> {
-
-  const entry = await getStandaloneEntry(placeId);
-
-  if (entry?.audit.status === 'done') return entry.audit.score;
-
-  return null;
-
-}
-
-

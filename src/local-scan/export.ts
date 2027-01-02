@@ -1,11 +1,7 @@
 import type { LocalScanSession } from './types';
 import { miscFieldsForBusiness } from './misc-fields';
-
-function escapeCsv(value: string | number | null | undefined): string {
-  const text = value == null ? '' : String(value);
-  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
-}
+import { CSV_BOM, csvCell } from '../utils/csv';
+import { saveFile } from '../utils/save-file';
 
 export function sessionToCsvRows(session: LocalScanSession): string[][] {
   const headers = [
@@ -97,7 +93,7 @@ export function sessionToCsvRows(session: LocalScanSession): string[][] {
 
 export function sessionToCsv(session: LocalScanSession): string {
   return sessionToCsvRows(session)
-    .map((row) => row.map(escapeCsv).join(','))
+    .map((row) => row.map(csvCell).join(','))
     .join('\n');
 }
 
@@ -105,26 +101,20 @@ export function sessionToJson(session: LocalScanSession): string {
   return JSON.stringify(session, null, 2);
 }
 
-export function downloadTextFile(filename: string, content: string, mimeType: string): void {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
 export function downloadLocalScanCsv(session: LocalScanSession): void {
   const safeKeyword = session.context.keyword.replace(/[^a-z0-9]+/gi, '-').slice(0, 40);
-  downloadTextFile(`local-scan-${safeKeyword}-${session.id.slice(0, 8)}.csv`, sessionToCsv(session), 'text/csv');
+  void saveFile(
+    CSV_BOM + sessionToCsv(session),
+    `local-scan-${safeKeyword}-${session.id.slice(0, 8)}.csv`,
+    'text/csv;charset=utf-8'
+  );
 }
 
 export function downloadLocalScanJson(session: LocalScanSession): void {
   const safeKeyword = session.context.keyword.replace(/[^a-z0-9]+/gi, '-').slice(0, 40);
-  downloadTextFile(
-    `local-scan-${safeKeyword}-${session.id.slice(0, 8)}.json`,
+  void saveFile(
     sessionToJson(session),
+    `local-scan-${safeKeyword}-${session.id.slice(0, 8)}.json`,
     'application/json'
   );
 }
@@ -140,5 +130,5 @@ export function miscMatrixCsv(session: LocalScanSession): string {
     rows.push([label, ...fieldRows.map((r) => r[i]?.value ?? '—')]);
   }
 
-  return rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
+  return rows.map((row) => row.map(csvCell).join(',')).join('\n');
 }

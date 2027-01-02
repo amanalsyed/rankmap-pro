@@ -621,6 +621,27 @@ export function extractMapsIdentifiers(scope?: ParentNode | null): MapsIdentifie
 
   const urls = collectCandidateUrls(scope);
 
+  // The address bar says which listing is open. The page also links to every other result, so
+  // once the listing is known, only links to that same listing may add to it.
+  const here = normalizeMapsText(window.location.href);
+  if (isLikelyPlaceUrl(here)) scanText(here, ids);
+  if (ids.hexFid || ids.placeId) {
+    for (const url of urls) {
+      const sameListing =
+        (ids.hexFid && url.toLowerCase().includes(ids.hexFid)) || (ids.placeId && url.includes(ids.placeId));
+      if (!sameListing) continue;
+      const found = emptyMapsIdentifiers();
+      scanText(url, found);
+      ids.placeId ??= found.placeId;
+      ids.cid ??= found.cid;
+      ids.knowledgeGraphId ??= found.knowledgeGraphId;
+      ids.hexFid ??= found.hexFid;
+      ids.lat ??= found.lat;
+      ids.lng ??= found.lng;
+    }
+    return finalizeIdentifiers(ids);
+  }
+
 
 
   for (const url of urls) {
