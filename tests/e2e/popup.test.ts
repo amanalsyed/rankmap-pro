@@ -35,7 +35,7 @@ const overflowing = () =>
       .filter((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width || el.closest('.lead-scroll')) return false;
-        return r.left < 0 || r.right > 780 || r.top < 0 || r.bottom > 600 || el.scrollWidth > el.clientWidth + 2 || (el.matches('.scan-status') && el.scrollHeight > el.clientHeight + 1);
+        return r.left < 0 || r.right > 780 || r.top < 0 || r.bottom > innerHeight || el.scrollWidth > el.clientWidth + 2 || (el.matches('.scan-status') && el.scrollHeight > el.clientHeight + 1);
       })
       .map((el) => el.textContent || el.className);
   });
@@ -150,6 +150,14 @@ it('runs several cities and shows which one is being scanned', async () => {
   await ui.getByLabel(/Cities, one per line/).fill('Tampa, Florida\nOrlando, Florida');
   await shot('7-several-cities');
   expect(await overflowing()).toEqual([]);
+  // A small laptop screen leaves Chrome less height for the popup.
+  await ui.setViewportSize({ width: 780, height: 480 });
+  await button('Scan 2 cities').scrollIntoViewIfNeeded();
+  const [find, nav] = [await button('Scan 2 cities').boundingBox(), await button('Dashboard').boundingBox()];
+  expect(find.y + find.height).toBeLessThanOrEqual(nav.y);
+  expect(nav.y + nav.height).toBeLessThanOrEqual(480);
+  await shot('7b-small-screen');
+  await ui.setViewportSize({ width: 780, height: 600 });
   await button('Scan 2 cities').click();
   await ui.getByText('City 1 of 2: Tampa, Florida').waitFor();
   await shot('8-batch');
